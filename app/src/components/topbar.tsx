@@ -172,13 +172,13 @@ export function TopBar({
             (`extra`). The wrapper keeps min-w-0 flex-1 even when the zone
             renders nothing: without it, `extra`/ThemeToggle would end up
             glued to the left for lack of an element pushing right. */}
-        {/* The logotype sets the band height; the padding only breathes
-            around it. The right-hand controls (h-9) are shorter and just
-            centre themselves in the row. In a desktop window without the
-            system's title bar, the row also keeps room at its ends for the
+        {/* The band is 52px tall, as the charter's top bar; the logotype
+            and the right-hand controls (h-9) centre themselves in it. In a
+            desktop window without the system's title bar, the row also keeps
+            room at its ends for the
             window's buttons or the macOS traffic lights (both 0 elsewhere,
             see `components/window-frame.tsx`). */}
-        <div className="flex items-center gap-3 py-1.5 pl-[calc(0.75rem+var(--timon-window-lights-w,0px))] pr-[calc(0.75rem+var(--timon-window-controls-w,0px))] sm:pl-[calc(1rem+var(--timon-window-lights-w,0px))] sm:pr-[calc(1rem+var(--timon-window-controls-w,0px))]">
+        <div className="flex h-[52px] items-center gap-3 pl-[calc(0.75rem+var(--timon-window-lights-w,0px))] pr-[calc(0.75rem+var(--timon-window-controls-w,0px))] sm:pl-[calc(1rem+var(--timon-window-lights-w,0px))] sm:pr-[calc(1rem+var(--timon-window-controls-w,0px))]">
           <Link
             prefetch={false}
             href="/"

@@ -43,7 +43,7 @@
        runtime through a ResizeObserver — varies with the row of active agents.
        Default = height of a single-row header, so pages that align on it are
        not left at 0px before the first paint. */
-    --timon-topbar-h: 68px;
+    --timon-topbar-h: 52px;
     --timon-chrome-fill: hsl(var(--chrome));
     /* Steps above the page that always go one way: a little of the text
        colour mixed into the page's. Lighter at each step in dark, a warmer,

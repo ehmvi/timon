@@ -168,7 +168,7 @@ test('a side sheet starts below the drawn buttons, so its own close button is no
   assert.match(css, /html\[data-timon-frame\^='drawn'\] \.timon-below-window-band \{\s*top: var\(--timon-window-band-h\);\s*height: auto;/);
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { WindowControls } = await import('./window-frame');
-  assert.match(renderToStaticMarkup(React.createElement(WindowControls, { state: DRAWN })), /class="timon-window-controls fixed right-0 top-0 z-\[60\][^"]* h-12 /);
+  assert.match(renderToStaticMarkup(React.createElement(WindowControls, { state: DRAWN })), /class="timon-window-controls fixed right-0 top-0 z-\[60\][^"]* h-\[52px\] /);
 
   const { root, act, dom } = await withDom(t, null);
   const { Sheet, SheetContent, SheetTitle } = await import('./ui/sheet');

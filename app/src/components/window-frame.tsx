@@ -83,7 +83,7 @@ const BUTTON = 'flex h-9 w-10 items-center justify-center rounded-md text-muted-
 export function WindowControls({ state }: { state: WindowFrameState }) {
   const act = (action: WindowFrameAction) => () => { void windowFrameAction(action); };
   return (
-    <div role="group" aria-label={t('windowFrame.controls')} className="timon-window-controls fixed right-0 top-0 z-[60] flex h-12 items-center gap-0.5 pr-1.5">
+    <div role="group" aria-label={t('windowFrame.controls')} className="timon-window-controls fixed right-0 top-0 z-[60] flex h-[52px] items-center gap-0.5 pr-1.5">
       {state.fullScreen ? (
         <button type="button" className={BUTTON} onClick={act('toggle-maximize')} aria-label={t('windowFrame.exitFullScreen')} title={t('windowFrame.exitFullScreen')}>
           <Minimize2 className="size-4" aria-hidden />
