@@ -163,8 +163,8 @@ test('a side sheet starts below the drawn buttons, so its own close button is no
   const css = readFileSync(new URL('../styles/globals.css', import.meta.url), 'utf8');
   // The band is as tall as the buttons' row (`h-12`), and only a drawn frame has one.
   assert.match(css, /--timon-window-band-h: 0px;/);
-  assert.match(css, /html\[data-timon-frame='drawn'\] \{[^}]*--timon-window-band-h: 3rem;/);
-  assert.match(css, /html\[data-timon-frame='drawn-full-screen'\] \{[^}]*--timon-window-band-h: 3rem;/);
+  assert.match(css, /html\[data-timon-frame='drawn'\] \{[^}]*--timon-window-band-h: 3\.25rem;/);
+  assert.match(css, /html\[data-timon-frame='drawn-full-screen'\] \{[^}]*--timon-window-band-h: 3\.25rem;/);
   assert.match(css, /html\[data-timon-frame\^='drawn'\] \.timon-below-window-band \{\s*top: var\(--timon-window-band-h\);\s*height: auto;/);
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { WindowControls } = await import('./window-frame');

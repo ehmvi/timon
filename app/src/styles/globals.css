@@ -1267,8 +1267,8 @@ html[data-glass-bubbles] .chat-bubble[data-glass-surface='user'][data-glass-visi
   --timon-window-lights-w: 0px;
   --timon-window-band-h: 0px;
 }
-html[data-timon-frame='drawn'] { --timon-window-controls-w: 7.75rem; --timon-window-band-h: 3rem; }
-html[data-timon-frame='drawn-full-screen'] { --timon-window-controls-w: 2.75rem; --timon-window-band-h: 3rem; }
+html[data-timon-frame='drawn'] { --timon-window-controls-w: 7.75rem; --timon-window-band-h: 3.25rem; }
+html[data-timon-frame='drawn-full-screen'] { --timon-window-controls-w: 2.75rem; --timon-window-band-h: 3.25rem; }
 html[data-timon-frame='native'] { --timon-window-lights-w: 4rem; }
 .timon-window-strip {
   position: fixed;
