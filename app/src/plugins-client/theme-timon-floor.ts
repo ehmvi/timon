@@ -61,7 +61,7 @@ export const TIMON_THEME_TOKENS_CSS = `
     --accent: var(--primary);
     --accent-foreground: 266 15% 10.5%;
     --border: 268 10% 25.5%;
-    --input: 268 10% 25.5%;
+    --input: 271.3 9.3% 48.4%;
     --ring: var(--primary);
     --radius: 0.75rem;
 
@@ -77,6 +77,54 @@ export const TIMON_THEME_TOKENS_CSS = `
     --timon-scrollbar-thumb-hover: hsl(var(--primary) / 0.45);
 
     --hl-bg: #110e15;
+
+    --primary-text: 24 90% 77.3%;
+    --primary-glow: 29.6 85.9% 80.6%;
+    --foreground-2: 315 9.3% 83.1%;
+    --faint-foreground: 281.5 6.8% 62.5%;
+
+    --destructive: 6.1 85.6% 72.7%;
+    --success: 141.9 69.2% 58%;
+    --warning: 43.9 87.3% 69%;
+
+    --state-working: 24.4 83.3% 64.7%;
+    --state-waiting: var(--warning);
+    --state-blocked: var(--destructive);
+    --state-done: var(--success);
+    --state-idle: var(--muted-foreground);
+
+    --tag-teal: 191.5 26.5% 19.2%;
+    --tag-teal-ink: 174.5 61.9% 45.3%;
+    --tag-azure: 223.1 33.3% 22.9%;
+    --tag-azure-ink: 215.4 97.4% 70%;
+    --tag-indigo: 244 23.8% 24.7%;
+    --tag-indigo-ink: 237.1 100% 79.4%;
+    --tag-violet: 263.2 25.6% 23.7%;
+    --tag-violet-ink: 261.2 86.4% 76.9%;
+    --tag-orchid: 288.9 23.5% 22.5%;
+    --tag-orchid-ink: 297.3 58.2% 70%;
+    --tag-sand: 352.5 7.1% 22%;
+    --tag-sand-ink: 34.7 29.5% 62.2%;
+    --tag-rose: 319.2 22.1% 22.2%;
+    --tag-rose-ink: 334.5 70.6% 72%;
+    --tag-slate: 245.5 9.7% 22.2%;
+    --tag-slate-ink: 217.8 15.8% 66.5%;
+
+    --kind-code: var(--tag-azure);
+    --kind-code-ink: var(--tag-azure-ink);
+    --kind-review: var(--tag-violet);
+    --kind-review-ink: var(--tag-violet-ink);
+    --kind-merge: var(--tag-teal);
+    --kind-merge-ink: var(--tag-teal-ink);
+    --kind-research: var(--tag-orchid);
+    --kind-research-ink: var(--tag-orchid-ink);
+    --kind-doc: var(--tag-rose);
+    --kind-doc-ink: var(--tag-rose-ink);
+    --kind-chore: var(--tag-sand);
+    --kind-chore-ink: var(--tag-sand-ink);
+
+    --radius-island: 20px;
+    --timon-island-radius: var(--radius-island);
 }
 
 :root.light {
@@ -99,8 +147,8 @@ export const TIMON_THEME_TOKENS_CSS = `
     --card-foreground: 345 12% 13%;
     --popover: var(--surface-3);
     --popover-foreground: 345 12% 13%;
-    --primary: 21 48% 47.8%;
-    --primary-foreground: 30 60% 97.5%;
+    --primary: 21.1 51.8% 43.1%;
+    --primary-foreground: 30 33.3% 98.8%;
     --secondary: var(--surface-4);
     --secondary-foreground: 345 12% 13%;
     --muted: var(--surface-2);
@@ -108,7 +156,7 @@ export const TIMON_THEME_TOKENS_CSS = `
     --accent: var(--primary);
     --accent-foreground: 30 60% 97.5%;
     --border: 30 24% 81.5%;
-    --input: 30 24% 81.5%;
+    --input: 27.4 13.7% 50%;
     --ring: var(--primary);
 
     --salmon: var(--primary);
@@ -130,6 +178,34 @@ export const TIMON_THEME_TOKENS_CSS = `
     --hl-keyword: #a40e26;
     --hl-string: #0f6b2e;
     --hl-function: #6639ba;
+
+    --primary-text: 20 68.2% 34.5%;
+    --primary-glow: 20.8 61.9% 48.4%;
+    --foreground-2: 310.9 8.4% 25.7%;
+    --faint-foreground: 315 6.3% 37.6%;
+
+    --destructive: 3.2 71.3% 41%;
+    --success: 144.3 63.1% 27.6%;
+    --warning: 41.3 100% 23.9%;
+
+    --state-working: 17.8 68.5% 38.6%;
+
+    --tag-teal: 169.4 34.7% 90.4%;
+    --tag-teal-ink: 174 38% 31%;
+    --tag-azure: 215 63.2% 92.5%;
+    --tag-azure-ink: 215.8 60.9% 43.1%;
+    --tag-indigo: 243.8 53.3% 94.1%;
+    --tag-indigo-ink: 236.9 61.4% 56.3%;
+    --tag-violet: 271.8 51.5% 93.5%;
+    --tag-violet-ink: 261.3 52.7% 52.7%;
+    --tag-orchid: 307.5 44.4% 92.9%;
+    --tag-orchid-ink: 296.2 36.4% 42.5%;
+    --tag-sand: 35 30% 92.2%;
+    --tag-sand-ink: 36 18.5% 37.1%;
+    --tag-rose: 341.1 57.6% 93.5%;
+    --tag-rose-ink: 334.9 43.7% 43.9%;
+    --tag-slate: 240 2.6% 92.4%;
+    --tag-slate-ink: 217.1 10.3% 39.8%;
 }
 `;
 

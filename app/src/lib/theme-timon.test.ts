@@ -27,6 +27,25 @@ const pkgDir = join(repo, 'plugins', 'theme-timon');
 const clientSource = readFileSync(join(pkgDir, 'lib', 'client.js'), 'utf8');
 const template = (name: string) => new RegExp(`const ${name} = \`([\\s\\S]*?)\``).exec(clientSource)?.[1] ?? '';
 
+/** A token's value in one block (`:root` or `:root.light`), as written. */
+const token = (block: string, name: string) => new RegExp(`\\n    --${name}: ([^;]+);`).exec(block)?.[1] ?? '';
+/** An HSL triple ("H S% L%") to sRGB channels in 0..1. */
+const rgb = (triple: string) => {
+  const [h = 0, s = 0, l = 0] = triple.split(/\s+/).map((part) => Number.parseFloat(part));
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const k = (n: number) => (n + h / 30) % 12;
+  return [0, 8, 4].map((n) => l / 100 - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
+};
+const hex = (triple: string) => `#${rgb(triple).map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+/** The WCAG 2 contrast ratio of two HSL triples. */
+const contrast = (a: string, b: string) => {
+  const luminance = (triple: string) => rgb(triple)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+
 test('the Timon theme is the default an account without a row gets', () => {
   assert.equal(DEFAULT_USER_PREFS.theme, TIMON_THEME_PLUGIN);
   assert.equal(DEFAULT_CHROME_PREFS.theme, TIMON_THEME_PLUGIN);
@@ -77,15 +96,18 @@ test('the palette: the website\'s violet-black in dark, beige in light, peach an
   assert.ok(dark && light);
   assert.match(dark, /--surface-0: 266 15% 10\.5%;/);
   // The frame, the islands and the cards read apart: steps of at least 2.5 points, the frame well below.
-  const lightness = (name: string) => Number(new RegExp(`--${name}: \\d+ \\d+% ([\\d.]+)%`).exec(dark)?.[1]);
+  const lightness = (name: string) => Number(new RegExp(`--${name}: [\\d.]+ [\\d.]+% ([\\d.]+)%`).exec(dark)?.[1]);
   assert.ok(lightness('surface-0') - lightness('chrome') >= 5, 'islands stand off the frame');
   assert.ok(lightness('surface-1') - lightness('surface-0') >= 2.5, 'cards stand off the islands');
   assert.ok(lightness('border') > lightness('surface-4'), 'borders above the highest surface');
   assert.match(dark, /--primary: 24 90% 77\.3%;/);
   assert.match(dark, /--foreground: 30 50% 93\.7%;/);
   assert.match(light, /--surface-0: 33 32% 93\.2%;/);
-  assert.match(light, /--primary: 21 48% 47\.8%;/);
-  const surfaces = (block: string) => [...block.matchAll(/--surface-\d: (\d+) (\d+)%/g)].map((m) => ({ h: Number(m[1]), s: Number(m[2]) }));
+  // The charter's copper (v1.5.0), deep enough to carry its light text at 4.5:1.
+  assert.match(light, /--primary: 21\.1 51\.8% 43\.1%;/);
+  assert.equal(hex(token(light, 'primary')), '#A75D35');
+  assert.equal(hex(token(light, 'primary-foreground')), '#FDFCFB');
+  const surfaces = (block: string) => [...block.matchAll(/--surface-\d: ([\d.]+) ([\d.]+)%/g)].map((m) => ({ h: Number(m[1]), s: Number(m[2]) }));
   assert.ok(surfaces(dark).length >= 5 && surfaces(light).length >= 5);
   for (const { h, s } of surfaces(dark)) assert.ok(h >= 260 && h <= 280 && s >= 10, `violet-black like the site: ${h} ${s}%`);
   for (const { h, s } of surfaces(light)) assert.ok(h >= 25 && h <= 40 && s >= 30, `beige, not neutral: ${h} ${s}%`);
@@ -104,4 +126,62 @@ test('the floor paints Timon\'s tokens before hydration for an account that wear
   assert.ok(worn.lastIndexOf('--surface-0: 266 15% 10.5%') > worn.indexOf('--surface-0: 220 12% 11%'), 'after the product\'s, so it wins in the layer');
   const product = renderToStaticMarkup(React.createElement(Floor, { theme: '@timon/ui-theme' }));
   assert.ok(!product.includes('266 15% 10.5%'), 'an account on the product theme gets the product floor only');
+});
+
+test('charter v1.5.0: text primary, state, tag and kind families, in dark and light', () => {
+  const [dark, light] = template('TOKENS').split(':root.light');
+  assert.ok(dark && light);
+  assert.equal(hex(token(dark, 'primary-text')), '#F9BB91');
+  assert.equal(hex(token(light, 'primary-text')), '#94441C');
+  for (const s of ['surface-0', 'surface-1', 'surface-2', 'surface-3']) {
+    const ratio = contrast(token(light, 'primary-text'), token(light, s));
+    assert.ok(ratio >= 5.2, `--primary-text on --${s} (light): ${ratio.toFixed(2)}:1`);
+  }
+  assert.ok(contrast(token(light, 'primary'), token(light, 'primary-foreground')) >= 4.5, 'light primary button text');
+  for (const name of ['primary-glow', 'foreground-2', 'faint-foreground', 'destructive', 'success', 'warning', 'state-working']) {
+    assert.match(token(dark, name), /^[\d.]+ [\d.]+% [\d.]+%$/, `--${name} (dark)`);
+    assert.match(token(light, name), /^[\d.]+ [\d.]+% [\d.]+%$/, `--${name} (light)`);
+  }
+  for (const state of ['waiting', 'blocked', 'done', 'idle']) assert.match(token(dark, `state-${state}`), /^var\(--[\w-]+\)$/, `--state-${state}`);
+  for (const tag of ['teal', 'azure', 'indigo', 'violet', 'orchid', 'sand', 'rose', 'slate']) {
+    for (const block of [dark, light]) {
+      assert.ok(token(block, `tag-${tag}`), `--tag-${tag}`);
+      assert.ok(token(block, `tag-${tag}-ink`), `--tag-${tag}-ink`);
+    }
+  }
+  for (const kind of ['code', 'review', 'merge', 'research', 'doc', 'chore']) {
+    assert.match(token(dark, `kind-${kind}`), /^var\(--tag-[a-z]+\)$/, `--kind-${kind}`);
+    assert.match(token(dark, `kind-${kind}-ink`), /^var\(--tag-[a-z]+-ink\)$/, `--kind-${kind}-ink`);
+  }
+});
+
+test('the islands round at 20px under Timon', () => {
+  const [dark] = template('TOKENS').split(':root.light');
+  assert.equal(token(dark!, 'radius-island'), '20px');
+  assert.equal(token(dark!, 'timon-island-radius'), 'var(--radius-island)');
+});
+
+test('the merge keeps the app\'s own keys', () => {
+  const [dark, light] = template('TOKENS').split(':root.light');
+  assert.ok(dark && light);
+  assert.equal(token(dark, 'radius'), '0.75rem');
+  for (const block of [dark, light]) {
+    assert.equal(token(block, 'salmon'), 'var(--primary)');
+    assert.match(token(block, 'bubble-user'), /^color-mix\(/);
+    assert.match(token(block, 'timon-scrollbar-thumb'), /^hsl\(var\(--primary\) \/ 0\.\d+\)$/);
+    assert.match(token(block, 'surface-chip'), /^var\(--surface-\d\)$/);
+    assert.match(token(block, 'hl-bg'), /^#[0-9a-f]{6}$/);
+  }
+  assert.ok(template('GLOW').includes('radial-gradient'));
+});
+
+test('a field\'s outline holds 3:1 on every surface it sits on, dark and light', () => {
+  const [dark, light] = template('TOKENS').split(':root.light');
+  assert.ok(dark && light);
+  for (const [theme, block] of [['dark', dark], ['light', light]] as const) {
+    for (const s of ['surface-0', 'surface-1', 'surface-2', 'surface-3']) {
+      const ratio = contrast(token(block, 'input'), token(block, s));
+      assert.ok(ratio >= 3, `--input on --${s} (${theme}): ${ratio.toFixed(2)}:1`);
+    }
+  }
 });

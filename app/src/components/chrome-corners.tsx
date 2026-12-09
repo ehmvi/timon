@@ -21,12 +21,16 @@
  * unfolded rail carries its corners itself (`GlassRail`).
  */
 
-const RADIUS = 16;
+/** The islands' radius, read from the theme: 20px under Timon, 16px from the
+ *  product floor (`globals.css`) and any theme that leaves it out. A CSS
+ *  variable rather than a number, so a theme switched live reshapes the
+ *  corners without a render. */
+const RADIUS = 'var(--timon-island-radius, 16px)';
 
 const corner = (at: string): React.CSSProperties => ({
   width: RADIUS,
   height: RADIUS,
-  background: `radial-gradient(circle at ${at}, transparent ${RADIUS - 0.5}px, var(--timon-chrome-fill) ${RADIUS}px)`,
+  background: `radial-gradient(circle at ${at}, transparent calc(${RADIUS} - 0.5px), var(--timon-chrome-fill) ${RADIUS})`,
 });
 
 export function ChromeCorners({ expanded = false }: {
