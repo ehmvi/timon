@@ -183,8 +183,12 @@ export function TopBar({
             prefetch={false}
             href="/"
             aria-label={`${instance.displayName} — cockpit`}
-            className="relative z-10 flex shrink-0 items-center no-underline"
+            className="relative z-10 flex shrink-0 items-center no-underline focus-visible:outline-none after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-ring after:opacity-0 focus-visible:after:opacity-100"
           >
+            {/* Keyboard focus draws a 2 px bar under the T instead of the
+                usual outline, whose box would cut between the T and the word
+                it unveils. `--ring` on `--chrome` stays above 3:1 in every
+                theme. Hovering never shows it. */}
             {/* Discreet on purpose: the mark is ~1.6× as wide as it is
                 tall, a small height already reads at a glance. */}
             <BrandLogo className="h-5" />
