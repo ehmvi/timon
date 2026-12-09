@@ -183,11 +183,13 @@ export function TopBar({
             prefetch={false}
             href="/"
             aria-label={`${instance.displayName} — cockpit`}
-            className="relative z-10 flex shrink-0 items-center no-underline"
+            className="relative z-10 flex shrink-0 items-center no-underline focus-visible:outline-none"
           >
+            {/* Keyboard focus unveils the TIMON wordmark, as hovering does:
+                that is the whole cue, with no outline box and no underline. */}
             {/* Discreet on purpose: the mark is ~1.6× as wide as it is
                 tall, a small height already reads at a glance. */}
-            <BrandLogo className="h-5 md:h-6" />
+            <BrandLogo className="h-5" />
             {/* Only the development instance paints anything here. */}
             <InstanceBadge className="ml-1.5" />
           </Link>

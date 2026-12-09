@@ -19,6 +19,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { BRAND_KEYS, BrandMark, isPicture, isSingleColourSvg } from '../components/brand-mark';
+import { TIMON_LOCKUP, TIMON_MARK, TIMON_WORDMARK } from './brand-mark';
 
 // BrandMark predates the automatic JSX runtime and expects `React` in scope.
 Object.defineProperty(globalThis, 'React', { value: React, configurable: true, writable: true });
@@ -178,4 +179,78 @@ test('a data URL that is not clean base64 is never put in a style', () => {
   const clean = svgUrl('<svg fill="currentColor"/>');
   assert.equal(isSingleColourSvg(clean), true);
   assert.equal(isSingleColourSvg(`${clean}");background:url(https://evil.example/x`), false);
+});
+
+/** Bounding box of a path made of M/L/H/V/C/Z, absolute or relative; each cubic is sampled. */
+function pathBox(d: string): { minX: number; minY: number; maxX: number; maxY: number } {
+  const arity: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, z: 0 };
+  const xs: number[] = [];
+  const ys: number[] = [];
+  let x = 0, y = 0, sx = 0, sy = 0;
+  for (const [, letter = '', args = ''] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const nums = (args.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+    let cmd = letter;
+    const lower = cmd.toLowerCase();
+    const n = arity[lower];
+    assert.ok(n !== undefined, `unexpected command ${cmd}`);
+    if (n === 0) { x = sx; y = sy; continue; }
+    assert.equal(nums.length % n, 0, `${cmd} takes ${n} numbers at a time`);
+    for (let i = 0; i < nums.length; i += n) {
+      const rel = cmd === cmd.toLowerCase();
+      const op = cmd.toLowerCase();
+      const at = (k: number) => nums[i + k] ?? Number.NaN;
+      const ax = (k: number) => (rel ? x : 0) + at(k);
+      const ay = (k: number) => (rel ? y : 0) + at(k);
+      if (op === 'c') {
+        const px = [x, ax(0), ax(2), ax(4)] as const;
+        const py = [y, ay(1), ay(3), ay(5)] as const;
+        for (let s = 0; s <= 200; s++) {
+          const u = s / 200, v = 1 - u;
+          const w = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u] as const;
+          xs.push(w[0] * px[0] + w[1] * px[1] + w[2] * px[2] + w[3] * px[3]);
+          ys.push(w[0] * py[0] + w[1] * py[1] + w[2] * py[2] + w[3] * py[3]);
+        }
+        x = px[3]; y = py[3];
+        continue;
+      }
+      if (op === 'h') x = ax(0);
+      else if (op === 'v') y = ay(0);
+      else { const nx = ax(0); y = ay(1); x = nx; }
+      if (op === 'm') { sx = x; sy = y; cmd = rel ? 'l' : 'L'; }
+      xs.push(x); ys.push(y);
+    }
+  }
+  return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+}
+
+/** Every path inside a `viewBox` that starts at `0 0`; returns their boxes. */
+function assertInside(paths: readonly string[], viewBox: string, label: string) {
+  const [ox = Number.NaN, oy = Number.NaN, w = Number.NaN, h = Number.NaN] = viewBox.split(' ').map(Number);
+  assert.deepEqual([ox, oy], [0, 0], `${label}: the viewBox starts at 0 0`);
+  return paths.map((d) => {
+    assert.ok(d.startsWith('M') && !d.includes('NaN'), label);
+    const box = pathBox(d);
+    assert.ok(box.minX >= 0 && box.minY >= 0, `${label} leaves its box at the top or left: ${JSON.stringify(box)}`);
+    assert.ok(box.maxX <= w + 1e-9 && box.maxY <= h + 1e-9, `${label} leaves its box at the bottom or right: ${JSON.stringify(box)}`);
+    return box;
+  });
+}
+
+test('the Timon mark is the official T, drawn from 0 0 and inside its box', () => {
+  assert.equal(TIMON_MARK.viewBox, '0 0 214.2 137');
+  assert.equal(TIMON_MARK.ratio, 214.2 / 137);
+  const [box = { minX: 1, minY: 1, maxX: 0, maxY: 0 }] = assertInside([TIMON_MARK.d], TIMON_MARK.viewBox, 'mark');
+  // The shift is baked in: the T touches its box (to a tenth of a unit), it does not float in it.
+  assert.ok(box.minX < 0.1 && box.minY < 0.1 && box.maxX > 214.1 && box.maxY > 136.9, JSON.stringify(box));
+});
+
+test('the wordmark is the official TIMON, five shapes drawn from 0 0 and inside their box', () => {
+  assert.equal(TIMON_WORDMARK.viewBox, '0 0 558.3 94');
+  assert.equal(TIMON_WORDMARK.ratio, 558.3 / 94);
+  assert.equal(TIMON_WORDMARK.paths.length, 5);
+  const boxes = assertInside(TIMON_WORDMARK.paths, TIMON_WORDMARK.viewBox, 'wordmark');
+  assert.ok(Math.min(...boxes.map((b) => b.minX)) < 0.1, 'starts at the left edge');
+  assert.ok(Math.max(...boxes.map((b) => b.maxX)) > 558.2, 'ends at the right edge');
+  assert.deepEqual({ ...TIMON_LOCKUP }, { gap: 10.6, top: 28.3 });
+  assert.ok(TIMON_LOCKUP.top + 94 <= 137, 'the word stays within the height of the T');
 });
