@@ -5,24 +5,52 @@ import { Camera } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInstance } from '@/components/instance-provider';
 import { FileContextMenu } from '@/components/chat/file-context-menu';
-import { TIMON_MARK } from '@/lib/brand-mark';
-import { RELEASE_INSTANCE } from '@/lib/instance';
+import { TIMON_LOCKUP, TIMON_MARK, TIMON_WORDMARK } from '@/lib/brand-mark';
 import { useDevProductLogo } from '@/lib/dev-logo';
 import { t } from '@/lib/i18n';
 
+/** The wordmark's box once set beside the T: the T's height (137 units), the gap before the word, the word's drop. */
+const LOCKUP_WORD_VIEWBOX = `${-TIMON_LOCKUP.gap} ${-TIMON_LOCKUP.top} ${TIMON_LOCKUP.gap + 558.3} 137`;
+const LOCKUP_WORD_RATIO = (TIMON_LOCKUP.gap + 558.3) / 137;
+
 /**
- * The Timon mark, drawn inline so it takes the colour of the instance: the
- * theme's primary colour for the product, so a theme (the product's or a
- * plugin's) recolours it with everything else; a fixed colour of its own for
- * the development copy, so the maintainer cannot confuse the two windows.
+ * The word, laid over what follows the T: hidden behind a mask, it slides in
+ * 6 px and unveils from left to right when the link that holds the logo is
+ * hovered (on a device that hovers) or focused from the keyboard. Only
+ * `clip-path`, `transform` and `opacity` move: no width changes, nothing
+ * around shifts. With reduced motion, a plain 120 ms fade. A `--chrome` veil,
+ * faded over its last 32 px, hides what the word covers.
+ *
+ * Tailwind reads the class names as written: keep every one literal.
+ */
+const WORD = cn(
+  'pointer-events-none absolute inset-y-0 left-full flex bg-chrome pr-8',
+  '[mask-image:linear-gradient(to_right,#000_calc(100%_-_2rem),transparent)]',
+  'opacity-0 -translate-x-[6px] [clip-path:inset(0_100%_0_0)]',
+  'transition-[opacity,transform,clip-path] duration-[280ms] ease-[cubic-bezier(.16,1,.3,1)]',
+  '[@media(hover:hover)]:[a:hover_&]:opacity-100 [@media(hover:hover)]:[a:hover_&]:translate-x-0 [@media(hover:hover)]:[a:hover_&]:[clip-path:inset(0)]',
+  '[a:focus-visible_&]:opacity-100 [a:focus-visible_&]:translate-x-0 [a:focus-visible_&]:[clip-path:inset(0)]',
+  'motion-reduce:translate-x-0 motion-reduce:[clip-path:none] motion-reduce:transition-opacity motion-reduce:duration-[120ms]',
+);
+
+/**
+ * The Timon mark, drawn inline. The product paints it in the text colour
+ * (`currentColor`), so it reads in both themes and a theme recolours it with
+ * the text; the development copy keeps a fixed colour of its own, so the
+ * maintainer cannot confuse the two windows.
+ *
+ * 20 px tall unless `className` says otherwise. Inside a link (the top bar's),
+ * hovering or focusing the link reveals the wordmark beside the T, at the
+ * proportions of the full logo; elsewhere (sign-in pages, the drawer) the T
+ * stays alone.
  *
  * In the development copy only, a right-click on the mark switches it to the
  * product's look (and hides the DEV pill) for screenshots, and back.
  *
- * One SVG for light and dark: the colour is a CSS value, resolved by the
- * browser, so the server renders the right thing and nothing swaps after
- * hydration. Outside `InstanceProvider` the context default applies and the
- * product's colour is used.
+ * One SVG per shape for light and dark: the colour is a CSS value, resolved by
+ * the browser, so the server renders the right thing and nothing swaps after
+ * hydration. Outside `InstanceProvider` the context default applies: the
+ * product's look.
  */
 export function BrandLogo({
   className,
@@ -37,7 +65,7 @@ export function BrandLogo({
   const dev = instance.variant === 'dev';
   const [productLogo, setProductLogo] = useDevProductLogo();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const color = dev && productLogo ? RELEASE_INSTANCE.logo.color : instance.logo.color;
+  const devLook = dev && !productLogo;
   const openMenu = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -45,16 +73,27 @@ export function BrandLogo({
   };
   return (
     <>
-      <svg
-        viewBox={TIMON_MARK.viewBox}
-        className={cn('w-auto shrink-0', className)}
-        style={{ color, aspectRatio: TIMON_MARK.ratio }}
-        data-brand-logo={dev && productLogo ? 'product' : ''}
+      <span
+        className={cn('relative inline-flex h-5 shrink-0', className)}
+        style={devLook ? { color: instance.logo.color } : undefined}
         onContextMenu={dev ? openMenu : undefined}
         {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
       >
-        <path fill="currentColor" d={TIMON_MARK.d} />
-      </svg>
+        <svg
+          viewBox={TIMON_MARK.viewBox}
+          className="h-full w-auto"
+          style={{ aspectRatio: TIMON_MARK.ratio }}
+          data-brand-logo={dev && productLogo ? 'product' : ''}
+          aria-hidden
+        >
+          <path fill="currentColor" d={TIMON_MARK.d} />
+        </svg>
+        <span className={WORD} aria-hidden data-brand-word="">
+          <svg viewBox={LOCKUP_WORD_VIEWBOX} className="h-full w-auto" style={{ aspectRatio: LOCKUP_WORD_RATIO }}>
+            {TIMON_WORDMARK.paths.map((d) => <path key={d} fill="currentColor" d={d} />)}
+          </svg>
+        </span>
+      </span>
       {dev && menu && (
         <FileContextMenu
           x={menu.x}

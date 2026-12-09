@@ -187,7 +187,7 @@ export function TopBar({
           >
             {/* Discreet on purpose: the mark is ~1.6× as wide as it is
                 tall, a small height already reads at a glance. */}
-            <BrandLogo className="h-5 md:h-6" />
+            <BrandLogo className="h-5" />
             {/* Only the development instance paints anything here. */}
             <InstanceBadge className="ml-1.5" />
           </Link>
