@@ -23,8 +23,11 @@ import React from 'react'
  * every surface), `--primary-glow`, `--foreground-2`, `--faint-foreground`,
  * an `--input` outline at 3:1 or more on surfaces 0 to 3, `--destructive`,
  * `--success`, `--warning`, the agent states `--state-*`, the tag hues
- * `--tag-*{,-ink}`, the mission kinds `--kind-*{,-ink}`, and the islands'
- * 20px radius (`--radius-island`, read as `--timon-island-radius`).
+ * `--tag-*{,-ink}`, the mission kinds `--kind-*{,-ink}`, the islands'
+ * 20px radius (`--radius-island`, read as `--timon-island-radius`), the pill
+ * radius of controls and chips (`--radius-control`, `--radius-chip`), the type
+ * scale `--text-{display,h1,h2,title,body,ui,small,micro,figure}` (CSS `font`
+ * shorthands on the app's Inter `--font-sans`) and `--emphasis-weight`.
  *
  * The app paints a copy of TOKENS in its floor before hydration, so the page
  * never shows the product palette first
@@ -128,6 +131,19 @@ const TOKENS = `
 
     --radius-island: 20px;
     --timon-island-radius: var(--radius-island);
+    --radius-control: 999px;
+    --radius-chip: 999px;
+
+    --text-display: 700 36px/1.1667 var(--font-sans);
+    --text-h1: 700 26px/1.2308 var(--font-sans);
+    --text-h2: 650 18px/1.3333 var(--font-sans);
+    --text-title: 600 15px/1.4667 var(--font-sans);
+    --text-body: 400 14px/1.5 var(--font-sans);
+    --text-ui: 500 13px/1.3846 var(--font-sans);
+    --text-small: 450 12px/1.4167 var(--font-sans);
+    --text-micro: 500 11px/1.3636 var(--font-sans);
+    --text-figure: 700 30px/1.1333 var(--font-sans);
+    --emphasis-weight: 700;
 }
 
 :root.light {

@@ -125,6 +125,19 @@ export const TIMON_THEME_TOKENS_CSS = `
 
     --radius-island: 20px;
     --timon-island-radius: var(--radius-island);
+    --radius-control: 999px;
+    --radius-chip: 999px;
+
+    --text-display: 700 36px/1.1667 var(--font-sans);
+    --text-h1: 700 26px/1.2308 var(--font-sans);
+    --text-h2: 650 18px/1.3333 var(--font-sans);
+    --text-title: 600 15px/1.4667 var(--font-sans);
+    --text-body: 400 14px/1.5 var(--font-sans);
+    --text-ui: 500 13px/1.3846 var(--font-sans);
+    --text-small: 450 12px/1.4167 var(--font-sans);
+    --text-micro: 500 11px/1.3636 var(--font-sans);
+    --text-figure: 700 30px/1.1333 var(--font-sans);
+    --emphasis-weight: 700;
 }
 
 :root.light {

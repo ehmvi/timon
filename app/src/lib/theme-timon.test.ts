@@ -161,6 +161,21 @@ test('the islands round at 20px under Timon', () => {
   assert.equal(token(dark!, 'timon-island-radius'), 'var(--radius-island)');
 });
 
+test('charter v1.5.0: the type scale, the emphasis weight and the pill radius', () => {
+  const [dark] = template('TOKENS').split(':root.light');
+  assert.ok(dark);
+  const scale = {
+    display: '700 36px/1.1667', h1: '700 26px/1.2308', h2: '650 18px/1.3333', title: '600 15px/1.4667', body: '400 14px/1.5',
+    ui: '500 13px/1.3846', small: '450 12px/1.4167', micro: '500 11px/1.3636', figure: '700 30px/1.1333',
+  };
+  for (const [step, font] of Object.entries(scale)) assert.equal(token(dark, `text-${step}`), `${font} var(--font-sans)`, `--text-${step}`);
+  assert.equal(token(dark, 'emphasis-weight'), '700');
+  assert.equal(token(dark, 'radius-control'), '999px');
+  assert.equal(token(dark, 'radius-chip'), '999px');
+  assert.match(token(dark, 'font-sans'), /^Inter, /, 'the app\'s Inter stack, already served');
+  assert.ok(TIMON_THEME_TOKENS_CSS.includes('--text-figure: 700 30px/1.1333 var(--font-sans);'), 'the floor carries the scale too');
+});
+
 test('the merge keeps the app\'s own keys', () => {
   const [dark, light] = template('TOKENS').split(':root.light');
   assert.ok(dark && light);

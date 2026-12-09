@@ -1,9 +1,40 @@
 import type { Config } from 'tailwindcss';
 import animate from 'tailwindcss-animate';
+import plugin from 'tailwindcss/plugin';
+
+/**
+ * The charter's type scale (v1.5.0): one class per step, each a CSS `font`
+ * shorthand read from the theme's `--text-*` token. The fallback is the
+ * charter's own value, so a theme that does not define the scale still draws
+ * it. The shorthand resets the family and the numeric variants: the family is
+ * set back to the app's stack (CJK glyphs included) and the numeric variants
+ * to Tailwind's, so `tabular-nums` still applies next to `text-figure`.
+ */
+const TYPE_SCALE = {
+  display: '700 36px/1.1667',
+  h1: '700 26px/1.2308',
+  h2: '650 18px/1.3333',
+  title: '600 15px/1.4667',
+  body: '400 14px/1.5',
+  ui: '500 13px/1.3846',
+  small: '450 12px/1.4167',
+  micro: '500 11px/1.3636',
+  figure: '700 30px/1.1333',
+} as const;
+const SANS = ['var(--font-sans)', 'var(--font-cjk)', 'system-ui', 'sans-serif'];
+const typeScale = plugin(({ addUtilities }) => {
+  addUtilities(Object.fromEntries(Object.entries(TYPE_SCALE).map(([step, font]) => [`.text-${step}`, {
+    font: `var(--text-${step}, ${font} var(--font-sans, system-ui, sans-serif))`,
+    fontFamily: SANS.join(', '),
+    fontVariantNumeric: 'var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)',
+  }])));
+});
 
 const config: Config = {
   darkMode: 'class',
   content: ['./src/**/*.{ts,tsx}'],
+  // Plugins may be the only ones to use a step of the scale.
+  safelist: Object.keys(TYPE_SCALE).map((step) => `text-${step}`),
   theme: {
     container: { center: true, padding: '1rem' },
     extend: {
@@ -81,7 +112,7 @@ const config: Config = {
         '3xl': 'min(16px, calc(var(--radius) * 1.4))',
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'var(--font-cjk)', 'system-ui', 'sans-serif'],
+        sans: SANS,
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       backgroundImage: {
@@ -114,7 +145,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [animate],
+  plugins: [animate, typeScale],
 };
 
 export default config;
