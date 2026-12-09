@@ -108,16 +108,14 @@ test('in the development copy only, a right-click switches to the product logo a
   assert.ok(!item(), 'the product has no such menu');
 });
 
-test('the top bar\'s logo link shows a bar under the T on keyboard focus, never a box around it', async () => {
+test('the top bar\'s logo link draws neither a box nor an underline on keyboard focus', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('./topbar.tsx', import.meta.url), 'utf8');
   const link = /<Link\s+prefetch=\{false\}\s+href="\/"[^>]*className="([^"]*)"/.exec(source);
   assert.ok(link, 'the logo link is found');
   const list = link[1]!.split(' ');
   assert.ok(list.includes('focus-visible:outline-none'), 'no outline box cutting between the T and the word');
-  for (const c of ['after:absolute', 'after:inset-x-0', 'after:-bottom-1', 'after:h-[2px]', 'after:rounded-full', 'after:bg-ring', 'after:opacity-0', 'focus-visible:after:opacity-100']) {
-    assert.ok(list.includes(c), `a 2 px focus bar under the T: ${c}`);
-  }
-  assert.ok(!list.some((c) => c.startsWith('hover:') || c.includes(':hover')), 'hovering never shows the bar');
-  assert.ok(!list.some((c) => /^(focus-visible:)?(ring|border|outline-(?!none))/.test(c)), 'no ring, border or outline of its own');
+  assert.ok(!list.some((c) => c.includes('after:')), 'no bar under the T');
+  assert.ok(!list.some((c) => /(^|:)underline$/.test(c)), 'never underlined');
+  assert.ok(!list.some((c) => /(^|:)(ring|border|outline-(?!none))/.test(c)), 'no ring, border or outline of its own');
 });
