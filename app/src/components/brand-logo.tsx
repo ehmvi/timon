@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useInstance } from '@/components/instance-provider';
 import { FileContextMenu } from '@/components/chat/file-context-menu';
 import { TIMON_LOCKUP, TIMON_MARK, TIMON_WORDMARK } from '@/lib/brand-mark';
+import { RELEASE_INSTANCE } from '@/lib/instance';
 import { useDevProductLogo } from '@/lib/dev-logo';
 import { t } from '@/lib/i18n';
 
@@ -34,10 +35,11 @@ const WORD = cn(
 );
 
 /**
- * The Timon mark, drawn inline. The product paints it in the text colour
- * (`currentColor`), so it reads in both themes and a theme recolours it with
- * the text; the development copy keeps a fixed colour of its own, so the
- * maintainer cannot confuse the two windows.
+ * The Timon mark, drawn inline so it takes the colour of the instance
+ * (`instance.logo.color`): the theme's primary colour for the product, so a
+ * theme (the product's or a plugin's) recolours it with everything else; a
+ * fixed colour of its own for the development copy, so the maintainer cannot
+ * confuse the two windows. The T and the word both paint in that colour.
  *
  * 20 px tall unless `className` says otherwise. Inside a link (the top bar's),
  * hovering or focusing the link reveals the wordmark beside the T, at the
@@ -49,8 +51,8 @@ const WORD = cn(
  *
  * One SVG per shape for light and dark: the colour is a CSS value, resolved by
  * the browser, so the server renders the right thing and nothing swaps after
- * hydration. Outside `InstanceProvider` the context default applies: the
- * product's look.
+ * hydration. Outside `InstanceProvider` the context default applies and the
+ * product's colour is used.
  */
 export function BrandLogo({
   className,
@@ -65,7 +67,7 @@ export function BrandLogo({
   const dev = instance.variant === 'dev';
   const [productLogo, setProductLogo] = useDevProductLogo();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const devLook = dev && !productLogo;
+  const color = dev && productLogo ? RELEASE_INSTANCE.logo.color : instance.logo.color;
   const openMenu = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -75,7 +77,7 @@ export function BrandLogo({
     <>
       <span
         className={cn('relative inline-flex h-5 shrink-0', className)}
-        style={devLook ? { color: instance.logo.color } : undefined}
+        style={{ color }}
         onContextMenu={dev ? openMenu : undefined}
         {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
       >

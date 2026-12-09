@@ -1,6 +1,7 @@
 /**
- * The Timon mark is inline SVG: the product paints it in the text colour
- * (`currentColor`), the development copy in a fixed amber of its own. The
+ * The Timon mark is inline SVG painted in the instance's colour: the theme's
+ * primary for the product, so a theme recolours it; a fixed amber for the
+ * development copy. The
  * wordmark is always in the markup, hidden, and revealed beside the T when the
  * link that holds the logo is hovered or focused. No raster file is served.
  */
@@ -10,7 +11,7 @@ import React from 'react';
 
 Object.defineProperty(globalThis, 'React', { value: React, configurable: true, writable: true });
 
-test('the product mark is the official T in the text colour, 20 px tall by default', async () => {
+test('the product mark is the official T in the theme\'s primary, 20 px tall by default', async () => {
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { BrandLogo } = await import('./brand-logo');
   const { TIMON_MARK } = await import('@/lib/brand-mark');
@@ -18,13 +19,12 @@ test('the product mark is the official T in the text colour, 20 px tall by defau
   assert.match(html, /^<span[^>]*class="relative inline-flex shrink-0 h-8"/, 'the caller\'s height replaces the default');
   assert.match(html, /<svg viewBox="0 0 214.2 137"[^>]*data-brand-logo=""/);
   assert.ok(html.includes(`d="${TIMON_MARK.d}"`));
-  assert.ok(!/style="[^"]*color/.test(html.slice(0, html.indexOf('<svg'))), 'no colour of its own: the text colour applies');
-  assert.ok(!html.includes('--primary'));
-  assert.ok(html.match(/fill="currentColor"/g)!.length === 6, 'the T and the five letters, all in currentColor');
+  assert.match(html.slice(0, html.indexOf('<svg')), /style="color:hsl\(var\(--primary\)\)"/, 'the product mark follows the theme');
+  assert.ok(html.match(/fill="currentColor"/g)!.length === 6, 'the T and the five letters, all in the box\'s colour');
   assert.match(html, /role="img"[^>]*aria-label="Timon"|aria-label="Timon"[^>]*role="img"/);
   assert.ok(!html.includes('<img'), 'no raster file');
   const decorative = renderToStaticMarkup(React.createElement(BrandLogo, {}));
-  assert.match(decorative, /^<span class="relative inline-flex h-5 shrink-0" aria-hidden="true"/, '20 px, and decorative next to a label');
+  assert.match(decorative, /^<span class="relative inline-flex h-5 shrink-0" style="color:hsl\(var\(--primary\)\)" aria-hidden="true"/, '20 px, and decorative next to a label');
 });
 
 test('the wordmark waits beside the T, at the proportions of the full logo, without taking any room', async () => {
@@ -95,7 +95,7 @@ test('in the development copy only, a right-click switches to the product logo a
   await rightClick();
   assert.ok(item(), 'the menu opens on the development mark');
   await act(() => { item()!.click(); });
-  assert.doesNotMatch(style(), /color/, 'the product\'s colour: the text colour');
+  assert.match(style(), /--primary/, 'the product\'s colour');
   assert.ok(!/DEV/.test(dom.window.document.body.textContent ?? ''), 'the DEV pill is hidden for the screenshot');
   assert.equal(dom.window.localStorage.getItem('timon.dev.productLogo'), '1', 'kept for the next page');
   await rightClick();
