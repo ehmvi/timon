@@ -191,6 +191,30 @@
     .chat-msg-flash { animation: none; background-color: hsl(var(--primary) / 0.08); }
   }
 
+  /* The charter v1.6.0 selection mark, the "horizon light": a short lit bar
+   * along the bottom of the selected item (a nav entry, a tab), drawn on a
+   * pseudo-element so it never moves the item's own box. A rounded light,
+   * not a rule between two zones. `data-compact` tightens the inset for a
+   * 40px icon-only square. When the system asks for less motion or less
+   * transparency, the glow goes and the bar stays: the hierarchy holds. */
+  .timon-horizon-mark { position: relative; }
+  .timon-horizon-mark::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: var(--selection-mark-inset, 12px);
+    right: var(--selection-mark-inset, 12px);
+    height: var(--selection-mark-height, 2px);
+    border-radius: 999px;
+    background: var(--indicator-fill, hsl(var(--primary)));
+    filter: var(--indicator-glow, none);
+    pointer-events: none;
+  }
+  .timon-horizon-mark[data-compact]::after { left: 8px; right: 8px; }
+  @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .timon-horizon-mark::after { filter: none; }
+  }
+
   /* Markdown rendering inside chat bubbles. Element-level styles applied
    * to the raw HTML emitted by lib/markdown — Tailwind's `prose` plugin
    * is heavy and themes weirdly here, so we hand-roll a tight set. */

@@ -65,7 +65,7 @@ export function useNavMenu(stored: NavLayout): NavMenu {
 
 /** A separator outside of the editor: a gap, never a drawn rule. */
 export function NavGap(): React.ReactElement {
-  return <div aria-hidden data-nav-separator="" className="h-3 shrink-0" />;
+  return <div aria-hidden data-nav-separator="" className="h-4 shrink-0" />;
 }
 
 function renderEntry(entry: SlotEntry): React.ReactElement {

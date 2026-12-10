@@ -28,6 +28,10 @@ import React from 'react'
  * radius of controls and chips (`--radius-control`, `--radius-chip`), the type
  * scale `--text-{display,h1,h2,title,body,ui,small,micro,figure}` (CSS `font`
  * shorthands on the app's Inter `--font-sans`) and `--emphasis-weight`.
+ * From the charter v1.6.0, the "horizon light" signature: `--glow-warm`,
+ * the hover well `--well`, the selection mark (`--selection-mark-*`,
+ * `--indicator-fill`, `--indicator-glow`) and the quota ring's measures
+ * (`--quota-ring-*`); its gradients live in GLOW, below.
  *
  * The app paints a copy of TOKENS in its floor before hydration, so the page
  * never shows the product palette first
@@ -144,6 +148,17 @@ const TOKENS = `
     --text-micro: 500 11px/1.3636 var(--font-sans);
     --text-figure: 700 30px/1.1333 var(--font-sans);
     --emphasis-weight: 700;
+
+    --glow-warm: 24.4 83.3% 64.7%;
+    --well: color-mix(in srgb, hsl(var(--foreground)) 7%, transparent);
+    --selection-mark-height: 2px;
+    --selection-mark-inset: 12px;
+    --indicator-fill: linear-gradient(90deg, transparent 0%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 22%, hsl(var(--primary-glow, var(--primary))) 50%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 78%, transparent 100%);
+    --indicator-glow: drop-shadow(0 0 6px hsl(var(--primary) / 0.85)) drop-shadow(0 0 14px hsl(var(--glow-warm, var(--primary)) / 0.45));
+    --quota-ring-size: 28px;
+    --quota-ring-size-compact: 24px;
+    --quota-ring-gap: 4px;
+    --quota-ring-track: color-mix(in srgb, hsl(var(--foreground)) 14%, transparent);
 }
 
 :root.light {
@@ -225,25 +240,39 @@ const TOKENS = `
     --tag-rose-ink: 334.9 43.7% 43.9%;
     --tag-slate: 240 2.6% 92.4%;
     --tag-slate-ink: 217.1 10.3% 39.8%;
+
+    --glow-warm: 17.8 68.5% 38.6%;
+    --indicator-glow: drop-shadow(0 0 4px hsl(var(--primary) / 0.55));
 }
 `
 
 /**
- * Two wide, indirect lights on the page (copper/apricot, upper right and
- * lower left, a few percent): islands and cards are opaque, so they only
- * show in the gutters. Never in the floor.
+ * The charter v1.6.0 diffuse lights, the "horizon light": `--backdrop-calm`
+ * on the page (a low warm horizon from `--glow-warm`, a violet reflection
+ * upper right in dark), and `--indicator-wash` under a selected tab. Islands
+ * and cards are opaque, so the backdrop only shows in the gutters. Never in
+ * the floor: the gradients arrive with the plugin, the product floor keeps
+ * `none`. Everything turns off when the system asks for less motion or less
+ * transparency: the hierarchy then holds by the surfaces alone.
  */
 const GLOW = `
+:root {
+    --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.14), transparent 75%);
+    --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, hsl(var(--glow-warm) / 0.13), transparent 72%), radial-gradient(ellipse 60% 50% at 88% -12%, rgba(96, 70, 150, 0.16), transparent 70%);
+}
+:root.light {
+    --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.10), transparent 75%);
+    --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, rgba(240, 150, 96, 0.18), transparent 72%);
+}
 body {
-    background-image:
-        radial-gradient(1100px 640px at 88% -10%, hsl(24 90% 77% / 0.05), transparent 62%),
-        radial-gradient(900px 560px at -8% 110%, hsl(15 45% 45% / 0.045), transparent 60%);
+    background-image: var(--backdrop-calm);
     background-attachment: fixed;
 }
-:root.light body {
-    background-image:
-        radial-gradient(1100px 640px at 88% -10%, hsl(24 90% 70% / 0.08), transparent 62%),
-        radial-gradient(900px 560px at -8% 110%, hsl(21 48% 48% / 0.04), transparent 60%);
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    :root, :root.light {
+        --indicator-wash: none;
+        --backdrop-calm: none;
+    }
 }
 `
 

@@ -113,11 +113,28 @@ test('the palette: the website\'s violet-black in dark, beige in light, peach an
   for (const { h, s } of surfaces(light)) assert.ok(h >= 25 && h <= 40 && s >= 30, `beige, not neutral: ${h} ${s}%`);
 });
 
-test('the glows stay very light, and never reach the floor', () => {
-  const alphas = [...template('GLOW').matchAll(/\/ (0\.\d+)\)/g)].map((m) => Number(m[1]));
+test('the glows stay light, follow the system\'s reduced effects, and never reach the floor', () => {
+  const glow = template('GLOW');
+  // Charter v1.6.0: the calm backdrop's horizon is 13% of `--glow-warm` in
+  // dark, 18% of apricot in light; no diffuse light goes past that.
+  const alphas = [...glow.matchAll(/(?:\/ |, )(0\.\d+)\)/g)].map((m) => Number(m[1]));
   assert.ok(alphas.length >= 4);
-  for (const a of alphas) assert.ok(a <= 0.08, `glow ${a}`);
+  for (const a of alphas) assert.ok(a <= 0.18, `glow ${a}`);
+  assert.match(glow, /body \{\s*background-image: var\(--backdrop-calm\);/);
+  assert.match(glow, /@media \(prefers-reduced-motion: reduce\), \(prefers-reduced-transparency: reduce\)[\s\S]*--backdrop-calm: none;/);
   assert.ok(!TIMON_THEME_TOKENS_CSS.includes('radial-gradient'));
+});
+
+test('charter v1.6.0: the horizon selection mark and its companions, in dark and light', () => {
+  const [dark, light] = template('TOKENS').split(':root.light');
+  assert.ok(dark && light);
+  assert.equal(token(dark, 'glow-warm'), '24.4 83.3% 64.7%');
+  assert.equal(token(light, 'glow-warm'), '17.8 68.5% 38.6%');
+  assert.equal(token(dark, 'selection-mark-height'), '2px');
+  assert.match(token(dark, 'well'), /^color-mix\(in srgb, hsl\(var\(--foreground\)\) 7%, transparent\)$/);
+  assert.match(token(dark, 'indicator-fill'), /^linear-gradient\(90deg, /);
+  for (const block of [dark, light]) assert.match(token(block, 'indicator-glow'), /^drop-shadow\(/);
+  for (const name of ['size', 'size-compact', 'gap', 'track']) assert.ok(token(dark, `quota-ring-${name}`), `--quota-ring-${name}`);
 });
 
 test('the floor paints Timon\'s tokens before hydration for an account that wears it, after the product\'s', () => {

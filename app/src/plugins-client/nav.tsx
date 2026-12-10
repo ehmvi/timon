@@ -10,7 +10,7 @@
  */
 
 import type { LucideIcon } from 'lucide-react';
-import { NavLink } from '@/components/nav-link';
+import { NavLink, type NavBadge } from '@/components/nav-link';
 import { isNavSurfaceAllowed } from '@/lib/capabilities';
 import type { BundledClientContext } from './types';
 
@@ -30,6 +30,12 @@ export type NavEntry = {
   zone?: string;
   /** Extra routes that light this entry (a route with no menu entry of its own). */
   activeRoutes?: readonly string[];
+  /**
+   * A hook giving the entry's count (unread, waiting). Called on every render
+   * of the entry, so it must be cheap: a light request refreshed by the
+   * module's events, never a poll of the full list.
+   */
+  useBadge?: () => NavBadge | undefined;
 };
 
 /** Label key of each registered entry, by route: what the island workspace names the route's tab. */
@@ -48,13 +54,17 @@ export function navLabelKeyOf(pathname: string): string | null {
 export function registerNavItem(ctx: BundledClientContext, entry: NavEntry): void {
   if (entry.zone && !ctx.zoneVisible(entry.zone)) return;
   if (!isNavSurfaceAllowed(ctx.caps, entry.href, ctx.id)) return;
-  const { href, labelKey, icon, activeRoutes } = entry;
+  const { href, labelKey, icon, activeRoutes, useBadge } = entry;
   labelKeys.set(href, labelKey);
-  ctx.register(
-    // `key` is the path: what a person's menu order refers to (`lib/nav-order.ts`).
-    { slot: 'nav.item', key: href, order: entry.order },
-    function ModuleNavItem() {
+  // Two components rather than one calling `useBadge` when present: a hook
+  // is never called conditionally, even on a condition fixed at registration.
+  const Item = useBadge
+    ? function ModuleNavItem() {
+      return <NavLink href={href} labelKey={labelKey} icon={icon} activeRoutes={activeRoutes} badge={useBadge()} />;
+    }
+    : function ModuleNavItem() {
       return <NavLink href={href} labelKey={labelKey} icon={icon} activeRoutes={activeRoutes} />;
-    },
-  );
+    };
+  // `key` is the path: what a person's menu order refers to (`lib/nav-order.ts`).
+  ctx.register({ slot: 'nav.item', key: href, order: entry.order }, Item);
 }

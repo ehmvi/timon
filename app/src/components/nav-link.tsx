@@ -87,9 +87,29 @@ export function useHoldNavExpanded(open: boolean): void {
   useEffect(() => (open && holdExpanded ? holdExpanded() : undefined), [open, holdExpanded]);
 }
 
+/** A count shown on an entry: a pill when labelled, a dot on the icon when not. */
+export type NavBadge = {
+  count: number;
+  /**
+   * The entry's whole name with its count ("Notifications — 3 unread"): it
+   * replaces the label as the link's accessible name and the folded rail's
+   * tooltip, so the figure is never read without its meaning.
+   */
+  label: string;
+};
+
+/** The pill's text: past two digits the exact figure stops helping at a glance. */
+function badgeText(count: number): string {
+  return count > 99 ? '99+' : String(count);
+}
+
 // `px-3`: the collapsed rail is 56px, minus the 2×8px of its padding is a 40px
 // row, and 12 + 16 (the icon) + 12 centres the icon in it. It was 15px while the
 // rail still had a 1px border and a looser padding.
+//
+// Charter v1.6.0: the rail melts into the chrome, so an entry has no outline.
+// Hover sinks it into the well; the current page rises to the island surface
+// and carries the horizon mark (`.timon-horizon-mark`, `styles/globals.css`).
 export function NavLink({
   href,
   labelKey,
@@ -98,6 +118,7 @@ export function NavLink({
   onClick,
   active: activeOverride,
   activeRoutes,
+  badge,
 }: {
   href: string;
   labelKey?: string;
@@ -111,6 +132,8 @@ export function NavLink({
   active?: boolean;
   /** Other routes that light this entry, for a route with no entry of its own. */
   activeRoutes?: readonly string[];
+  /** Shown only while `count` is above zero. */
+  badge?: NavBadge;
 }): React.ReactElement | null {
   const pathname = usePathname();
   const router = useRouter();
@@ -119,6 +142,7 @@ export function NavLink({
   const showLabel = forceLabel || expanded;
   const label = givenLabel ?? (labelKey ? t(labelKey) : href);
   const isHidden = hidden?.includes(href) ?? false;
+  const shownBadge = badge && badge.count > 0 ? badge : undefined;
   // Desktop app: Shift+click or a middle click opens the page in a new window
   // (V5), what a browser does with a link. The shell denies the window the page
   // would ask for itself, so the gesture goes through the bridge instead.
@@ -157,16 +181,26 @@ export function NavLink({
         e.preventDefault();
         void openWindow(href);
       } : undefined}
-      title={showLabel ? undefined : label}
+      title={showLabel ? undefined : shownBadge?.label ?? label}
+      aria-label={shownBadge?.label}
+      aria-current={active ? 'page' : undefined}
+      data-compact={showLabel ? undefined : ''}
       className={cn(
-        'flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-3 py-2 text-[12.5px] no-underline transition-colors',
+        'relative flex min-h-9 items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-[13px] leading-[18px] no-underline transition-colors',
         active
-          ? 'bg-primary/10 text-primary'
-          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+          ? 'timon-horizon-mark bg-[hsl(var(--surface-0))] font-semibold text-foreground'
+          : 'font-medium text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
       )}
     >
-      <Icon className="size-4 shrink-0" />
-      <span>{label}</span>
+      <Icon className={cn('size-4 shrink-0', active && 'text-[hsl(var(--primary-text,var(--primary)))]')} />
+      <span className={cn(shownBadge && 'min-w-0 flex-1 truncate')}>{label}</span>
+      {shownBadge && (showLabel ? (
+        <span aria-hidden className="ml-auto shrink-0 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))] px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-[hsl(var(--background))]">
+          {badgeText(shownBadge.count)}
+        </span>
+      ) : (
+        <span aria-hidden className="absolute right-2.5 top-1.5 size-2 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))]" />
+      ))}
     </Link>
   );
 }
@@ -178,5 +212,5 @@ export function NavLink({
  * (AGENTS.md rule 16); this component only shows where a host paints the slot raw.
  */
 export function NavDivider(): React.ReactElement {
-  return <div aria-hidden className="h-3 shrink-0" />;
+  return <div aria-hidden className="h-4 shrink-0" />;
 }

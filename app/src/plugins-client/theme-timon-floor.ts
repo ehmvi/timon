@@ -138,6 +138,17 @@ export const TIMON_THEME_TOKENS_CSS = `
     --text-micro: 500 11px/1.3636 var(--font-sans);
     --text-figure: 700 30px/1.1333 var(--font-sans);
     --emphasis-weight: 700;
+
+    --glow-warm: 24.4 83.3% 64.7%;
+    --well: color-mix(in srgb, hsl(var(--foreground)) 7%, transparent);
+    --selection-mark-height: 2px;
+    --selection-mark-inset: 12px;
+    --indicator-fill: linear-gradient(90deg, transparent 0%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 22%, hsl(var(--primary-glow, var(--primary))) 50%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 78%, transparent 100%);
+    --indicator-glow: drop-shadow(0 0 6px hsl(var(--primary) / 0.85)) drop-shadow(0 0 14px hsl(var(--glow-warm, var(--primary)) / 0.45));
+    --quota-ring-size: 28px;
+    --quota-ring-size-compact: 24px;
+    --quota-ring-gap: 4px;
+    --quota-ring-track: color-mix(in srgb, hsl(var(--foreground)) 14%, transparent);
 }
 
 :root.light {
@@ -219,6 +230,9 @@ export const TIMON_THEME_TOKENS_CSS = `
     --tag-rose-ink: 334.9 43.7% 43.9%;
     --tag-slate: 240 2.6% 92.4%;
     --tag-slate-ink: 217.1 10.3% 39.8%;
+
+    --glow-warm: 17.8 68.5% 38.6%;
+    --indicator-glow: drop-shadow(0 0 4px hsl(var(--primary) / 0.55));
 }
 `;
 

@@ -9,7 +9,9 @@ Agents and Timon itself raise three kinds of notification: **Need you** (an agen
 
 - **The bell**, in the top bar, opens a menu of the recent notifications. Its badge counts the active ones. Use the check mark on a row to mark it as read, or **Mark all as read** for the whole list.
 - **The Notifications widget** is the same bell, moved: rest the pointer on the bell for two seconds to show its grip, then drag it out of the top bar. In a sidebar it stays a button, its list opening next to it on click; in the cockpit or a chat column it shows the list as a card. Drag it back to the top bar to get the icon on the line again.
-- **The archive** (`/notifications`, or **See all notifications** at the bottom of the menu) keeps everything, read or not.
+- **The archive** (`/notifications`, or **See all notifications** at the bottom of the menu, or **Notifications** in the side menu) keeps everything, read or not.
+
+The **Notifications** entry of the side menu shows how many notifications are active: a count next to its name when the menu is open, a dot on its icon when it is folded. Hide or move it like any other page of the menu.
 
 Marking a notification as read removes it from the menu and from the badge; it stays in the archive.
 

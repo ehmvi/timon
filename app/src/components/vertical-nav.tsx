@@ -222,7 +222,7 @@ export function VerticalNav({
       aria-label={editing ? t('nav.customizeDone') : t('nav.customize')}
       title={editing ? t('nav.customizeDone') : t('nav.customize')}
       className={cn(
-        'flex shrink-0 items-center gap-3 whitespace-nowrap rounded-md p-2 text-[12.5px] transition-colors hover:bg-muted hover:text-foreground',
+        'flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full p-2 text-[12.5px] transition-colors hover:bg-[var(--well)] hover:text-foreground',
         editing ? 'text-primary' : 'text-muted-foreground',
       )}
     >
@@ -293,7 +293,7 @@ export function VerticalNav({
               title={pinned ? t('nav.collapseNav') : t('nav.pinNavExpanded')}
               aria-pressed={pinned}
               className={cn(
-                'shrink-0 rounded-md p-2 transition-colors hover:bg-muted hover:text-foreground',
+                'shrink-0 rounded-full p-2 transition-colors hover:bg-[var(--well)] hover:text-foreground',
                 pinned ? 'text-primary' : 'text-muted-foreground',
               )}
             >
