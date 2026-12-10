@@ -84,6 +84,7 @@
       "inProgress": "In Progress",
       "blockedCount": "{count, plural, one {blocked: {formattedCount}} other {blocked: {formattedCount}}}",
       "pending": "Pending",
+      "done": "Done",
       "completed": "completed",
       "messagesPerSecond": "Msg/s",
       "perSecond": "/s",

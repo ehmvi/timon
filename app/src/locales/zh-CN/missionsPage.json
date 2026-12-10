@@ -84,6 +84,7 @@
       "inProgress": "进行中",
       "blockedCount": "{count, plural, other {受阻：{formattedCount}}}",
       "pending": "待处理",
+      "done": "已完成",
       "completed": "已完成",
       "messagesPerSecond": "每秒消息数",
       "perSecond": "/秒",

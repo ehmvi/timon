@@ -123,7 +123,10 @@ test('the glows stay light, follow the system\'s reduced effects, and never reac
   assert.ok(alphas.length >= 4);
   for (const a of alphas) assert.ok(a <= 0.18, `glow ${a}`);
   assert.match(glow, /body \{\s*background-image: var\(--backdrop-calm\);/);
-  assert.match(glow, /@media \(prefers-reduced-motion: reduce\), \(prefers-reduced-transparency: reduce\)[\s\S]*--backdrop-calm: none;/);
+  assert.match(glow, /@media \(prefers-reduced-transparency: reduce\) \{[\s\S]*--backdrop-calm: none;/);
+  // Still lights, not motion: reduced motion keeps them (globals.css stops the
+  // animations), only reduced transparency takes them away.
+  assert.doesNotMatch(glow, /prefers-reduced-motion/);
   assert.ok(!TIMON_THEME_TOKENS_CSS.includes('radial-gradient'));
 });
 
@@ -140,7 +143,7 @@ test('charter v1.6.0: the scene, decision and card tokens, scoped and turned off
   }
   // Scoped lights: the page itself only wears the calm backdrop.
   assert.doesNotMatch(glow, /body \{[^}]*--(?:backdrop-scene|island-lit|state-panel-glow)/);
-  assert.match(reduced, /prefers-reduced-motion: reduce\), \(prefers-reduced-transparency: reduce\)/);
+  assert.match(reduced, /^ \(prefers-reduced-transparency: reduce\) \{/);
   const off = reduced.replace(/\n {8}/g, '\n    ');
   assert.equal(token(off, 'backdrop-scene'), 'hsl(var(--surface-0))');
   for (const name of ['island-lit', 'state-panel-glow']) assert.equal(token(off, name), 'none', `--${name} under reduced effects`);

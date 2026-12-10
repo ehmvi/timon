@@ -248,7 +248,11 @@ export function AgentAvatar({ identity, size = 'md', className, roleBadge = true
           same way — two variants, CSS picks the readable one per theme.
           The logo fills the disc (`object-cover`, no padding): logos are
           framed at upload time, so a square picture in a round bubble is now
-          the uploader's own crop rather than a letterboxed thumbnail. */}
+          the uploader's own crop rather than a letterboxed thumbnail.
+          The initial mixes its tint with the foreground: the accent alone is
+          fitted for 3:1 on a bare page (a palette token is not fitted at
+          all), so on its own tinted disc it fell to 2.5:1. Mixed, it stays
+          over 4.5:1 in both themes and keeps the agent's hue. */}
       {/* No picture but a look: the agent's mascot, through the `agent.mascot`
           slot so a plugin that replaces the mascot replaces it here too, and
           alive with what the agent is doing. */}
@@ -258,7 +262,7 @@ export function AgentAvatar({ identity, size = 'md', className, roleBadge = true
         </div>
       ) : (
         <div
-          className={cn('grid place-items-center overflow-hidden rounded-[var(--avatar-radius)] border font-semibold bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] dark:bg-[var(--accent-soft-dark)] dark:border-[var(--accent-border-dark)] dark:text-[var(--accent-dark)]', s.disc)}
+          className={cn('grid place-items-center overflow-hidden rounded-[var(--avatar-radius)] border font-semibold bg-[var(--accent-soft)] border-[var(--accent-border)] text-[color:color-mix(in_srgb,var(--accent)_55%,hsl(var(--foreground)))] dark:bg-[var(--accent-soft-dark)] dark:border-[var(--accent-border-dark)] dark:text-[color:color-mix(in_srgb,var(--accent-dark)_55%,hsl(var(--foreground)))]', s.disc)}
           style={accentVars(color)}
         >
           {isHttpUrl(iconUrl) ? (

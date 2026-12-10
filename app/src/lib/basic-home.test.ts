@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { arrangeHorizonStage, greetingPeriod, horizonStateOf, recentConversations } from './basic-home';
+import { arrangeHorizonStage, greetingPeriod, horizonStateOf, recentConversations, stageLabelParts } from './basic-home';
 import type { ActiveAgent } from './agent-state';
 
 type Active = Pick<ActiveAgent, 'state' | 'liveness'>;
@@ -96,4 +96,13 @@ test('resume: the latest conversations, never a system one, each once', () => {
   ]);
   assert.equal(recentConversations(rows, 1).length, 1);
   assert.deepEqual(recentConversations([{ id: 'x', agent_name: 'a' }], 3, 'Untitled')[0]?.title, 'Untitled');
+});
+
+test('a project.role label splits on the horizon, so two agents of one project never read alike', () => {
+  assert.deepEqual(stageLabelParts('timon-demo.coder'), { scope: 'timon-demo', name: 'coder' });
+  assert.deepEqual(stageLabelParts('timon-demo.researcher'), { scope: 'timon-demo', name: 'researcher' });
+  assert.deepEqual(stageLabelParts('a.b.c'), { scope: 'a.b', name: 'c' });
+  for (const label of ['Writer', 'Dr. Watson', '.hidden', 'trailing.', '_main']) {
+    assert.deepEqual(stageLabelParts(label), { scope: null, name: label }, label);
+  }
 });

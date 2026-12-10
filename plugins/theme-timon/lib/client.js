@@ -284,7 +284,7 @@ body {
     background-image: var(--backdrop-calm);
     background-attachment: fixed;
 }
-@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce) {
     :root, :root.light {
         --indicator-wash: none;
         --backdrop-calm: none;

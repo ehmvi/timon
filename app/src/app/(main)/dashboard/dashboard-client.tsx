@@ -153,6 +153,7 @@ export function DashboardClient() {
             label={t('missionsPage.dashboard.inProgress')}
             value={formats.number.format(taskCounts.IN_PROGRESS)}
             delta={t('missionsPage.dashboard.blockedCount', { count: taskCounts.BLOCKED, formattedCount: formats.number.format(taskCounts.BLOCKED) })}
+            bad={taskCounts.BLOCKED > 0}
           />
           <Kpi
             label={t('missionsPage.dashboard.pending')}
@@ -160,7 +161,7 @@ export function DashboardClient() {
             delta={t('missionsPage.status.queued')}
           />
           <Kpi
-            label={t('missionsPage.status.done')}
+            label={t('missionsPage.dashboard.done')}
             value={formats.number.format(taskCounts.DONE)}
             delta={t('missionsPage.dashboard.completed')}
           />

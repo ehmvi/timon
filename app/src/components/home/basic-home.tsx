@@ -10,7 +10,7 @@
  * agent, and the chat opens on it. A failure keeps the draft.
  */
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,6 +32,7 @@ import {
   arrangeHorizonStage,
   greetingPeriod,
   recentConversations,
+  stageLabelParts,
   type GreetingPeriod,
   type HorizonAgent,
   type HorizonState,
@@ -98,6 +99,50 @@ function useRecentConversations(untitled: string): RecentConversation[] {
   return useMemo(() => recentConversations(rows, 3, untitled), [rows, untitled]);
 }
 
+/**
+ * Where the scene's horizon goes: its line is the middle of its box, so the
+ * box is centred on the feet of the agents and tall enough to cover the
+ * screen both ways. Measured, because the composed column sits in the middle
+ * of whatever height the window has. Before the first measure (and on the
+ * server), a box a little taller than the screen keeps the line low.
+ */
+function useHorizonBox(
+  root: RefObject<HTMLDivElement | null>,
+  scroller: RefObject<HTMLDivElement | null>,
+  feet: RefObject<HTMLDivElement | null>,
+  /** Changes when the column's parts come and go (agents, conversations loaded). */
+  layout: string,
+): CSSProperties {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const rootEl = root.current;
+    const scrollEl = scroller.current;
+    if (!rootEl || !scrollEl) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const feetEl = feet.current;
+      if (!feetEl) { setBox(null); return; }
+      const area = rootEl.getBoundingClientRect();
+      const line = feetEl.getBoundingClientRect().bottom - area.top;
+      const half = Math.max(line, area.height - line);
+      setBox((prev) => (prev && Math.abs(prev.top - (line - half)) < 1 && Math.abs(prev.height - 2 * half) < 1 ? prev : { top: line - half, height: 2 * half }));
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
+    schedule();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(rootEl);
+    for (const part of Array.from(scrollEl.children)) observer.observe(part);
+    scrollEl.addEventListener('scroll', schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener('scroll', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [root, scroller, feet, layout]);
+  return box ? { top: box.top, height: box.height } : { top: 0, height: '112%' };
+}
+
 export function BasicHome() {
   const router = useRouter();
   const me = useMe();
@@ -109,6 +154,9 @@ export function BasicHome() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const feet = useRef<HTMLDivElement>(null);
   const recent = useRecentConversations(t('basicHome.untitled'));
 
   const activeByName = useMemo(() => new Map(active.map((entry) => [entry.name, entry])), [active]);
@@ -117,6 +165,7 @@ export function BasicHome() {
   const target = (selected && everyone.find((agent) => agent.name === selected)) || stage.hero;
   const targetLabel = target ? identityOf(target.name).label : '';
   const busy = everyone.filter((agent) => agent.state !== 'idle').length;
+  const horizon = useHorizonBox(root, scroller, feet, `${everyone.length > 0}:${stage.bench.length > 0}:${recent.length > 0}:${Boolean(target)}`);
 
   // The field grows with its text, up to a few lines.
   useEffect(() => {
@@ -157,17 +206,20 @@ export function BasicHome() {
   const heroLabel = hero ? identityOf(hero.name).label : '';
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      {/* The scene's horizon is the middle of its box: a box taller than the
-          screen puts that line under the agents' feet, never behind the
-          greeting. Graphite and reduced motion paint a plain surface. */}
+    <div ref={root} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      {/* The scene's horizon line runs under the agents' feet, never behind
+          the greeting (`useHorizonBox`). Graphite and reduced transparency
+          paint a plain surface. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[112%]"
-        style={{ background: 'var(--backdrop-scene, hsl(var(--surface-0)))' }}
+        className="pointer-events-none absolute inset-x-0"
+        style={{ ...horizon, background: 'var(--backdrop-scene, hsl(var(--surface-0)))' }}
       />
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-between gap-8 overflow-y-auto px-4 py-6 md:px-8 md:py-10">
-        <header className="max-w-2xl text-center">
+      {/* One composed column in the middle of the screen, not spread to its
+          edges: the auto margins centre it while it fits and let it scroll
+          from its top when it does not, which `justify-center` would cut. */}
+      <div ref={scroller} className="relative flex min-h-0 flex-1 flex-col items-center gap-8 overflow-y-auto px-4 py-6 md:gap-11 md:px-8 md:py-10">
+        <header className="mt-auto max-w-2xl text-center">
           <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[34px]">
             <span className="block">{hour === null ? ' ' : greeting(greetingPeriod(hour), name)}</span>
             <span className="block">
@@ -195,7 +247,7 @@ export function BasicHome() {
           </section>
         ) : (
           <section aria-label={t('basicHome.stageLabel')} className="flex w-full flex-col items-center gap-5">
-            <div className="flex items-end justify-center gap-2 sm:gap-7 md:gap-9">
+            <div ref={feet} className="flex items-end justify-center gap-2 sm:gap-7 md:gap-9">
               {stage.featured.map((agent, index) => (
                 <StageAgent
                   key={agent.name}
@@ -236,7 +288,7 @@ export function BasicHome() {
           </section>
         )}
 
-        <div className="flex w-full max-w-[640px] flex-col items-center gap-4">
+        <div className="mb-auto flex w-full max-w-[640px] flex-col items-center gap-4">
           {target && (
             <form
               className="w-full rounded-[var(--radius-card,16px)] border border-border/60 bg-card/95 p-3 shadow-elev-2 transition-colors focus-within:border-primary/40"
@@ -318,8 +370,9 @@ function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: 
   onOpen: () => void;
 }) {
   const size = rank === 'hero' ? (phone ? 'xl' : 'hero') : rank === 'near' ? (phone ? 'lg' : 'stage') : 'lg';
+  const label = stageLabelParts(identity.label);
   return (
-    <div className={cn('flex flex-col items-center gap-2', rank === 'hero' ? 'w-[84px] sm:w-[120px]' : 'w-[56px] sm:w-[88px]')}>
+    <div className={cn('flex flex-col items-center gap-2', rank === 'hero' ? 'w-[84px] sm:w-[136px]' : 'w-[56px] sm:w-[112px]')}>
       <button
         type="button"
         aria-pressed={selected}
@@ -341,7 +394,12 @@ function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: 
           />
         )}
       </button>
-      <span className="max-w-full truncate text-[13px] font-semibold text-foreground">{identity.label}</span>
+      {/* Two lines at most, the whole name in the tooltip: the role is what
+          tells two agents of one project apart, so it is never the part cut. */}
+      <span title={identity.label} className="flex max-w-full flex-col items-center text-center leading-tight">
+        {label.scope && <span className="max-w-full truncate text-[10.5px] text-muted-foreground">{label.scope}</span>}
+        <span className="line-clamp-2 max-w-full break-words text-[12px] font-semibold text-foreground">{label.name}</span>
+      </span>
       {agent.state !== 'idle' && (
         <span className="-mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] text-muted-foreground">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: STATE_DOT[agent.state] }} />

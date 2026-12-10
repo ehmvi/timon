@@ -135,3 +135,16 @@ export function recentConversations(missions: readonly RecentMissionRow[], limit
   }
   return out;
 }
+
+/**
+ * An agent's label as the horizon writes it: `project.role` names (what an
+ * identifier without a display name looks like) on two lines, the project
+ * small above the role. Cut to one narrow line, `timon-demo.coder` and
+ * `timon-demo.researcher` both read `timon-dem…`. A label with a space is a
+ * name a person wrote, and stays whole.
+ */
+export function stageLabelParts(label: string): { scope: string | null; name: string } {
+  const dot = label.lastIndexOf('.');
+  if (/\s/.test(label) || dot <= 0 || dot === label.length - 1) return { scope: null, name: label };
+  return { scope: label.slice(0, dot), name: label.slice(dot + 1) };
+}
