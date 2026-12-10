@@ -9,6 +9,7 @@ import { SetupRestartBanner } from '@/components/setup-restart-banner';
 import { LicenseLockReload } from '@/components/license-lock-reload';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { BrowserToggle } from '@/components/browser-toggle';
+import { SearchTrigger } from '@/components/search-box/search-trigger';
 import { VerticalNav } from '@/components/vertical-nav';
 import { InstanceBadge, useInstance } from '@/components/instance-provider';
 import { Slot } from '@/lib/plugin-host/render';
@@ -203,6 +204,10 @@ export function TopBar({
             {!mobile && centerZone}
           </div>
           <div className="flex-1 md:hidden" />
+          {/* The charter's order, left to right: the agents, then find
+              (search), spend (quotas, in the widget zone), you. A phone has
+              no room for it in the bar: it opens from the drawer instead. */}
+          <SearchTrigger variant="topbar" className="hidden md:inline-flex" />
           {extra}
           {/* The bar's widget zone: the bell by default, and any widget with a
               flat form the user drops here in Edit Layout. One line, at the

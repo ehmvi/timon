@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "搜索",
+    "description": "查找页面、智能体、工作、项目、设置或操作。",
+    "label": "搜索全部",
+    "placeholder": "搜索页面、智能体、工作、设置…",
+    "placeholderKeys": "筛选键盘快捷键",
+    "results": "结果",
+    "empty": "没有找到“{query}”",
+    "emptyHint": "搜索读取名称和标题，不读取对话内容。",
+    "emptyKeys": "没有与“{query}”匹配的快捷键",
+    "count": "{count, plural, =0 {无结果} other {# 个结果}}",
+    "back": "返回搜索",
+    "untitled": "无标题对话",
+    "section": {
+      "actions": "操作",
+      "recent": "最近的工作",
+      "pages": "页面",
+      "agents": "智能体",
+      "work": "工作",
+      "projects": "项目",
+      "settings": "设置"
+    },
+    "group": {
+      "work": "工作",
+      "agents": "智能体",
+      "automation": "自动化",
+      "knowledge": "知识",
+      "system": "系统"
+    },
+    "where": {
+      "agent": "智能体",
+      "project": "项目",
+      "settings": "设置",
+      "task": "任务 · {agent}",
+      "conversation": "对话 · {agent}"
+    },
+    "action": {
+      "newTask": "新建任务",
+      "newAgent": "新建智能体",
+      "themeLight": "切换到浅色主题",
+      "themeDark": "切换到深色主题",
+      "openSettings": "打开设置",
+      "toggleSidebar": "隐藏或显示侧边栏",
+      "keys": "键盘快捷键",
+      "profile": "你的个人资料"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "智能体",
+      "theme": "外观",
+      "settings": "设置",
+      "sidebar": "导航",
+      "keys": "帮助",
+      "profile": "账户"
+    },
+    "scope": {
+      "everywhere": "任意位置",
+      "composer": "输入框",
+      "islands": "面板",
+      "multichat": "多聊天",
+      "workflows": "工作流编辑器",
+      "files": "文件",
+      "ideas": "新想法"
+    },
+    "key": {
+      "openSearch": "打开搜索",
+      "toggleSidebar": "隐藏或显示侧边栏",
+      "openWorkItem": "打开工作列表前九行中的一行",
+      "focusNextRegion": "将焦点移到下一个区域或面板",
+      "focusPreviousRegion": "将焦点移到上一个区域或面板",
+      "toggleAgentsBar": "折叠或展开智能体栏",
+      "close": "关闭对话框、菜单或搜索",
+      "composerSend": "发送消息",
+      "composerNewline": "换行",
+      "composerSendOtherWay": "在智能体工作时以另一种方式发送（转向或排队）",
+      "composerHistory": "上一条或下一条已发送消息",
+      "islandsMoveTab": "移动获得焦点的标签页",
+      "islandsMoveIsland": "移动获得焦点的标签页所在的面板",
+      "agentsSearch": "搜索智能体",
+      "workflowsUndo": "撤销",
+      "workflowsRedo": "重做",
+      "filesSave": "保存文件",
+      "ideaCreate": "创建想法"
+    }
+  }
+}

@@ -104,16 +104,15 @@ import { navLabelKeyOf } from '@/plugins-client/nav';
 import { routeChatOfUrl } from '@/lib/chat-island-params';
 import { announceIslandWorkspace, publishIslandTabs, type IslandWorkspaceHandle } from '@/lib/island-bus';
 import { mayCloseTabs } from '@/lib/island-close';
+import { registerFocusStops } from '@/lib/keys-regions';
 import { IslandDropLayer, IslandDropPreview } from './island-drop-layer';
 import { beginIslandDrag, setIslandWindowMoving, useIslandDrag, type IslandDrag } from '@/lib/island-drag';
 import { exclusiveOwner, type ExclusiveCandidate } from '@/lib/island-exclusive';
 import { dropLabelKey, planIslandDrop, type IslandDragSource, type IslandDropTarget, type ResolvedContent } from '@/lib/island-drop';
 import {
   arrowDirection,
-  cycleIsland,
   initialMoveTarget,
   islandInDirection,
-  isIslandFocusKey,
   moveKeyOf,
   nextRegion,
   tabForKey,
@@ -827,22 +826,22 @@ export function IslandWorkspaceView({
     setFocusRequest({ tabId });
   }, [apply]);
 
-  // F6 / Shift+F6: the focus goes to the next island's tab bar. Only while
-  // islands are laid out; a key already handled (a terminal's) is left alone.
+  // F6 / Shift+F6: each island is a stop of the walk between the app's areas
+  // (`lib/keys-regions.ts`), whose one listener answers the key; the focus
+  // lands on the island's tab bar. Only while islands are laid out.
   const hasLayout = layout !== null;
   useEffect(() => {
     if (!hasLayout) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || !isIslandFocusKey(e)) return;
-      e.preventDefault();
-      const current = treeRef.current;
-      const from = islandOfElement(current, document.activeElement, container.current) ?? current.focus;
-      const next = cycleIsland(current, from, e.shiftKey);
-      const result = apply((tr) => focusLeaf(tr, next));
-      focusActiveOf(result.tree, next);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return registerFocusStops({
+      root: () => container.current,
+      stops: () => collectLeaves(treeRef.current.root).map((leaf) => ({
+        holds: (element: Element) => islandOfElement(treeRef.current, element, container.current) === leaf.id,
+        focus: () => {
+          const result = apply((tr) => focusLeaf(tr, leaf.id));
+          focusActiveOf(result.tree, leaf.id);
+        },
+      })),
+    });
   }, [hasLayout, apply, focusActiveOf]);
 
   // "Move…" (§11): the arrows pick the island, Tab the place, Enter drops,

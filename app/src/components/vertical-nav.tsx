@@ -52,6 +52,7 @@ import { ChromeCorners } from '@/components/chrome-corners';
 import { GlassRail } from '@/components/glass-rail';
 import { SettingsNavLink } from '@/components/settings-nav-link';
 import { NavFooter } from '@/components/nav-footer';
+import { SearchTrigger } from '@/components/search-box/search-trigger';
 import { WidgetZone } from '@/components/widget-host/widget-zone';
 import { t } from '@/lib/i18n';
 
@@ -341,6 +342,11 @@ export function VerticalNav({
           >
             <X className="size-4" />
           </button>
+        </div>
+
+        {/* The phone's way into the search box: the bar has no room for it. */}
+        <div className="shrink-0 px-2 pt-1">
+          <SearchTrigger variant="drawer" onBeforeOpen={() => closeRef.current?.()} />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">

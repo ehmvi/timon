@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "Suche",
+    "description": "Finde eine Seite, einen Agenten, eine Arbeit, ein Projekt, eine Einstellung oder eine Aktion.",
+    "label": "Alles durchsuchen",
+    "placeholder": "Seiten, Agenten, Arbeit, Einstellungen suchen…",
+    "placeholderKeys": "Tastenkürzel filtern",
+    "results": "Ergebnisse",
+    "empty": "Nichts gefunden für „{query}“",
+    "emptyHint": "Die Suche liest Namen und Titel, nicht den Text der Unterhaltungen.",
+    "emptyKeys": "Kein Tastenkürzel passt zu „{query}“",
+    "count": "{count, plural, =0 {Kein Ergebnis} one {# Ergebnis} other {# Ergebnisse}}",
+    "back": "Zurück zur Suche",
+    "untitled": "Unterhaltung ohne Titel",
+    "section": {
+      "actions": "Aktionen",
+      "recent": "Letzte Arbeit",
+      "pages": "Seiten",
+      "agents": "Agenten",
+      "work": "Arbeit",
+      "projects": "Projekte",
+      "settings": "Einstellungen"
+    },
+    "group": {
+      "work": "Arbeit",
+      "agents": "Agenten",
+      "automation": "Automatisierung",
+      "knowledge": "Wissen",
+      "system": "System"
+    },
+    "where": {
+      "agent": "Agent",
+      "project": "Projekt",
+      "settings": "Einstellungen",
+      "task": "Aufgabe · {agent}",
+      "conversation": "Unterhaltung · {agent}"
+    },
+    "action": {
+      "newTask": "Neue Aufgabe",
+      "newAgent": "Neuer Agent",
+      "themeLight": "Zum hellen Design wechseln",
+      "themeDark": "Zum dunklen Design wechseln",
+      "openSettings": "Einstellungen öffnen",
+      "toggleSidebar": "Seitenleiste aus- oder einblenden",
+      "keys": "Tastenkürzel",
+      "profile": "Dein Profil"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "Agenten",
+      "theme": "Darstellung",
+      "settings": "Einstellungen",
+      "sidebar": "Navigation",
+      "keys": "Hilfe",
+      "profile": "Konto"
+    },
+    "scope": {
+      "everywhere": "Überall",
+      "composer": "Eingabefeld",
+      "islands": "Inseln",
+      "multichat": "Multichat",
+      "workflows": "Workflow-Editor",
+      "files": "Dateien",
+      "ideas": "Neue Idee"
+    },
+    "key": {
+      "openSearch": "Die Suche öffnen",
+      "toggleSidebar": "Die Seitenleiste aus- oder einblenden",
+      "openWorkItem": "Eine der ersten neun Zeilen der Arbeit öffnen",
+      "focusNextRegion": "Den Fokus in den nächsten Bereich oder die nächste Insel setzen",
+      "focusPreviousRegion": "Den Fokus in den vorherigen Bereich oder die vorherige Insel setzen",
+      "toggleAgentsBar": "Die Agentenleiste ein- oder ausklappen",
+      "close": "Einen Dialog, ein Menü oder die Suche schließen",
+      "composerSend": "Die Nachricht senden",
+      "composerNewline": "Neue Zeile",
+      "composerSendOtherWay": "Senden, während der Agent arbeitet, auf die andere Art (umlenken oder einreihen)",
+      "composerHistory": "Vorherige oder nächste gesendete Nachricht",
+      "islandsMoveTab": "Den fokussierten Tab verschieben",
+      "islandsMoveIsland": "Die Insel des fokussierten Tabs verschieben",
+      "agentsSearch": "Die Agenten durchsuchen",
+      "workflowsUndo": "Rückgängig",
+      "workflowsRedo": "Wiederholen",
+      "filesSave": "Die Datei speichern",
+      "ideaCreate": "Die Idee anlegen"
+    }
+  }
+}

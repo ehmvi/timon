@@ -21,6 +21,7 @@ import { PlatformGlobals } from '@/lib/plugin-host/platform-globals';
 import { ClientPluginHost } from '@/lib/plugin-host/client-plugin-host';
 import { SettingsDialogHost } from '@/components/settings/settings-dialog-host';
 import { ForgeProposalDialogHost } from '@/plugins-client/kanban/forge-proposal-host';
+import { SearchBoxHost } from '@/components/search-box/search-box-host';
 import { FirstRunGate } from '@/components/first-run-gate';
 import { FIRST_RUN_ALLOWED, FIRST_RUN_SCHEME_KEY } from '@/lib/first-run-gate';
 import { BetaLockScreen } from '@/components/beta-lock-screen';
@@ -381,6 +382,7 @@ export default async function RootLayout({
           <Suspense fallback={null}>
             <ForgeProposalDialogHost />
           </Suspense>
+          <SearchBoxHost />
         </BackgroundProvider>
         </ThemeProvider>
         </div>

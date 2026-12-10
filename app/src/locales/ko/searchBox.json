@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "검색",
+    "description": "페이지, 에이전트, 작업, 프로젝트, 설정 또는 동작을 찾습니다.",
+    "label": "전체 검색",
+    "placeholder": "페이지, 에이전트, 작업, 설정 검색…",
+    "placeholderKeys": "키보드 단축키 필터",
+    "results": "결과",
+    "empty": "“{query}”에 대한 결과가 없습니다",
+    "emptyHint": "검색은 이름과 제목을 읽으며, 대화 내용은 읽지 않습니다.",
+    "emptyKeys": "“{query}”와 일치하는 단축키가 없습니다",
+    "count": "{count, plural, =0 {결과 없음} other {결과 #개}}",
+    "back": "검색으로 돌아가기",
+    "untitled": "제목 없는 대화",
+    "section": {
+      "actions": "동작",
+      "recent": "최근 작업",
+      "pages": "페이지",
+      "agents": "에이전트",
+      "work": "작업",
+      "projects": "프로젝트",
+      "settings": "설정"
+    },
+    "group": {
+      "work": "작업",
+      "agents": "에이전트",
+      "automation": "자동화",
+      "knowledge": "지식",
+      "system": "시스템"
+    },
+    "where": {
+      "agent": "에이전트",
+      "project": "프로젝트",
+      "settings": "설정",
+      "task": "태스크 · {agent}",
+      "conversation": "대화 · {agent}"
+    },
+    "action": {
+      "newTask": "새 태스크",
+      "newAgent": "새 에이전트",
+      "themeLight": "밝은 테마로 전환",
+      "themeDark": "어두운 테마로 전환",
+      "openSettings": "설정 열기",
+      "toggleSidebar": "사이드바 숨기기 또는 표시",
+      "keys": "키보드 단축키",
+      "profile": "내 프로필"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "에이전트",
+      "theme": "모양",
+      "settings": "설정",
+      "sidebar": "탐색",
+      "keys": "도움말",
+      "profile": "계정"
+    },
+    "scope": {
+      "everywhere": "어디서나",
+      "composer": "입력창",
+      "islands": "아일랜드",
+      "multichat": "멀티챗",
+      "workflows": "워크플로 편집기",
+      "files": "파일",
+      "ideas": "새 아이디어"
+    },
+    "key": {
+      "openSearch": "검색 열기",
+      "toggleSidebar": "사이드바 숨기기 또는 표시",
+      "openWorkItem": "작업의 처음 아홉 행 중 하나 열기",
+      "focusNextRegion": "다음 영역이나 아일랜드로 포커스 이동",
+      "focusPreviousRegion": "이전 영역이나 아일랜드로 포커스 이동",
+      "toggleAgentsBar": "에이전트 바 접기 또는 펼치기",
+      "close": "대화상자, 메뉴 또는 검색 닫기",
+      "composerSend": "메시지 보내기",
+      "composerNewline": "줄 바꿈",
+      "composerSendOtherWay": "에이전트가 작업 중일 때 다른 방식으로 보내기(방향 전환 또는 대기열)",
+      "composerHistory": "이전 또는 다음에 보낸 메시지",
+      "islandsMoveTab": "포커스된 탭 이동",
+      "islandsMoveIsland": "포커스된 탭의 아일랜드 이동",
+      "agentsSearch": "에이전트 검색",
+      "workflowsUndo": "실행 취소",
+      "workflowsRedo": "다시 실행",
+      "filesSave": "파일 저장",
+      "ideaCreate": "아이디어 만들기"
+    }
+  }
+}

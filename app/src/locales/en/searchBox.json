@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "Search",
+    "description": "Find a page, an agent, a piece of work, a project, a setting or an action.",
+    "label": "Search everything",
+    "placeholder": "Search pages, agents, work, settings…",
+    "placeholderKeys": "Filter the keyboard shortcuts",
+    "results": "Results",
+    "empty": "Nothing found for “{query}”",
+    "emptyHint": "The search reads names and titles, not the text of conversations.",
+    "emptyKeys": "No shortcut matches “{query}”",
+    "count": "{count, plural, =0 {No result} one {# result} other {# results}}",
+    "back": "Back to the search",
+    "untitled": "Untitled conversation",
+    "section": {
+      "actions": "Actions",
+      "recent": "Recent work",
+      "pages": "Pages",
+      "agents": "Agents",
+      "work": "Work",
+      "projects": "Projects",
+      "settings": "Settings"
+    },
+    "group": {
+      "work": "Work",
+      "agents": "Agents",
+      "automation": "Automation",
+      "knowledge": "Knowledge",
+      "system": "System"
+    },
+    "where": {
+      "agent": "Agent",
+      "project": "Project",
+      "settings": "Settings",
+      "task": "Task · {agent}",
+      "conversation": "Conversation · {agent}"
+    },
+    "action": {
+      "newTask": "New task",
+      "newAgent": "New agent",
+      "themeLight": "Switch to the light theme",
+      "themeDark": "Switch to the dark theme",
+      "openSettings": "Open Settings",
+      "toggleSidebar": "Hide or show the sidebar",
+      "keys": "Keyboard shortcuts",
+      "profile": "Your profile"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "Agents",
+      "theme": "Appearance",
+      "settings": "Settings",
+      "sidebar": "Navigation",
+      "keys": "Help",
+      "profile": "Account"
+    },
+    "scope": {
+      "everywhere": "Everywhere",
+      "composer": "Composer",
+      "islands": "Islands",
+      "multichat": "Multichat",
+      "workflows": "Workflow builder",
+      "files": "Files",
+      "ideas": "New idea"
+    },
+    "key": {
+      "openSearch": "Open the search box",
+      "toggleSidebar": "Hide or show the sidebar",
+      "openWorkItem": "Open one of the first nine rows of the work",
+      "focusNextRegion": "Move the focus to the next area or island",
+      "focusPreviousRegion": "Move the focus to the previous area or island",
+      "toggleAgentsBar": "Fold or unfold the agents bar",
+      "close": "Close a dialog, a menu or the search box",
+      "composerSend": "Send the message",
+      "composerNewline": "New line",
+      "composerSendOtherWay": "Send while the agent works, the other way (steer or queue)",
+      "composerHistory": "Previous or next message sent",
+      "islandsMoveTab": "Move the focused tab",
+      "islandsMoveIsland": "Move the focused tab’s island",
+      "agentsSearch": "Search the agents",
+      "workflowsUndo": "Undo",
+      "workflowsRedo": "Redo",
+      "filesSave": "Save the file",
+      "ideaCreate": "Create the idea"
+    }
+  }
+}

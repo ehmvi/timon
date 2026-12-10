@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "Cerca",
+    "description": "Trova una pagina, un agente, un lavoro, un progetto, un’impostazione o un’azione.",
+    "label": "Cerca ovunque",
+    "placeholder": "Cerca pagine, agenti, lavoro, impostazioni…",
+    "placeholderKeys": "Filtra le scorciatoie da tastiera",
+    "results": "Risultati",
+    "empty": "Nessun risultato per “{query}”",
+    "emptyHint": "La ricerca legge nomi e titoli, non il testo delle conversazioni.",
+    "emptyKeys": "Nessuna scorciatoia corrisponde a “{query}”",
+    "count": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}",
+    "back": "Torna alla ricerca",
+    "untitled": "Conversazione senza titolo",
+    "section": {
+      "actions": "Azioni",
+      "recent": "Lavoro recente",
+      "pages": "Pagine",
+      "agents": "Agenti",
+      "work": "Lavoro",
+      "projects": "Progetti",
+      "settings": "Impostazioni"
+    },
+    "group": {
+      "work": "Lavoro",
+      "agents": "Agenti",
+      "automation": "Automazione",
+      "knowledge": "Conoscenza",
+      "system": "Sistema"
+    },
+    "where": {
+      "agent": "Agente",
+      "project": "Progetto",
+      "settings": "Impostazioni",
+      "task": "Attività · {agent}",
+      "conversation": "Conversazione · {agent}"
+    },
+    "action": {
+      "newTask": "Nuova attività",
+      "newAgent": "Nuovo agente",
+      "themeLight": "Passa al tema chiaro",
+      "themeDark": "Passa al tema scuro",
+      "openSettings": "Apri le impostazioni",
+      "toggleSidebar": "Nascondi o mostra la barra laterale",
+      "keys": "Scorciatoie da tastiera",
+      "profile": "Il tuo profilo"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "Agenti",
+      "theme": "Aspetto",
+      "settings": "Impostazioni",
+      "sidebar": "Navigazione",
+      "keys": "Aiuto",
+      "profile": "Account"
+    },
+    "scope": {
+      "everywhere": "Ovunque",
+      "composer": "Composer",
+      "islands": "Isole",
+      "multichat": "Multichat",
+      "workflows": "Editor dei workflow",
+      "files": "File",
+      "ideas": "Nuova idea"
+    },
+    "key": {
+      "openSearch": "Apri la ricerca",
+      "toggleSidebar": "Nascondi o mostra la barra laterale",
+      "openWorkItem": "Apri una delle prime nove righe del lavoro",
+      "focusNextRegion": "Porta il focus all’area o all’isola successiva",
+      "focusPreviousRegion": "Porta il focus all’area o all’isola precedente",
+      "toggleAgentsBar": "Comprimi o espandi la barra degli agenti",
+      "close": "Chiudi una finestra, un menu o la ricerca",
+      "composerSend": "Invia il messaggio",
+      "composerNewline": "Nuova riga",
+      "composerSendOtherWay": "Invia mentre l’agente lavora, nell’altro modo (riorienta o metti in coda)",
+      "composerHistory": "Messaggio inviato precedente o successivo",
+      "islandsMoveTab": "Sposta la scheda con il focus",
+      "islandsMoveIsland": "Sposta l’isola della scheda con il focus",
+      "agentsSearch": "Cerca tra gli agenti",
+      "workflowsUndo": "Annulla",
+      "workflowsRedo": "Ripeti",
+      "filesSave": "Salva il file",
+      "ideaCreate": "Crea l’idea"
+    }
+  }
+}

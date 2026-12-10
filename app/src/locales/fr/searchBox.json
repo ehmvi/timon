@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "Rechercher",
+    "description": "Trouvez une page, un agent, un travail, un projet, un réglage ou une action.",
+    "label": "Tout rechercher",
+    "placeholder": "Rechercher pages, agents, travail, réglages…",
+    "placeholderKeys": "Filtrer les raccourcis clavier",
+    "results": "Résultats",
+    "empty": "Rien trouvé pour « {query} »",
+    "emptyHint": "La recherche lit les noms et les titres, pas le texte des conversations.",
+    "emptyKeys": "Aucun raccourci ne correspond à « {query} »",
+    "count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "back": "Revenir à la recherche",
+    "untitled": "Conversation sans titre",
+    "section": {
+      "actions": "Actions",
+      "recent": "Travail récent",
+      "pages": "Pages",
+      "agents": "Agents",
+      "work": "Travail",
+      "projects": "Projets",
+      "settings": "Réglages"
+    },
+    "group": {
+      "work": "Travail",
+      "agents": "Agents",
+      "automation": "Automatisation",
+      "knowledge": "Connaissances",
+      "system": "Système"
+    },
+    "where": {
+      "agent": "Agent",
+      "project": "Projet",
+      "settings": "Réglages",
+      "task": "Tâche · {agent}",
+      "conversation": "Conversation · {agent}"
+    },
+    "action": {
+      "newTask": "Nouvelle tâche",
+      "newAgent": "Nouvel agent",
+      "themeLight": "Passer au thème clair",
+      "themeDark": "Passer au thème sombre",
+      "openSettings": "Ouvrir les réglages",
+      "toggleSidebar": "Masquer ou afficher la barre latérale",
+      "keys": "Raccourcis clavier",
+      "profile": "Votre profil"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "Agents",
+      "theme": "Apparence",
+      "settings": "Réglages",
+      "sidebar": "Navigation",
+      "keys": "Aide",
+      "profile": "Compte"
+    },
+    "scope": {
+      "everywhere": "Partout",
+      "composer": "Zone de saisie",
+      "islands": "Îlots",
+      "multichat": "Multichat",
+      "workflows": "Éditeur de workflows",
+      "files": "Fichiers",
+      "ideas": "Nouvelle idée"
+    },
+    "key": {
+      "openSearch": "Ouvrir la recherche",
+      "toggleSidebar": "Masquer ou afficher la barre latérale",
+      "openWorkItem": "Ouvrir l’une des neuf premières lignes du travail",
+      "focusNextRegion": "Passer le focus à la zone ou à l’îlot suivant",
+      "focusPreviousRegion": "Passer le focus à la zone ou à l’îlot précédent",
+      "toggleAgentsBar": "Replier ou déplier la barre des agents",
+      "close": "Fermer une boîte de dialogue, un menu ou la recherche",
+      "composerSend": "Envoyer le message",
+      "composerNewline": "Nouvelle ligne",
+      "composerSendOtherWay": "Envoyer pendant que l’agent travaille, de l’autre façon (réorienter ou mettre en file)",
+      "composerHistory": "Message envoyé précédent ou suivant",
+      "islandsMoveTab": "Déplacer l’onglet qui a le focus",
+      "islandsMoveIsland": "Déplacer l’îlot de l’onglet qui a le focus",
+      "agentsSearch": "Chercher parmi les agents",
+      "workflowsUndo": "Annuler",
+      "workflowsRedo": "Rétablir",
+      "filesSave": "Enregistrer le fichier",
+      "ideaCreate": "Créer l’idée"
+    }
+  }
+}

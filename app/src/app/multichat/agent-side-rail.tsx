@@ -39,6 +39,9 @@ import { useMultichatGrid } from './grid-hold';
 import { RAIL_ICON_BUTTON, type ControlVariant } from './controls';
 import { machineScopedStorage } from '@/lib/machines/machine-storage';
 import { agentLabel } from '@/lib/agent-label';
+import { TOGGLE_AGENTS_BAR_EVENT } from '@/lib/keys';
+import { useAriaKeyShortcuts, useKeyLabel } from '@/lib/keys-hooks';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 type AgentState = 'thinking' | 'idle' | 'needs_action' | 'recent_done' | string;
 
@@ -49,16 +52,22 @@ function loadPrefs(): RailPrefs {
   try { return readRailPrefs(machineScopedStorage(window.localStorage).getItem(RAIL_PREFS_KEY)); } catch { return readRailPrefs(null); }
 }
 
-/** `⌘B` on a Mac, `Ctrl+B` elsewhere — what the tooltips spell out. */
-function toggleShortcut(): string {
-  if (typeof navigator === 'undefined') return 'Ctrl+B';
-  return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘B' : 'Ctrl+B';
-}
-
 /** Where `/` means a slash, not "search". */
 function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+/** The kit's tooltip on the bar's toggle: its label carries the key (`multichat.rail.collapse`). */
+function RailToggleTip({ label, children }: { label: string; children: ReactNode }): ReactNode {
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 }
 
 function groupColor(group: RailGroup, project: ProjectMeta | undefined): string {
@@ -170,7 +179,9 @@ export function AgentSideRail({
 
   const collapsed = prefs.collapsed;
   const setCollapsed = useCallback((next: boolean) => setPrefs((p) => ({ ...p, collapsed: next })), []);
-  const shortcut = useMemo(toggleShortcut, []);
+  // The sidebar holds Mod+B; the bar's own key comes from the app's table (`lib/keys.ts`).
+  const shortcut = useKeyLabel('toggle-agents-bar');
+  const keyShortcuts = useAriaKeyShortcuts('toggle-agents-bar');
 
   // The search field only exists in the open side bar: asking for it from
   // the folded rail opens the bar first, and the focus follows the render.
@@ -192,19 +203,24 @@ export function AgentSideRail({
     searchRef.current?.focus();
   }, [collapsed]);
 
-  // `/` focuses the search from anywhere on the page, except where it types;
-  // Ctrl/⌘+B folds and unfolds the bar, as the side bar of a code editor.
+  // The app's one listener (`lib/keys.ts`) asks for the bar's key with an event;
+  // cancelling it says the bar answered, so the key is not left to the browser.
+  useEffect(() => {
+    const onToggle = (e: Event) => {
+      e.preventDefault();
+      setCollapsed(!collapsedRef.current);
+    };
+    window.addEventListener(TOGGLE_AGENTS_BAR_EVENT, onToggle);
+    return () => window.removeEventListener(TOGGLE_AGENTS_BAR_EVENT, onToggle);
+  }, [setCollapsed]);
+
+  // `/` focuses the search from anywhere on the page, except where it types:
+  // a key of this page alone, listed in the app's table, answered here.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey) return;
       // A dialog over the page (the agent editor) owns the keyboard.
       if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'b') {
-        if (e.target instanceof HTMLElement && e.target.isContentEditable) return;
-        e.preventDefault();
-        setCollapsed(!collapsedRef.current);
-        return;
-      }
       if (e.key !== '/' || e.ctrlKey || e.metaKey || isEditable(e.target)) return;
       e.preventDefault();
       focusSearch();
@@ -248,18 +264,20 @@ export function AgentSideRail({
     return (
       <aside id="mc-rail" aria-label={t('multichat.rail.label')} className={cn(asideClass, 'w-11 items-center')}>
         <div role="toolbar" aria-orientation="vertical" aria-label={t('multichat.rail.controls')} className="flex shrink-0 flex-col items-center gap-1 pt-2">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            aria-label={expandLabel}
-            title={expandLabel}
-            aria-expanded={false}
-            aria-controls="mc-rail"
-            aria-keyshortcuts="Control+B Meta+B"
-            className={RAIL_ICON_BUTTON}
-          >
-            <PanelLeftOpen className="size-3.5" />
-          </button>
+          <RailToggleTip label={expandLabel}>
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label={expandLabel}
+              aria-expanded={false}
+              aria-controls="mc-rail"
+              aria-keyshortcuts={keyShortcuts}
+              data-agents-bar-toggle=""
+              className={RAIL_ICON_BUTTON}
+            >
+              <PanelLeftOpen className="size-3.5" />
+            </button>
+          </RailToggleTip>
           <button
             type="button"
             onClick={focusSearch}
@@ -310,18 +328,20 @@ export function AgentSideRail({
     <aside id="mc-rail" aria-label={t('multichat.rail.label')} className={cn(asideClass, 'w-[248px]')}>
       <div role="toolbar" aria-label={t('multichat.rail.controls')} className="flex shrink-0 items-center gap-1.5 px-2 pt-2">
         {controls('full')}
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          aria-label={collapseLabel}
-          title={collapseLabel}
-          aria-expanded
-          aria-controls="mc-rail"
-          aria-keyshortcuts="Control+B Meta+B"
-          className={cn(RAIL_ICON_BUTTON, '-mr-0.5')}
-        >
-          <PanelLeftClose className="size-3.5" />
-        </button>
+        <RailToggleTip label={collapseLabel}>
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            aria-label={collapseLabel}
+            aria-expanded
+            aria-controls="mc-rail"
+            aria-keyshortcuts={keyShortcuts}
+            data-agents-bar-toggle=""
+            className={cn(RAIL_ICON_BUTTON, '-mr-0.5')}
+          >
+            <PanelLeftClose className="size-3.5" />
+          </button>
+        </RailToggleTip>
       </div>
 
       <div className="shrink-0 px-2 pb-1.5 pt-2">

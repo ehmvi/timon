@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "Zoeken",
+    "description": "Vind een pagina, een agent, werk, een project, een instelling of een actie.",
+    "label": "Alles doorzoeken",
+    "placeholder": "Zoek pagina’s, agenten, werk, instellingen…",
+    "placeholderKeys": "Sneltoetsen filteren",
+    "results": "Resultaten",
+    "empty": "Niets gevonden voor “{query}”",
+    "emptyHint": "De zoekfunctie leest namen en titels, niet de tekst van gesprekken.",
+    "emptyKeys": "Geen sneltoets komt overeen met “{query}”",
+    "count": "{count, plural, =0 {Geen resultaat} one {# resultaat} other {# resultaten}}",
+    "back": "Terug naar de zoekfunctie",
+    "untitled": "Gesprek zonder titel",
+    "section": {
+      "actions": "Acties",
+      "recent": "Recent werk",
+      "pages": "Pagina’s",
+      "agents": "Agenten",
+      "work": "Werk",
+      "projects": "Projecten",
+      "settings": "Instellingen"
+    },
+    "group": {
+      "work": "Werk",
+      "agents": "Agenten",
+      "automation": "Automatisering",
+      "knowledge": "Kennis",
+      "system": "Systeem"
+    },
+    "where": {
+      "agent": "Agent",
+      "project": "Project",
+      "settings": "Instellingen",
+      "task": "Taak · {agent}",
+      "conversation": "Gesprek · {agent}"
+    },
+    "action": {
+      "newTask": "Nieuwe taak",
+      "newAgent": "Nieuwe agent",
+      "themeLight": "Naar het lichte thema",
+      "themeDark": "Naar het donkere thema",
+      "openSettings": "Instellingen openen",
+      "toggleSidebar": "Zijbalk verbergen of tonen",
+      "keys": "Sneltoetsen",
+      "profile": "Je profiel"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "Agenten",
+      "theme": "Weergave",
+      "settings": "Instellingen",
+      "sidebar": "Navigatie",
+      "keys": "Hulp",
+      "profile": "Account"
+    },
+    "scope": {
+      "everywhere": "Overal",
+      "composer": "Invoerveld",
+      "islands": "Eilanden",
+      "multichat": "Multichat",
+      "workflows": "Workflow-editor",
+      "files": "Bestanden",
+      "ideas": "Nieuw idee"
+    },
+    "key": {
+      "openSearch": "De zoekfunctie openen",
+      "toggleSidebar": "De zijbalk verbergen of tonen",
+      "openWorkItem": "Een van de eerste negen rijen van het werk openen",
+      "focusNextRegion": "De focus naar het volgende gebied of eiland verplaatsen",
+      "focusPreviousRegion": "De focus naar het vorige gebied of eiland verplaatsen",
+      "toggleAgentsBar": "De agentenbalk in- of uitklappen",
+      "close": "Een dialoog, een menu of de zoekfunctie sluiten",
+      "composerSend": "Het bericht versturen",
+      "composerNewline": "Nieuwe regel",
+      "composerSendOtherWay": "Versturen terwijl de agent werkt, op de andere manier (bijsturen of in de wachtrij)",
+      "composerHistory": "Vorig of volgend verstuurd bericht",
+      "islandsMoveTab": "Het tabblad met focus verplaatsen",
+      "islandsMoveIsland": "Het eiland van het tabblad met focus verplaatsen",
+      "agentsSearch": "Agenten zoeken",
+      "workflowsUndo": "Ongedaan maken",
+      "workflowsRedo": "Opnieuw",
+      "filesSave": "Het bestand opslaan",
+      "ideaCreate": "Het idee aanmaken"
+    }
+  }
+}

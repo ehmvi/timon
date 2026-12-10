@@ -147,8 +147,11 @@ test('Enter with no empty cell places nothing and keeps the query', async () => 
   }
 });
 
-test('the bar folds into a rail and back, from its button or Ctrl+B, and remembers it', async () => {
+test('the bar folds into a rail and back, from its button or Ctrl+Alt+B, and remembers it', async () => {
   const r = await mount();
+  // The app's one listener answers the bar's key (`lib/keys.ts`); Ctrl+B is the sidebar's.
+  const { installKeys } = await import('@/lib/keys');
+  const uninstall = installKeys({ platform: 'other', toggleSearch: () => {} });
   try {
     assert.ok(r.$('[data-controls="full"]'));
     const collapse = r.$$('button').find((b) => b.getAttribute('aria-expanded') === 'true' && b.getAttribute('aria-controls') === 'mc-rail')!;
@@ -158,25 +161,28 @@ test('the bar folds into a rail and back, from its button or Ctrl+B, and remembe
     assert.equal(r.$$('[data-rail-agent]').length, 4, 'every agent is still there to drag');
     assert.equal(r.prefs().collapsed, true);
 
-    await r.key(document.body, 'b', { ctrlKey: true });
-    assert.ok(r.search(), 'Ctrl+B opens it again');
+    await r.key(document.body, 'b', { code: 'KeyB', ctrlKey: true });
+    assert.equal(r.search(), null, 'Ctrl+B is the sidebar\'s now, not the bar\'s');
+    await r.key(document.body, 'b', { code: 'KeyB', ctrlKey: true, altKey: true });
+    assert.ok(r.search(), 'Ctrl+Alt+B opens it again');
     assert.equal(r.prefs().collapsed, false);
 
-    await r.key(document.body, 'b', { metaKey: true });
+    await r.key(document.body, 'b', { code: 'KeyB', ctrlKey: true, altKey: true });
     assert.equal(r.search(), null);
     // A dialog over the page keeps its keyboard.
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('data-state', 'open');
     document.body.appendChild(dialog);
-    await r.key(document.body, 'b', { ctrlKey: true });
-    assert.equal(r.search(), null, 'Ctrl+B left to the dialog');
+    await r.key(document.body, 'b', { code: 'KeyB', ctrlKey: true, altKey: true });
+    assert.equal(r.search(), null, 'the key left to the dialog');
     dialog.remove();
     // `/` from the rail opens the bar on the search field.
     await r.key(document.body, '/');
     assert.ok(r.search());
     assert.equal(document.activeElement, r.search());
   } finally {
+    uninstall();
     await r.unmount();
   }
 });

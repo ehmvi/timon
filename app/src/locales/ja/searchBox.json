@@ -1,0 +1,87 @@
+{
+  "searchBox": {
+    "title": "検索",
+    "description": "ページ、エージェント、作業、プロジェクト、設定、操作を探します。",
+    "label": "すべてを検索",
+    "placeholder": "ページ、エージェント、作業、設定を検索…",
+    "placeholderKeys": "キーボードショートカットを絞り込む",
+    "results": "結果",
+    "empty": "「{query}」に一致するものはありません",
+    "emptyHint": "検索の対象は名前とタイトルです。会話の本文は対象外です。",
+    "emptyKeys": "「{query}」に一致するショートカットはありません",
+    "count": "{count, plural, =0 {結果なし} other {# 件の結果}}",
+    "back": "検索に戻る",
+    "untitled": "無題の会話",
+    "section": {
+      "actions": "操作",
+      "recent": "最近の作業",
+      "pages": "ページ",
+      "agents": "エージェント",
+      "work": "作業",
+      "projects": "プロジェクト",
+      "settings": "設定"
+    },
+    "group": {
+      "work": "作業",
+      "agents": "エージェント",
+      "automation": "自動化",
+      "knowledge": "ナレッジ",
+      "system": "システム"
+    },
+    "where": {
+      "agent": "エージェント",
+      "project": "プロジェクト",
+      "settings": "設定",
+      "task": "タスク · {agent}",
+      "conversation": "会話 · {agent}"
+    },
+    "action": {
+      "newTask": "新しいタスク",
+      "newAgent": "新しいエージェント",
+      "themeLight": "ライトテーマに切り替え",
+      "themeDark": "ダークテーマに切り替え",
+      "openSettings": "設定を開く",
+      "toggleSidebar": "サイドバーを表示または非表示",
+      "keys": "キーボードショートカット",
+      "profile": "プロフィール"
+    },
+    "actionWhere": {
+      "newTask": "Kanban",
+      "newAgent": "エージェント",
+      "theme": "外観",
+      "settings": "設定",
+      "sidebar": "ナビゲーション",
+      "keys": "ヘルプ",
+      "profile": "アカウント"
+    },
+    "scope": {
+      "everywhere": "どこでも",
+      "composer": "入力欄",
+      "islands": "アイランド",
+      "multichat": "マルチチャット",
+      "workflows": "ワークフローエディター",
+      "files": "ファイル",
+      "ideas": "新しいアイデア"
+    },
+    "key": {
+      "openSearch": "検索を開く",
+      "toggleSidebar": "サイドバーを表示または非表示にする",
+      "openWorkItem": "作業の最初の9行のいずれかを開く",
+      "focusNextRegion": "次の領域またはアイランドにフォーカスを移す",
+      "focusPreviousRegion": "前の領域またはアイランドにフォーカスを移す",
+      "toggleAgentsBar": "エージェントバーを折りたたむ／展開する",
+      "close": "ダイアログ、メニュー、または検索を閉じる",
+      "composerSend": "メッセージを送信",
+      "composerNewline": "改行",
+      "composerSendOtherWay": "エージェントの作業中に、もう一方の方法で送信（方向修正またはキューに追加）",
+      "composerHistory": "前または次に送信したメッセージ",
+      "islandsMoveTab": "フォーカス中のタブを移動",
+      "islandsMoveIsland": "フォーカス中のタブのアイランドを移動",
+      "agentsSearch": "エージェントを検索",
+      "workflowsUndo": "元に戻す",
+      "workflowsRedo": "やり直す",
+      "filesSave": "ファイルを保存",
+      "ideaCreate": "アイデアを作成"
+    }
+  }
+}

@@ -1022,11 +1022,16 @@ test('a tab bar follows the ARIA tabs pattern: arrows show and focus, Delete clo
 
 test('F6 moves the focus from island to island, Shift+F6 back', async (t) => {
   const w = await mount(t);
+  // The app's one listener answers F6 (`lib/keys.ts`); the islands are its stops.
+  const { installKeys } = await import('@/lib/keys');
+  t.after(installKeys({ platform: 'other', toggleSearch: () => {} }));
   const base = w.tree.defaultIslandTree();
   const split = w.tree.insertAt(base, base.root.id, 'right', { type: FAKE, params: { id: 'a' } }).tree;
   const [left, right] = w.tree.collectLeaves(split.root);
-  await w.render(w.tree.focusLeaf(split, left!.id).tree);
+  await w.render(split);
   await w.act(() => { key(document.body, 'F6'); });
+  assert.equal(w.calls.at(-1)!.tree.focus, left!.id, 'from nowhere, the first island');
+  await w.act(() => { key(document.activeElement!, 'F6'); });
   assert.equal(w.calls.at(-1)!.tree.focus, right!.id);
   assert.equal(document.activeElement?.closest('[data-island]')?.getAttribute('data-island'), right!.id, 'the focus is in its header');
   await w.act(() => { key(document.activeElement!, 'F6', { shiftKey: true }); });
