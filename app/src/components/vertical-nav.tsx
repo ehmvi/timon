@@ -35,12 +35,15 @@ import {
 } from 'lucide-react';
 import { hiddenOf, setHidden } from '@/lib/nav-hidden';
 import { navLayoutOf, withNavLayout } from '@/lib/nav-order';
-import { NavItems } from '@/components/nav-items';
+import { NavItems, useNavMenu } from '@/components/nav-items';
 import { useWorkspaceLayout } from '@/components/workspace-layout-provider';
 import { peekStoredLayout, useStoredLayout } from '@/hooks/use-stored-layout';
 import { usePreviousScope } from '@/hooks/use-previous-scope';
 import { rowHandover } from '@/lib/layout-handover';
-import { leftoverNavScope, navPinnedOf, resolvedNavScope, sharedNavScope } from '@/lib/workspace-scope';
+import { leftoverNavScope, resolvedNavScope, sharedNavScope } from '@/lib/workspace-scope';
+import { navHiddenForMode, navPinnedForMode } from '@/lib/ui-mode';
+import { useUiMode } from '@/components/ui-mode-provider';
+import { ModeSwitch } from '@/components/mode-switch';
 import { useLayoutSeed, useSeededNavScope } from '@/components/layout-seeds';
 import { useColorScheme } from '@/components/theme-provider';
 import { cn } from '@/lib/utils';
@@ -125,7 +128,9 @@ export function VerticalNav({
   // starts on the first paint: the server's seed of the row still speaks.
   const navSeed = useLayoutSeed(navScope);
   const navPrefs = readPrefs ?? (peekStoredLayout(navScope) ?? navSeed ?? null);
-  const pinned = navPinnedOf(navPrefs);
+  // Without a choice of the person's, Basic opens pinned and Expert collapsed.
+  const { mode } = useUiMode();
+  const pinned = navPinnedForMode(navPrefs, mode);
   const [hovered, setHovered] = useState(false);
   const railRef = useRef<HTMLElement>(null);
   const rereadHover = useRef<(() => void) | null>(null);
@@ -214,7 +219,11 @@ export function VerticalNav({
   // The whole menu is stored, so a later change of the registered pages cannot reshuffle it.
   const onLayoutChange = (layout: { order: string[]; footer: string[] }) => updateNav((prev) => withNavLayout(prev, layout));
   const [dragging, setDragging] = useState(false);
-  const items = { hidden, editing, onToggleHidden };
+  // Basic leaves the Expert pages out of the menu, as if hidden, without
+  // writing it: "Customize the menu" still lists every page.
+  const { present } = useNavMenu(stored);
+  const shownHidden = editing ? hidden : navHiddenForMode(hidden, present, mode);
+  const items = { hidden: shownHidden, editing, onToggleHidden };
   const editButton = (labelled: boolean) => (
     <button
       type="button"
@@ -274,7 +283,7 @@ export function VerticalNav({
           />
         </div>
 
-        <NavFooter expanded={expanded} forceLabel={false} holdExpanded={holdExpanded} hidden={hidden} editing={editing} stored={stored} />
+        <NavFooter expanded={expanded} forceLabel={false} holdExpanded={holdExpanded} hidden={shownHidden} editing={editing} stored={stored} />
 
         {/* One row at the foot of the rail, at a FIXED height, so the foot
             never moves when the rail expands: the settings gear, and the pin
@@ -338,7 +347,7 @@ export function VerticalNav({
             type="button"
             onClick={() => closeRef.current?.()}
             aria-label={t('nav.closeMenu')}
-            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -347,6 +356,10 @@ export function VerticalNav({
         {/* The phone's way into the search box: the bar has no room for it. */}
         <div className="shrink-0 px-2 pt-1">
           <SearchTrigger variant="drawer" onBeforeOpen={() => closeRef.current?.()} />
+        </div>
+        {/* The phone has no top bar room for the mode: it switches here. */}
+        <div className="shrink-0 px-2 pt-2">
+          <ModeSwitch variant="drawer" />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
@@ -362,7 +375,7 @@ export function VerticalNav({
               `SlotRegion` here would paint them a second time. */}
         </div>
 
-        <NavFooter expanded={expanded} forceLabel hidden={hidden} editing={editing} stored={stored} />
+        <NavFooter expanded={expanded} forceLabel hidden={shownHidden} editing={editing} stored={stored} />
 
         {/* The browser toggle and theme toggle live here on mobile: the
             header doesn't have the width to carry them plus the hamburger. */}
@@ -372,7 +385,7 @@ export function VerticalNav({
             closeRef.current?.();
             toggleBrowserPanel();
           }}
-          className="mx-2 mt-1 flex shrink-0 items-center gap-3 whitespace-nowrap rounded-md px-3 py-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
         >
           <Globe className="size-4 shrink-0" />
           <span>{t('nav.browser')}</span>
@@ -386,7 +399,7 @@ export function VerticalNav({
             setTheme(scheme);
             void fetch('/api/ui/prefs', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scheme }) });
           }}
-          className="mx-2 mt-1 flex shrink-0 items-center gap-3 whitespace-nowrap rounded-md px-3 py-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
         >
           {isLight ? <Moon className="size-4 shrink-0" /> : <Sun className="size-4 shrink-0" />}
           <span>{isLight ? t('nav.darkTheme') : t('nav.lightTheme')}</span>

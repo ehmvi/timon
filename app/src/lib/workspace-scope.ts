@@ -143,3 +143,14 @@ export async function sharedPinnedIslandsScope(owner: string): Promise<string> {
 export async function sharedArrangementsScope(owner: string): Promise<string> {
   return `${await workspaceScope(owner, '', null)}.${ARRANGEMENTS_SUFFIX}`;
 }
+
+/** Suffix of the row holding the interface mode, Basic or Expert. 43 + 5 = 48 characters. */
+const UI_MODE_SUFFIX = 'mode';
+
+/**
+ * Where the interface mode (`lib/ui-mode.ts`) lives: a habit of the account,
+ * like the rail's pinned state, so views and projects are confounded.
+ */
+export async function sharedUiModeScope(owner: string): Promise<string> {
+  return `${await workspaceScope(owner, '', null)}.${UI_MODE_SUFFIX}`;
+}

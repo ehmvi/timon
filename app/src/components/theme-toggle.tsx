@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { Check, ChevronRight, Compass, Focus, LayoutGrid, MessageSquare, Moon, Palette, Settings2 } from 'lucide-react';
+import { Check, ChevronRight, Compass, Focus, Gauge, LayoutGrid, MessageSquare, Moon, Palette, Settings2 } from 'lucide-react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { MENU_DIMMED } from '@/lib/menu-colours';
 import { cn } from '@/lib/utils';
 import { useSettingsNavigation } from '@/lib/settings-navigation';
 import { NativeViewCover } from '@/lib/native-view-cover';
+import { useUiMode } from '@/components/ui-mode-provider';
 
 // Painted inside the open menu only: fetched then (docs/BUNDLE-SIZE.md).
 const LayoutPresetsSection = dynamic(() => import('@/components/layout-presets-menu').then((m) => m.LayoutPresetsSection), { ssr: false });
@@ -38,6 +39,7 @@ export function ThemeToggle() {
   const { appearance, toggle } = useChatAppearanceControls();
   const inChat = pathname === '/chat' || pathname === '/multichat';
   const [saving, setSaving] = useState(false);
+  const { mode, setMode } = useUiMode();
   // Set by "Add widget": the closing menu must not take focus back to its
   // trigger, the catalog's search field has it.
   const toPalette = useRef(false);
@@ -64,7 +66,7 @@ export function ThemeToggle() {
   // and the page stops answering (TIM-0035, TIM-0010).
   return <Dropdown.Root modal={false}>
     <Dropdown.Trigger asChild>
-      <Button variant="ghost" size="icon" aria-label={t('appearance.menu.title')} title={t('appearance.menu.title')} className={paletteOpen ? 'relative text-primary' : 'text-muted-foreground hover:text-foreground'}>
+      <Button variant="ghost" size="icon" aria-label={t('appearance.menu.title')} title={t('appearance.menu.title')} className={cn('rounded-[var(--radius-control,calc(var(--radius)*0.8))] hover:bg-[var(--well)]', paletteOpen ? 'relative text-primary' : 'text-muted-foreground hover:text-foreground')}>
         <Palette className="size-4" />
         {paletteOpen && <span className="absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-primary" />}
       </Button>
@@ -76,6 +78,12 @@ export function ThemeToggle() {
         <Dropdown.CheckboxItem checked={scheme === 'dark'} disabled={saving} onCheckedChange={() => void toggleTheme()} onSelect={e => e.preventDefault()} className={ITEM}>
           <Moon className="size-4" /><span className="flex-1">{t('nav.darkTheme')}</span>
           <span aria-hidden="true" className={`flex h-4 w-7 items-center rounded-full p-0.5 ${scheme === 'dark' ? 'bg-primary' : 'bg-muted-foreground/30'}`}><span className={`size-3 rounded-full bg-popover ${scheme === 'dark' ? 'translate-x-3' : ''}`} /></span>
+        </Dropdown.CheckboxItem>
+        {/* Basic / Expert, for a window too narrow for the bar's own switch
+            (`lg` and up shows it beside this menu). */}
+        <Dropdown.CheckboxItem checked={mode === 'expert'} onCheckedChange={(on) => setMode(on ? 'expert' : 'basic')} onSelect={e => e.preventDefault()} className={cn(ITEM, 'lg:hidden')}>
+          <Gauge className="size-4" /><span className="flex-1">{t('modeSwitch.expertMode')}</span>
+          <Dropdown.ItemIndicator><Check className="size-3.5" /></Dropdown.ItemIndicator>
         </Dropdown.CheckboxItem>
         {/* The full settings sit next to the quick switch they extend. */}
         <Dropdown.Item className={ITEM} onSelect={() => openSettings({ category: 'interface', tab: 'appearance' })}>

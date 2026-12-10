@@ -1348,3 +1348,15 @@ html[data-timon-frame^='drawn'] .timon-window-band-centred {
     transform: translateY(-50%);
   }
 }
+
+/* The interface mode (`lib/ui-mode.ts`) sets the density, never the style
+ * (charter, `mode-switch.md`): Basic a little roomier, Expert as shipped.
+ * Tokens only, read by the parts that size themselves on them. */
+html[data-ui-mode='basic'] {
+  --control-height-sm: 32px;
+  --nav-item-h: 36px;
+}
+html[data-ui-mode='expert'] {
+  --control-height-sm: 28px;
+  --nav-item-h: 34px;
+}

@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/brand-logo';
 import { SetupRestartBanner } from '@/components/setup-restart-banner';
 import { LicenseLockReload } from '@/components/license-lock-reload';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { ModeSwitch } from '@/components/mode-switch';
 import { BrowserToggle } from '@/components/browser-toggle';
 import { SearchTrigger } from '@/components/search-box/search-trigger';
 import { VerticalNav } from '@/components/vertical-nav';
@@ -178,8 +179,10 @@ export function TopBar({
             desktop window without the system's title bar, the row also keeps
             room at its ends for the
             window's buttons or the macOS traffic lights (both 0 elsewhere,
-            see `components/window-frame.tsx`). */}
-        <div className="flex h-[52px] items-center gap-3 pl-[calc(0.75rem+var(--timon-window-lights-w,0px))] pr-[calc(0.75rem+var(--timon-window-controls-w,0px))] sm:pl-[calc(1rem+var(--timon-window-lights-w,0px))] sm:pr-[calc(1rem+var(--timon-window-controls-w,0px))]">
+            see `components/window-frame.tsx`). The logo inset is 12px at
+            every width: the T then stands over the rail's 56px column of
+            icons instead of 4px off it. */}
+        <div className="flex h-[52px] items-center gap-3 pl-[calc(0.75rem+var(--timon-window-lights-w,0px))] pr-[calc(0.75rem+var(--timon-window-controls-w,0px))]">
           <Link
             prefetch={false}
             href="/"
@@ -225,8 +228,11 @@ export function TopBar({
           <Slot name="topbar.item" />
           {/* Mobile: the hamburger takes the place of the theme toggle,
               which moves into the drawer (see VerticalNav). */}
-          <div className="hidden items-center md:flex">
+          <div className="hidden items-center gap-1 md:flex">
             <BrowserToggle />
+            {/* Basic / Expert, in the "you" group. Under `lg` the bar has no
+                room for it: the appearance menu carries it instead. */}
+            <ModeSwitch className="hidden lg:inline-flex" />
             <ThemeToggle />
           </div>
           <button
@@ -234,7 +240,7 @@ export function TopBar({
             onClick={() => setNavOpen(true)}
             aria-label={t('nav.openMenu')}
             aria-expanded={navOpen}
-            className="relative z-10 shrink-0 rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+            className="relative z-10 grid size-11 shrink-0 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground md:hidden"
           >
             <Menu className="size-4" />
           </button>
@@ -249,7 +255,7 @@ export function TopBar({
       <div
         ref={rowRef}
         className={cn(
-          'timon-topbar-agents flex bg-chrome px-2 pb-1.5 pt-0.5 empty:hidden md:hidden',
+          'timon-topbar-agents flex min-h-[44px] items-center bg-chrome px-2 pb-1.5 pt-0.5 empty:hidden md:hidden',
           !editing && '[&:not(:has([data-agent-tab],[data-project-tab]))]:hidden',
         )}
       >

@@ -42,7 +42,9 @@ import { DEFAULT_USER_PREFS, type ColorScheme } from '@/lib/auth';
 import { readPublicTheme } from '@/lib/public-theme';
 import { fetchForRender, resolveLayoutSeeds, resolveWorkspace } from '@/lib/ui/server-workspace';
 import { LayoutSeedsProvider } from '@/components/layout-seeds';
-import { navPinnedOf, sharedNavScope } from '@/lib/workspace-scope';
+import { sharedNavScope, sharedUiModeScope } from '@/lib/workspace-scope';
+import { DEFAULT_UI_MODE, navPinnedForMode, uiModeOf } from '@/lib/ui-mode';
+import { UiModeProvider } from '@/components/ui-mode-provider';
 import { rowHandover } from '@/lib/layout-handover';
 import { localTarget, resolveTarget } from '@/lib/machines/target';
 import { activeScheme, describeActiveMachine, workspaceOwner } from '@/lib/machines/active-machine';
@@ -184,7 +186,7 @@ export default async function RootLayout({
   const scheme = activeScheme(me.scheme, machine);
   if (machine.kind === 'blocked') {
     return (
-      <html lang={locale} dir={localeDirection(locale)} suppressHydrationWarning data-timon-machine={target.id}>
+      <html lang={locale} dir={localeDirection(locale)} suppressHydrationWarning data-timon-machine={target.id} data-ui-mode={DEFAULT_UI_MODE}>
         <body>
           <Suspense fallback={null}>
           <LocaleProvider locale={locale}>
@@ -203,7 +205,7 @@ export default async function RootLayout({
   }
   if (lock) {
     return (
-      <html lang={locale} dir={localeDirection(locale)} suppressHydrationWarning data-timon-machine={target.id}>
+      <html lang={locale} dir={localeDirection(locale)} suppressHydrationWarning data-timon-machine={target.id} data-ui-mode={DEFAULT_UI_MODE}>
         <body>
           <Suspense fallback={null}>
           <LocaleProvider locale={locale}>
@@ -237,10 +239,18 @@ export default async function RootLayout({
   // On a remote machine, from the row its rail had before when it holds none yet.
   const navScope = owner ? { owner, scope: await sharedNavScope(owner) } : null;
   const navHandover = rowHandover(previousOwner ? await sharedNavScope(previousOwner) : null);
+  // The interface mode, Basic or Expert, is per account too: seeded so the
+  // first paint has its menu and its density (`data-ui-mode` below).
+  const uiModeScope = owner ? { owner, scope: await sharedUiModeScope(owner) } : null;
   const seeds = owner
-    ? await resolveLayoutSeeds(initialWorkspace, navScope ? [BACKGROUND_SCOPE, { scope: navScope.scope, legacy: navHandover }] : [BACKGROUND_SCOPE])
+    ? await resolveLayoutSeeds(initialWorkspace, [
+      BACKGROUND_SCOPE,
+      ...(navScope ? [{ scope: navScope.scope, legacy: navHandover }] : []),
+      ...(uiModeScope ? [uiModeScope.scope] : []),
+    ])
     : {};
-  const navPinned = !!navScope && navPinnedOf(seeds[navScope.scope]);
+  const initialUiMode = (uiModeScope && uiModeOf(seeds[uiModeScope.scope])) || DEFAULT_UI_MODE;
+  const navPinned = !!navScope && navPinnedForMode(seeds[navScope.scope], initialUiMode);
   return (
     <html
       lang={locale}
@@ -261,6 +271,9 @@ export default async function RootLayout({
       // Reserves the pinned rail's gutter before the rail's effect sets
       // `--timon-nav-w` (globals.css, desktop widths only).
       data-nav-pinned={navPinned ? '' : undefined}
+      // Basic or Expert, painted from the server render: the density rules
+      // of globals.css read it, and the switch flips it live.
+      data-ui-mode={initialUiMode}
     >
       <head>
         {/* The browser hides a nonce once the element is in the page:
@@ -303,6 +316,7 @@ export default async function RootLayout({
             paints on its FIRST render instead of its defaults. */}
         <LayoutSeedsProvider seeds={seeds} navScope={navScope}>
         <WorkspaceLayoutProvider initial={initialWorkspace}>
+        <UiModeProvider initialMode={initialUiMode} seededScope={uiModeScope}>
           <NavigateListener />
           <LastRouteRecorder />
           <GuidedTourOffer />
@@ -403,6 +417,7 @@ export default async function RootLayout({
         <RadixPointerEventsReset />
         </ChatAppearanceProvider>
         </WidgetHost>
+        </UiModeProvider>
         </WorkspaceLayoutProvider>
         </LayoutSeedsProvider>
         </Suspense>
