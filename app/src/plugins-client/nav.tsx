@@ -12,6 +12,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { NavLink, type NavBadge } from '@/components/nav-link';
 import { isNavSurfaceAllowed } from '@/lib/capabilities';
+import { useUiMode } from '@/components/ui-mode-provider';
 import type { BundledClientContext } from './types';
 
 /**
@@ -24,6 +25,8 @@ export const NAV_SECONDARY_ORDER = 200;
 export type NavEntry = {
   href: string;
   labelKey: string;
+  /** The label in Basic mode, when the page is named otherwise there (`/`: Home, not Cockpit). */
+  basicLabelKey?: string;
   icon: LucideIcon;
   order: number;
   /** Zone id (plan §3.6). Absent = only `ui.hidden` can take it away. */
@@ -54,17 +57,23 @@ export function navLabelKeyOf(pathname: string): string | null {
 export function registerNavItem(ctx: BundledClientContext, entry: NavEntry): void {
   if (entry.zone && !ctx.zoneVisible(entry.zone)) return;
   if (!isNavSurfaceAllowed(ctx.caps, entry.href, ctx.id)) return;
-  const { href, labelKey, icon, activeRoutes, useBadge } = entry;
+  const { href, labelKey, basicLabelKey, icon, activeRoutes, useBadge } = entry;
   labelKeys.set(href, labelKey);
   // Two components rather than one calling `useBadge` when present: a hook
   // is never called conditionally, even on a condition fixed at registration.
   const Item = useBadge
-    ? function ModuleNavItem() {
-      return <NavLink href={href} labelKey={labelKey} icon={icon} activeRoutes={activeRoutes} badge={useBadge()} />;
+    ? function ModuleNavItem({ shown = labelKey }: { shown?: string } = {}) {
+      return <NavLink href={href} labelKey={shown} icon={icon} activeRoutes={activeRoutes} badge={useBadge()} />;
     }
-    : function ModuleNavItem() {
-      return <NavLink href={href} labelKey={labelKey} icon={icon} activeRoutes={activeRoutes} />;
+    : function ModuleNavItem({ shown = labelKey }: { shown?: string } = {}) {
+      return <NavLink href={href} labelKey={shown} icon={icon} activeRoutes={activeRoutes} />;
     };
+  // Only an entry named otherwise in Basic reads the mode, for the same reason.
+  const Entry = basicLabelKey
+    ? function ModeNavItem() {
+      return <Item shown={useUiMode().mode === 'basic' ? basicLabelKey : labelKey} />;
+    }
+    : Item;
   // `key` is the path: what a person's menu order refers to (`lib/nav-order.ts`).
-  ctx.register({ slot: 'nav.item', key: href, order: entry.order }, Item);
+  ctx.register({ slot: 'nav.item', key: href, order: entry.order }, Entry);
 }

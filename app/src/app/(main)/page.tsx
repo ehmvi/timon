@@ -1,19 +1,18 @@
-import { CockpitBoard } from '@/components/cockpit/cockpit-board';
+import { HomeSurface } from '@/components/home/home-surface';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Cockpit — a board of widgets the user rearranges.
+ * Home: the Basic Home in Basic mode, the Cockpit in Expert.
  *
- * The whole layout (rail, order, height) lives client-side in `CockpitBoard`,
- * which persists it in the local database, per user and per view. The page
- * is only a frame: the vault's 3D graph became a widget like the others, so
- * the background is free for the hexagonal grid shared with /agents and /chat.
+ * The Cockpit is a board of widgets the user rearranges; its whole layout
+ * (rail, order, height) lives client-side in `CockpitBoard`, which persists
+ * it in the local database, per user and per view. The page is only a frame.
  */
-export default function CockpitPage() {
+export default function HomePage() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      <CockpitBoard />
+      <HomeSurface />
     </div>
   );
 }

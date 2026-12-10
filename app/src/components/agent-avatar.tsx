@@ -220,6 +220,9 @@ const SIZE = {
   md: { disc: 'size-[34px] text-[13px]', badge: 'size-4', icon: 'size-2.5', px: 34 },
   lg: { disc: 'size-12 text-[17px]', badge: 'size-4', icon: 'size-2.5', px: 48 },
   xl: { disc: 'size-[72px] text-[26px]', badge: 'size-5', icon: 'size-3', px: 72 },
+  /** The Basic Home's horizon: a neighbour, then the agent in the middle. */
+  stage: { disc: 'size-16 text-[22px]', badge: 'size-5', icon: 'size-3', px: 64 },
+  hero: { disc: 'size-[92px] text-[32px]', badge: 'size-6', icon: 'size-3.5', px: 92 },
 } as const;
 
 /** Round avatar shared by all agent bubbles: colored round disc, project/

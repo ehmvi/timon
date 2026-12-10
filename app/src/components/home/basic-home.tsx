@@ -1,0 +1,353 @@
+'use client';
+
+/**
+ * The Basic Home (charter, `06-ecrans.md`, "Accueil"): the sentence of the
+ * moment, the agents standing on the horizon (the one that needs the person
+ * in the middle, larger), the other heads on a bench, a message field that
+ * writes to one of them at once, and the conversations to resume.
+ *
+ * Sending is immediate: the message starts a conversation with the chosen
+ * agent, and the chat opens on it. A failure keeps the draft.
+ */
+
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowUp, ChevronDown } from 'lucide-react';
+import { toast } from 'sonner';
+import { AgentAvatar, useAgentIdentities, type AgentIdentity } from '@/components/agent-avatar';
+import { openAgentEditor } from '@/components/agent-editor/agent-editor-modal';
+import { ChatLink } from '@/components/chat/chat-link';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useMe } from '@/hooks/use-me';
+import { useMobile } from '@/hooks/use-mobile';
+import { useActiveAgents } from '@/lib/active-agents';
+import {
+  arrangeHorizonStage,
+  greetingPeriod,
+  recentConversations,
+  type GreetingPeriod,
+  type HorizonAgent,
+  type HorizonState,
+  type RecentConversation,
+  type RecentMissionRow,
+} from '@/lib/basic-home';
+import { chatHref } from '@/lib/chat-island-params';
+import { t } from '@/lib/i18n';
+import type { MissionActivity } from '@/lib/mission-activity';
+import { cn } from '@/lib/utils';
+
+/** The dot colour of each state; an idle agent shows its name alone. */
+const STATE_DOT: Record<Exclude<HorizonState, 'idle'>, string> = {
+  waiting: 'var(--state-waiting, hsl(var(--warning)))',
+  working: 'var(--state-working, hsl(var(--primary)))',
+  blocked: 'var(--state-blocked, hsl(var(--destructive)))',
+};
+
+const RESUME_DOT: Record<MissionActivity, string> = {
+  needs_action: STATE_DOT.waiting,
+  thinking: STATE_DOT.working,
+  idle: 'hsl(var(--muted-foreground) / 0.45)',
+};
+
+function greeting(period: GreetingPeriod, name: string): string {
+  if (name) {
+    if (period === 'morning') return t('basicHome.greeting.morning', { name });
+    if (period === 'afternoon') return t('basicHome.greeting.afternoon', { name });
+    return t('basicHome.greeting.evening', { name });
+  }
+  if (period === 'morning') return t('basicHome.greetingAnonymous.morning');
+  if (period === 'afternoon') return t('basicHome.greetingAnonymous.afternoon');
+  return t('basicHome.greetingAnonymous.evening');
+}
+
+function stateWord(state: Exclude<HorizonState, 'idle'>): string {
+  if (state === 'waiting') return t('basicHome.state.waiting');
+  if (state === 'blocked') return t('basicHome.state.blocked');
+  return t('basicHome.state.working');
+}
+
+/** The hour, read after hydration: the server's clock may not be the person's. */
+function useHour(): number | null {
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setHour(new Date().getHours());
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return hour;
+}
+
+function useRecentConversations(untitled: string): RecentConversation[] {
+  const [rows, setRows] = useState<RecentMissionRow[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/ui/missions?limit=30&archived=hide', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { missions: [] }))
+      .then((j: { missions?: RecentMissionRow[] }) => { if (alive) setRows(j.missions ?? []); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  return useMemo(() => recentConversations(rows, 3, untitled), [rows, untitled]);
+}
+
+export function BasicHome() {
+  const router = useRouter();
+  const me = useMe();
+  const hour = useHour();
+  const phone = useMobile();
+  const { agents, identityOf } = useAgentIdentities();
+  const active = useActiveAgents();
+  const [selected, setSelected] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const recent = useRecentConversations(t('basicHome.untitled'));
+
+  const activeByName = useMemo(() => new Map(active.map((entry) => [entry.name, entry])), [active]);
+  const stage = useMemo(() => arrangeHorizonStage(agents, activeByName, selected), [agents, activeByName, selected]);
+  const everyone = useMemo(() => [...stage.featured, ...stage.bench], [stage]);
+  const target = (selected && everyone.find((agent) => agent.name === selected)) || stage.hero;
+  const targetLabel = target ? identityOf(target.name).label : '';
+  const busy = everyone.filter((agent) => agent.state !== 'idle').length;
+
+  // The field grows with its text, up to a few lines.
+  useEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [draft]);
+
+  async function send() {
+    const text = draft.trim();
+    if (!text || !target || sending) return;
+    setSending(true);
+    try {
+      const res = await fetch('/api/ui/missions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ agent: target.name, input: text }),
+      });
+      const body = res.ok ? await res.json() as { mission_id?: unknown } : null;
+      const missionId = typeof body?.mission_id === 'string' ? body.mission_id : null;
+      if (!missionId) throw new Error('no mission');
+      router.push(chatHref(target.name, missionId));
+    } catch {
+      toast.error(t('basicHome.sendFailed'));
+      setSending(false);
+    }
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    void send();
+  }
+
+  const name = me?.user?.name?.trim() ?? '';
+  const hero = stage.hero;
+  const heroLabel = hero ? identityOf(hero.name).label : '';
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      {/* The scene's horizon is the middle of its box: a box taller than the
+          screen puts that line under the agents' feet, never behind the
+          greeting. Graphite and reduced motion paint a plain surface. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[112%]"
+        style={{ background: 'var(--backdrop-scene, hsl(var(--surface-0)))' }}
+      />
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-between gap-8 overflow-y-auto px-4 py-6 md:px-8 md:py-10">
+        <header className="max-w-2xl text-center">
+          <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[34px]">
+            <span className="block">{hour === null ? ' ' : greeting(greetingPeriod(hour), name)}</span>
+            <span className="block">
+              {hero?.state === 'waiting' ? (
+                <><em className="italic text-[hsl(var(--primary-text,var(--primary)))]">{heroLabel}</em> {t('basicHome.waitingForYou')}</>
+              ) : hero?.state === 'blocked' ? (
+                <><em className="italic text-destructive">{heroLabel}</em> {t('basicHome.isBlocked')}</>
+              ) : hero?.state === 'working' ? (
+                <><em className="italic text-[hsl(var(--primary-text,var(--primary)))]">{heroLabel}</em> {t('basicHome.isWorking')}</>
+              ) : (
+                t('basicHome.teamReady')
+              )}
+            </span>
+          </h1>
+          <p className="mt-2 text-[13px] tabular-nums text-muted-foreground">
+            {busy > 0 ? t('basicHome.activeCount', { count: busy }) : t('basicHome.allQuiet')}
+          </p>
+        </header>
+
+        {everyone.length === 0 ? (
+          <section className="flex max-w-sm flex-col items-center gap-3 rounded-[var(--radius-card,16px)] bg-card/85 p-6 text-center shadow-elev-2">
+            <h2 className="text-[15px] font-semibold text-foreground">{t('basicHome.empty.title')}</h2>
+            <p className="text-[13px] text-muted-foreground">{t('basicHome.empty.body')}</p>
+            <Button onClick={() => openAgentEditor({ isNew: true })}>{t('basicHome.empty.create')}</Button>
+          </section>
+        ) : (
+          <section aria-label={t('basicHome.stageLabel')} className="flex w-full flex-col items-center gap-5">
+            <div className="flex items-end justify-center gap-2 sm:gap-7 md:gap-9">
+              {stage.featured.map((agent, index) => (
+                <StageAgent
+                  key={agent.name}
+                  agent={agent}
+                  identity={identityOf(agent.name)}
+                  rank={index === stage.heroIndex ? 'hero' : Math.abs(index - stage.heroIndex) > 1 ? 'far' : 'near'}
+                  phone={phone}
+                  selected={target?.name === agent.name}
+                  onPick={() => { setSelected(agent.name); field.current?.focus(); }}
+                  onOpen={() => router.push(chatHref(agent.name, ''))}
+                />
+              ))}
+            </div>
+            {stage.bench.length > 0 && (
+              <div role="group" aria-label={t('basicHome.bench')} className="flex flex-wrap items-center justify-center gap-2">
+                {stage.bench.map((agent) => {
+                  const identity = identityOf(agent.name);
+                  const isSelected = target?.name === agent.name;
+                  return (
+                    <button
+                      key={agent.name}
+                      type="button"
+                      aria-pressed={isSelected}
+                      title={identity.label}
+                      aria-label={t('basicHome.pick', { name: identity.label })}
+                      onClick={() => { setSelected(agent.name); field.current?.focus(); }}
+                      className={cn(
+                        'grid size-11 place-items-center rounded-full outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring',
+                        isSelected && 'ring-2 ring-primary/60',
+                      )}
+                    >
+                      <AgentAvatar identity={identity} size="sm" roleBadge={false} live={false} className="size-8" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        <div className="flex w-full max-w-[640px] flex-col items-center gap-4">
+          {target && (
+            <form
+              className="w-full rounded-[var(--radius-card,16px)] border border-border/60 bg-card/95 p-3 shadow-elev-2 transition-colors focus-within:border-primary/40"
+              onSubmit={(e) => { e.preventDefault(); void send(); }}
+            >
+              <textarea
+                ref={field}
+                rows={2}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={onKeyDown}
+                aria-label={t('basicHome.composerLabel')}
+                placeholder={t('basicHome.composerPlaceholder', { agent: targetLabel })}
+                className="block w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+              />
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    aria-label={t('basicHome.chooseAgent')}
+                    className="inline-flex min-h-9 max-w-[60%] items-center gap-1.5 rounded-full bg-[hsl(var(--surface-2))] px-2.5 text-[12px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <AgentAvatar identity={identityOf(target.name)} size="sm" roleBadge={false} live={false} className="size-5" />
+                    <span className="truncate">{t('basicHome.to', { agent: targetLabel })}</span>
+                    <ChevronDown aria-hidden className="size-3.5 shrink-0" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+                    <DropdownMenuRadioGroup value={target.name} onValueChange={(value) => setSelected(value)}>
+                      {everyone.map((agent) => (
+                        <DropdownMenuRadioItem key={agent.name} value={agent.name} className="gap-2">
+                          <AgentAvatar identity={identityOf(agent.name)} size="sm" roleBadge={false} live={false} />
+                          <span className="truncate">{identityOf(agent.name).label}</span>
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <button
+                  type="submit"
+                  aria-label={t('basicHome.send')}
+                  disabled={sending || !draft.trim()}
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                >
+                  <ArrowUp aria-hidden className="size-4" />
+                </button>
+              </div>
+            </form>
+          )}
+
+          {recent.length > 0 && (
+            <nav aria-label={t('basicHome.resume')} className="flex flex-wrap items-center justify-center gap-2 text-[12px]">
+              <span className="text-muted-foreground">{t('basicHome.resume')}</span>
+              {recent.map((conversation) => (
+                <ChatLink
+                  key={conversation.id}
+                  href={chatHref(conversation.agent, conversation.id)}
+                  className="inline-flex max-w-[240px] items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-border/50 bg-card/85 px-3 py-1.5 text-foreground transition-colors hover:bg-[hsl(var(--surface-2))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <AgentAvatar identity={identityOf(conversation.agent)} size="sm" roleBadge={false} live={false} className="size-5" />
+                  <span className="truncate">{conversation.title}</span>
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: RESUME_DOT[conversation.state] }} />
+                </ChatLink>
+              ))}
+            </nav>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One agent on the horizon: a click picks it for the message, a double click opens its chat. */
+function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: {
+  agent: HorizonAgent;
+  identity: AgentIdentity;
+  rank: 'hero' | 'near' | 'far';
+  phone: boolean;
+  selected: boolean;
+  onPick: () => void;
+  onOpen: () => void;
+}) {
+  const size = rank === 'hero' ? (phone ? 'xl' : 'hero') : rank === 'near' ? (phone ? 'lg' : 'stage') : 'lg';
+  return (
+    <div className={cn('flex flex-col items-center gap-2', rank === 'hero' ? 'w-[84px] sm:w-[120px]' : 'w-[56px] sm:w-[88px]')}>
+      <button
+        type="button"
+        aria-pressed={selected}
+        aria-label={t('basicHome.pick', { name: identity.label })}
+        title={t('basicHome.openHint')}
+        onClick={onPick}
+        onDoubleClick={onOpen}
+        className={cn(
+          'relative grid place-items-center rounded-full outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-transparent',
+          selected && rank !== 'hero' && 'ring-2 ring-primary/50 ring-offset-4 ring-offset-transparent',
+        )}
+      >
+        <AgentAvatar identity={identity} size={size} />
+        {rank === 'hero' && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-2 left-1/2 h-3 w-[80%] -translate-x-1/2 rounded-[50%]"
+            style={{ background: 'var(--mascot-shadow, none)' }}
+          />
+        )}
+      </button>
+      <span className="max-w-full truncate text-[13px] font-semibold text-foreground">{identity.label}</span>
+      {agent.state !== 'idle' && (
+        <span className="-mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: STATE_DOT[agent.state] }} />
+          <span className="truncate">{stateWord(agent.state)}</span>
+        </span>
+      )}
+    </div>
+  );
+}

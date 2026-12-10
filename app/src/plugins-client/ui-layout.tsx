@@ -26,7 +26,7 @@ export const uiLayoutClient: BundledClientPlugin = {
     for (const key of ADD_WIDGET_KEYS) {
       registerWidget(ctx, { key, widget: { title: t('widgets.placeholder.title'), description: t('widgets.placeholder.description'), height: 160, minHeight: 120, frame: 'none' }, Component: AddWidgetCard });
     }
-    registerNavItem(ctx, { href: '/', labelKey: 'nav.cockpit', icon: LayoutDashboard, order: 10 });
+    registerNavItem(ctx, { href: '/', labelKey: 'nav.cockpit', basicLabelKey: 'nav.home', icon: LayoutDashboard, order: 10 });
     // The gap between the main group and the secondary one is a nav entry
     // like any other: it is the chrome's, and it sits at the rank where the
     // two groups meet. Its key makes it a separator of the person's menu,
