@@ -145,7 +145,7 @@ export function SearchBox({
           id={listId}
           role="listbox"
           aria-label={t('searchBox.results')}
-          className="max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain pt-2 max-md:max-h-[70dvh]"
+          className="max-h-[min(60dvh,28rem)] scroll-py-2 overflow-y-auto overscroll-contain pb-2 pt-2 max-md:max-h-[min(70dvh,calc(100dvh-6rem))]"
         >
           {rows.length === 0 && trimmed && (
             <div data-list-state="empty" className="flex w-full items-start gap-3 rounded-xl px-3 py-3">

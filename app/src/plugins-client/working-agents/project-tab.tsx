@@ -84,7 +84,7 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
           // The agent tab's surface: no rim, the well while busy and on hover.
           : cn(
             'group relative items-stretch border-0 text-[11px] transition-colors hover:bg-[var(--well)]',
-            shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-full',
+            shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-[var(--radius-control,calc(var(--radius)*0.8))]',
             group.working > 0 ? TAB_BUSY_SURFACE : 'bg-transparent',
           ),
       )}
@@ -104,7 +104,7 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
         className={shape === 'avatar' ? 'inline-grid place-items-center no-underline' : cn(
           // Clipped here, not on the tab: the avatar's pulse must not grow the strip's scroll range.
           'inline-flex min-w-0 items-center gap-2 overflow-hidden py-1 pl-1 pr-0.5 no-underline',
-          shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-full',
+          shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-[var(--radius-control,calc(var(--radius)*0.8))]',
         )}
       >
         {face}

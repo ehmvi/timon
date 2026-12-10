@@ -192,7 +192,7 @@ export function AgentChip({
         // No rim: a border around every tab read as a row of form fields.
         // Raised by the well instead, like the rest of the chrome.
         'group relative items-stretch border-0 text-[11px] transition-colors hover:bg-[var(--well)]',
-        shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-full',
+        shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-[var(--radius-control,calc(var(--radius)*0.8))]',
         // The open chat's agent: the canvas surface and the horizon light
         // along its bottom edge (the charter's selection mark).
         highlighted
@@ -231,7 +231,7 @@ export function AgentChip({
         // scrolls around the tab (a scrollbar blinked in at every beat); the
         // tab itself stays unclipped so the horizon light's glow shows whole.
         'inline-flex min-w-0 items-center gap-2 overflow-hidden py-1 pl-1 no-underline',
-        shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-full',
+        shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-[var(--radius-control,calc(var(--radius)*0.8))]',
         actions ? 'pr-0.5' : 'pr-3',
       ))}
       {/* Close on top, pin at the bottom: a column on the right edge of the tab. */}

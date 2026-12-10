@@ -232,7 +232,10 @@ export function VerticalNav({
       aria-label={editing ? t('nav.customizeDone') : t('nav.customize')}
       title={editing ? t('nav.customizeDone') : t('nav.customize')}
       className={cn(
-        'flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full p-2 text-[12.5px] transition-colors hover:bg-[var(--well)] hover:text-foreground',
+        'flex shrink-0 items-center gap-3 whitespace-nowrap transition-colors hover:bg-[var(--well)] hover:text-foreground',
+        // In the drawer it lines up with the rows above and below it (same
+        // 12px inset, 44px target); on the rail it stays a compact icon.
+        labelled ? 'min-h-[44px] w-full rounded-xl px-3 py-2.5 text-[13px]' : 'rounded-full p-2 text-[12.5px]',
         editing ? 'text-primary' : 'text-muted-foreground',
       )}
     >
