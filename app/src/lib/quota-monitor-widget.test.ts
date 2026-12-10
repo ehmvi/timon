@@ -128,6 +128,10 @@ test('the rings open their detail on click, under them on the line and beside th
       assert.ok(!document.querySelector('section'), 'no tile');
 
       const button = document.querySelector<HTMLButtonElement>('button[aria-label="Open LLM quotas"]')!;
+      // The bar shows the logos alone: no percentage and no provider name
+      // painted beside the rings; the figures stay in the hover title.
+      assert.equal((button.textContent ?? '').trim(), '', `${orientation}: no figure or name next to the rings`);
+      assert.match(button.title, /Claude 40%.*Codex 75%/, 'the figures read on hover');
       await React.act(async () => { button.click(); });
       const panel = document.querySelector<HTMLElement>('[role="dialog"]')!;
       assert.ok(panel, 'the detail opens on click');

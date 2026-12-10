@@ -39,15 +39,34 @@ function fmtElapsed(ms: number): string {
   return t('missionsPage.duration.compactHoursMinutes', { hours: number.format(Math.floor(m / 60)), minutes: number.format(m % 60) });
 }
 
-/** The strip's avatar: the shared active face, at the tab's size. */
+/** The strip's avatar: the shared active face, at the tab's size (the
+ *  charter's 28px tab avatar from `md` up). */
 export function ChipAvatar({ identity, state }: { identity: AgentIdentity; state: ActiveAgent['state'] }) {
   return (
     <ActiveAgentAvatar
       identity={identity}
       state={state}
       size="sm"
-      className="size-5 [&>div]:size-5 [&>div]:text-[9px] md:size-6 md:[&>div]:size-6 md:[&>div]:text-[10px]"
+      className="size-6 [&>div]:size-6 [&>div]:text-[10px] md:size-7 md:[&>div]:size-7 md:[&>div]:text-[11px]"
     />
+  );
+}
+
+/** A tab's resting surface: half the hover well while the agent is busy, so
+ *  active tabs sit on the chrome without a rim; none at rest. */
+export const TAB_BUSY_SURFACE = 'bg-[color-mix(in_srgb,var(--well)_50%,transparent)]';
+
+/** The pending-items pill, in the state's colour. */
+export function PendingPill({ count, color, label }: { count: number; color: string; label: string }) {
+  return (
+    <span
+      className="min-w-4 shrink-0 rounded-full px-1 text-center text-[10px] font-bold leading-4 tabular-nums"
+      style={{ background: color, color: 'hsl(var(--primary-foreground))' }}
+      title={label}
+      aria-label={label}
+    >
+      {formatNumber(count)}
+    </span>
   );
 }
 
@@ -159,25 +178,26 @@ export function AgentChip({
     );
   }
 
+  const actions = Boolean(onDismiss || onTogglePin);
   return (
-    // The border lives on the container (no longer on the Link) so the
-    // buttons are true siblings of the link: a <button> nested in an <a>
-    // is invalid and catches taps badly on mobile.
+    // The surface lives on the container (not on the Link) so the buttons
+    // are true siblings of the link: a <button> nested in an <a> is invalid
+    // and catches taps badly on mobile.
     <span
       data-agent-tab={agent.name}
       data-strip-slot={agent.name}
       data-pinned={pinned || undefined}
+      data-active={highlighted || undefined}
       className={cn(
-        // `overflow-hidden`: the avatar's pulse scales to 2x; left unclipped it
-        // grows the scroll range of whatever scrolls around the chip (the
-        // project list, the strip) and a scrollbar blinks in at every beat.
-        'group items-stretch overflow-hidden rounded-md border text-[10.5px] transition-colors md:text-[11.5px]',
-        shape === 'row' ? 'flex w-full min-w-0' : 'inline-flex shrink-0',
-        // Raised by its surface, like the rest of the chrome: a rim around
-        // every chip in the top bar read as a row of form fields.
+        // No rim: a border around every tab read as a row of form fields.
+        // Raised by the well instead, like the rest of the chrome.
+        'group relative items-stretch border-0 text-[11px] transition-colors hover:bg-[var(--well)]',
+        shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-full',
+        // The open chat's agent: the canvas surface and the horizon light
+        // along its bottom edge (the charter's selection mark).
         highlighted
-          ? 'border-transparent bg-foreground/[0.1]'
-          : 'border-transparent bg-foreground/[0.05] hover:bg-foreground/[0.08]',
+          ? 'timon-horizon-mark bg-[hsl(var(--surface-0))] [--selection-mark-inset:16px]'
+          : agent.state !== 'idle' ? TAB_BUSY_SURFACE : 'bg-transparent',
       )}
     >
       {link(<>
@@ -185,43 +205,43 @@ export function AgentChip({
         {/* A text block on two lines: the name alone on top, the state and the
             timer below. On a single line the chip grew very wide and the
             strip only held three agents. */}
-        <span className="flex min-w-0 flex-col items-start gap-px leading-tight">
-          <span className="flex min-w-0 items-center gap-1">
+        <span className="flex min-w-0 flex-col items-start">
+          <span className="flex min-w-0 max-w-full items-center gap-1">
             <span
-              className="truncate text-foreground"
+              className="truncate text-[12px] font-semibold leading-[16px] text-foreground"
               style={agent.color ? { color: agent.color } : undefined}
             >
               {shown}
             </span>
-            {agent.pending_count > 0 && (
-              <span
-                className="shrink-0 rounded px-0.5 text-[8.5px] font-semibold md:px-1 md:text-[9.5px]"
-                style={{ background: vis.colorVar, color: '#0c0c0c' }}
-                title={pendingLabel}
-                aria-label={pendingLabel}
-              >
-                {formatNumber(agent.pending_count)}
-              </span>
-            )}
+            {agent.pending_count > 0 && <PendingPill count={agent.pending_count} color={vis.colorVar} label={pendingLabel} />}
           </span>
-          <span className="flex items-center gap-1">
-            <span className={cn('text-[9.5px] md:text-[10.5px]', vis.textClass)}>{stateLabel}</span>
+          <span className="flex min-w-0 max-w-full items-center gap-1 leading-[14px]">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: vis.colorVar }} />
+            <span className={cn('truncate text-[11px] font-medium', vis.textClass)}>{stateLabel}</span>
             {elapsed && (
-              <span className="text-[9.5px] tabular-nums text-muted-foreground/70 md:text-[10.5px]" title={t('chatSurface.elapsed', { duration: elapsed })}>
+              <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground" title={t('chatSurface.elapsed', { duration: elapsed })}>
                 {elapsed}
               </span>
             )}
           </span>
         </span>
-      </>, cn('inline-flex items-center gap-1.5 py-1 pl-1.5 pr-0.5 no-underline md:gap-2', shape === 'row' && 'min-w-0 flex-1'))}
+      </>, cn(
+        // `overflow-hidden` on the link, not on the tab: the avatar's pulse
+        // scales to 2x and, left unclipped, grows the scroll range of whatever
+        // scrolls around the tab (a scrollbar blinked in at every beat); the
+        // tab itself stays unclipped so the horizon light's glow shows whole.
+        'inline-flex min-w-0 items-center gap-2 overflow-hidden py-1 pl-1 no-underline',
+        shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-full',
+        actions ? 'pr-0.5' : 'pr-3',
+      ))}
       {/* Close on top, pin at the bottom: a column on the right edge of the tab. */}
-      {(onDismiss || onTogglePin) && <span className="flex flex-col items-center justify-between py-px pr-px" data-chip-actions>
+      {actions && <span className="flex shrink-0 flex-col items-center justify-between py-0.5 pr-2" data-chip-actions>
         {onDismiss ? (
           <button
             type="button"
             data-chip-close
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDismiss(); }}
-            className={cn('grid size-4 place-items-center rounded text-muted-foreground/60 transition-colors hover:text-destructive', reveal)}
+            className={cn('grid size-4 place-items-center rounded-full text-muted-foreground/60 transition-colors hover:bg-[var(--well)] hover:text-destructive', reveal)}
             title={t('strip.dismiss', { name: shown })}
             aria-label={t('strip.dismiss', { name: shown })}
           >
@@ -238,7 +258,7 @@ export function AgentChip({
           // Revealed on hover like the cross, pinned or not (the maintainer, 28/10/2026):
           // a pinned tab says so by the pin's colour once shown, and by its place.
           className={cn(
-            'grid size-4 place-items-center rounded transition-colors',
+            'grid size-4 place-items-center rounded-full transition-colors hover:bg-[var(--well)]',
             pinned ? 'text-primary hover:text-muted-foreground' : 'text-muted-foreground/60 hover:text-foreground',
             reveal,
           )}

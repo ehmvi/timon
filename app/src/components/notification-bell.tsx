@@ -52,15 +52,17 @@ export function NotificationBell({ placement = 'below' }: { placement?: PopoverP
         onClick={() => setOpen((v) => !v)}
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon' }),
-          'relative z-10 shrink-0 text-muted-foreground hover:text-foreground',
+          'relative z-10 shrink-0 rounded-full text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
           (open || pathname === '/notifications') && 'text-foreground',
         )}
       >
         <Bell className="size-4" />
+        {/* The charter's waiting pill: unread items wait on the person, like a
+            waiting agent, so they share its yellow, not the error red. */}
         {badge && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-0.5 top-0.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[9px] font-bold tabular-nums leading-4 text-white"
+            className="pointer-events-none absolute right-0.5 top-0.5 min-w-4 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))] px-1 text-center text-[9px] font-bold tabular-nums leading-4 text-[hsl(var(--primary-foreground))]"
           >
             {badge}
           </span>

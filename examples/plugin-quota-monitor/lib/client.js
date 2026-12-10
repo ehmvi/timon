@@ -319,21 +319,24 @@ function createQuotaStore(ctx) {
  * `docs/PLUGINS.md`: in a plugin, no arbitrary Tailwind value; inline `style`
  * or SVG.
  *
- * The brand logo sits in the centre; the percentage reads next to the ring,
- * not inside it — at 28 px, a number centred under a logo is unreadable.
+ * The brand logo sits alone in the centre. No figure on the bar: at 28 px a
+ * number under a logo is unreadable, and beside the ring it crowds the line.
+ * The percentage lives in the ring's accessible name, the popover and the tile.
  */
-function QuotaRing({ value, outerValue = null, size = 34, brand, stale = false, warning = 70, critical = 90 }) {
+function QuotaRing({ value, outerValue = null, size = 28, brand, stale = false, warning = 70, critical = 90 }) {
   const hasOuter = outerValue !== null && outerValue !== undefined
-  const stroke = hasOuter ? 3 : Math.max(3, Math.round(size / 8))
+  // Two rings share the radius: thinner strokes and a clear gap keep both
+  // arcs and the logo legible at 24-28 px.
+  const stroke = hasOuter ? 2.5 : 3
   const outerRadius = (size - stroke) / 2
-  const innerRadius = hasOuter ? outerRadius - stroke - 1 : outerRadius
+  const innerRadius = hasOuter ? outerRadius - stroke - 1.5 : outerRadius
   const ring = (ringValue, radius) => {
     const circumference = 2 * Math.PI * radius
     const known = ringValue !== null && ringValue !== undefined
     return h(React.Fragment, null,
       h('circle', {
         cx: size / 2, cy: size / 2, r: radius, fill: 'none',
-        stroke: 'hsl(var(--muted))', strokeWidth: stroke,
+        stroke: 'var(--quota-ring-track, hsl(var(--muted)))', strokeWidth: stroke,
       }),
       known ? h('circle', {
         cx: size / 2, cy: size / 2, r: radius, fill: 'none',
@@ -355,7 +358,7 @@ function QuotaRing({ value, outerValue = null, size = 34, brand, stale = false, 
   h('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, 'aria-hidden': 'true' },
     hasOuter ? ring(outerValue, outerRadius) : null,
     ring(value, innerRadius)),
-  h('span', { className: 'absolute grid place-items-center', style: { width: size * (hasOuter ? 0.36 : 0.44), height: size * (hasOuter ? 0.36 : 0.44) } },
+  h('span', { className: 'absolute grid place-items-center', style: { width: Math.round(size * (hasOuter ? 0.38 : 0.42)), height: Math.round(size * (hasOuter ? 0.38 : 0.42)) } },
     h(BrandMark, { brand: quotaBrand(brand), className: 'size-full' })),
   stale ? h('span', {
     className: 'absolute -bottom-0.5 -right-0.5 grid size-3 place-items-center rounded-full bg-background',
@@ -527,18 +530,25 @@ function makeCompact(store) {
     const entries = (data && data.entries) || []
     const risk = (data && data.highestRisk && data.highestRisk.utilization) ?? null
     const thresholds = (data && data.thresholds) || { warning: 70, critical: 90 }
+    // The figures the bar no longer paints, offered on hover: each provider's
+    // highest window, then the highest of all.
+    const summary = entries
+      .map((entry) => `${entry.label || entry.backend} ${entry.risk === null || entry.risk === undefined ? '—' : `${Math.round(entry.risk)}%`}`)
+      .join(' · ')
+    const title = [t('open'), summary, risk === null ? null : `${Math.round(risk)}%`].filter(Boolean).join(' — ')
     return h(React.Fragment, null,
       h('button', {
         ref: anchor,
         type: 'button',
         'aria-label': t('open'),
+        title,
         'aria-haspopup': 'dialog',
         'aria-expanded': open,
         'aria-controls': open ? panelId : undefined,
         onClick: () => setOpen((value) => !value),
         className: cn(
-          'flex items-center gap-1.5 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          vertical ? 'flex-col p-0.5' : 'h-9 px-1.5',
+          'flex items-center gap-1 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          vertical ? 'flex-col p-1' : 'h-9 px-1.5',
           open && 'text-foreground',
         ),
       },
@@ -546,15 +556,12 @@ function makeCompact(store) {
         entries.map((entry) => h(QuotaRing, {
           key: entry.backend,
           ...quotaRings(entry),
-          size: 34,
+          size: vertical ? 24 : 28,
           brand: entry.brand,
           stale: entry.stale,
           warning: thresholds.warning,
           critical: thresholds.critical,
-        }))),
-      // A column has no width for the figure; the rings carry it.
-      vertical ? null : h('span', { className: 'hidden font-semibold tabular-nums lg:inline', style: LABEL },
-        risk === null ? '—' : `${Math.round(risk)}%`)),
+        })))),
       h(AnchoredPopover, {
         open,
         onClose: () => setOpen(false),

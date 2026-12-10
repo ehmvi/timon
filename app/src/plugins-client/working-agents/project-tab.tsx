@@ -5,13 +5,12 @@ import { createPortal } from 'react-dom';
 import { Pin, PinOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/i18n';
-import { formatNumber } from '@/lib/intl';
 import { STATE_VISUALS } from '@/lib/agent-state';
 import type { AgentIdentity } from '@/components/agent-avatar';
 import type { ProjectGroup } from '@/lib/working-agents';
 import { FileContextMenu } from '@/components/chat/file-context-menu';
 import { ChatLink } from '@/components/chat/chat-link';
-import { ChipAvatar, type TabDrag, type TabShape } from './agent-strip';
+import { ChipAvatar, PendingPill, TAB_BUSY_SURFACE, type TabDrag, type TabShape } from './agent-strip';
 import { NativeViewCover } from '@/lib/native-view-cover';
 
 /** Long enough to cross the gap between the tab and its list, short enough not to linger. */
@@ -82,7 +81,12 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
       className={cn(
         shape === 'avatar'
           ? 'inline-grid shrink-0 place-items-center rounded-md p-1 transition-colors hover:bg-muted'
-          : cn('group items-stretch rounded-md border border-border bg-background/60 text-[10.5px] transition-colors hover:border-foreground/20 md:text-[11.5px]', shape === 'row' ? 'flex w-full min-w-0' : 'inline-flex shrink-0'),
+          // The agent tab's surface: no rim, the well while busy and on hover.
+          : cn(
+            'group relative items-stretch border-0 text-[11px] transition-colors hover:bg-[var(--well)]',
+            shape === 'row' ? 'flex w-full min-w-0 rounded-lg' : 'inline-flex h-9 max-w-[168px] shrink-0 rounded-full',
+            group.working > 0 ? TAB_BUSY_SURFACE : 'bg-transparent',
+          ),
       )}
     >
       <ChatLink
@@ -97,24 +101,25 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
         aria-haspopup={hoverList ? 'true' : undefined}
         aria-expanded={hoverList ? list.open : undefined}
         onContextMenu={(e) => { e.preventDefault(); list.hide(); setMenu({ x: e.clientX, y: e.clientY }); }}
-        className={shape === 'avatar' ? 'inline-grid place-items-center no-underline' : cn('inline-flex items-center gap-1.5 py-1 pl-1.5 pr-0.5 no-underline md:gap-2', shape === 'row' && 'min-w-0 flex-1')}
+        className={shape === 'avatar' ? 'inline-grid place-items-center no-underline' : cn(
+          // Clipped here, not on the tab: the avatar's pulse must not grow the strip's scroll range.
+          'inline-flex min-w-0 items-center gap-2 overflow-hidden py-1 pl-1 pr-0.5 no-underline',
+          shape === 'row' ? 'flex-1 rounded-lg' : 'rounded-full',
+        )}
       >
         {face}
         {shape !== 'avatar' && (
-          <span className="flex min-w-0 flex-col items-start gap-px leading-tight">
-            <span className="flex min-w-0 items-center gap-1">
-              <span className="truncate text-foreground">{label}</span>
-              {group.pending > 0 && (
-                <span className="shrink-0 rounded px-0.5 text-[8.5px] font-semibold md:px-1 md:text-[9.5px]" style={{ background: vis.colorVar, color: '#0c0c0c' }} title={pendingLabel} aria-label={pendingLabel}>
-                  {formatNumber(group.pending)}
-                </span>
-              )}
+          <span className="flex min-w-0 flex-col items-start">
+            <span className="flex min-w-0 max-w-full items-center gap-1">
+              <span className="truncate text-[12px] font-semibold leading-[16px] text-foreground">{label}</span>
+              {group.pending > 0 && <PendingPill count={group.pending} color={vis.colorVar} label={pendingLabel} />}
             </span>
             {/* Nothing at work, nothing to say: no "idle 0/3" under the name. */}
             {group.working > 0 && (
-              <span className="flex items-center gap-1">
-                <span className={cn('text-[9.5px] md:text-[10.5px]', vis.textClass)}>{stateLabel}</span>
-                <span className="text-[9.5px] tabular-nums text-muted-foreground/70 md:text-[10.5px]">
+              <span className="flex min-w-0 max-w-full items-center gap-1 leading-[14px]">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: vis.colorVar }} />
+                <span className={cn('truncate text-[11px] font-medium', vis.textClass)}>{stateLabel}</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
                   {t('workingAgents.projectWorking', { working: String(group.working), count: String(size) })}
                 </span>
               </span>
@@ -123,7 +128,7 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
         )}
       </ChatLink>
       {shape !== 'avatar' && (
-        <span className="flex flex-col items-center justify-end py-px pr-px" data-project-actions>
+        <span className="flex shrink-0 flex-col items-center justify-center pr-2" data-project-actions>
           <button
             type="button"
             data-project-pin
@@ -131,7 +136,7 @@ export function ProjectTab({ group, identity, label, href, size, shape, vertical
             aria-pressed={pinned}
             // Revealed on hover, pinned or not, like an agent's tab.
             className={cn(
-              'grid size-4 place-items-center rounded transition-colors sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100',
+              'grid size-4 place-items-center rounded-full transition-colors hover:bg-[var(--well)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100',
               pinned ? 'text-primary hover:text-muted-foreground' : 'text-muted-foreground/60 hover:text-foreground',
             )}
             title={pinLabel}

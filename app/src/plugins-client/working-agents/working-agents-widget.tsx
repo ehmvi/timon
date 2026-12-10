@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Tile } from '@/components/tile';
 import type { WidgetProps } from '@/components/widget-host/widget-props';
@@ -33,6 +34,11 @@ import { canDragToIsland, startChatIslandDrag } from '@/lib/chat-island-drag';
 import { ProjectTab } from './project-tab';
 import { chatHref } from '@/lib/chat-island-params';
 import { WorkingAgentsOptionsMenu } from './working-agents-options';
+
+/** How far a click on an edge chevron scrolls the strip. */
+const STRIP_SCROLL_STEP = 240;
+/** The width of the fade on an edge the strip overflows. */
+const STRIP_FADE = '32px';
 
 /** The drag of a tab along the strip, beside the island workspace's own type. */
 export const STRIP_TAB_DRAG_TYPE = 'application/x-timon-strip-tab';
@@ -309,6 +315,9 @@ export function WorkingAgentsWidget({ orientation = 'vertical', compact = false,
 
   const menu = <WorkingAgentsOptionsMenu options={options} onChange={setOptions} disabled={!ready} />;
 
+  const scroller = useRef<HTMLDivElement>(null);
+  const overflow = useStripOverflow(scroller, track, horizontal && content.length > 0);
+
   if (shape === 'row') {
     return (
       <Tile
@@ -347,15 +356,110 @@ export function WorkingAgentsWidget({ orientation = 'vertical', compact = false,
   // `scrollbar-none` (styles/globals.css): the tabs' width changes at every
   // tick of the timer, a real scrollbar would flicker. `touch-pan-x` gives the
   // sideways gesture to the strip instead of the page's vertical scroll.
+  //
+  // An edge the tabs run past fades out and, on hover, offers a chevron: the
+  // cut tab says there is more, the chevron reaches it with a mouse that has
+  // no sideways wheel. The chevrons are a pointer shortcut only (hidden from
+  // assistive tech): the keyboard moves along the toolbar with the arrows.
+  const fade = overflow.start && overflow.end
+    ? `linear-gradient(to right, transparent, #000 ${STRIP_FADE}, #000 calc(100% - ${STRIP_FADE}), transparent)`
+    : overflow.start ? `linear-gradient(to right, transparent, #000 ${STRIP_FADE})`
+      : overflow.end ? `linear-gradient(to left, transparent, #000 ${STRIP_FADE})` : undefined;
+  const scrollBy = (direction: 1 | -1) => scroller.current?.scrollBy({ left: direction * STRIP_SCROLL_STEP, behavior: 'smooth' });
+  const chevron = 'absolute top-1/2 z-10 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-popover text-muted-foreground opacity-0 shadow-elev-2 transition-opacity hover:text-foreground group-hover/strip:opacity-100 group-focus-within/strip:opacity-100';
   return (
     <>
       {content.length > 0 && (
-        <div className="flex min-w-0 touch-pan-x items-center overflow-x-auto overscroll-x-contain scrollbar-none">
-          <div ref={track} data-working-agents="chip" className="relative mx-auto flex w-max items-center gap-1 md:gap-1.5" {...reorder}>{content}{dropLine}</div>
+        <div className="group/strip relative flex min-w-0 items-center">
+          <div
+            ref={scroller}
+            role="toolbar"
+            aria-label={t('widgetCatalog.workingAgents.title')}
+            aria-orientation="horizontal"
+            data-strip-overflow={overflow.start && overflow.end ? 'both' : overflow.start ? 'start' : overflow.end ? 'end' : undefined}
+            onKeyDown={moveAlongStrip}
+            // `py-1`: room under the tabs for the horizon light's glow, which
+            // the scroller would otherwise clip.
+            className="flex min-w-0 touch-pan-x items-center overflow-x-auto overscroll-x-contain py-1 scrollbar-none"
+            style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
+          >
+            <div ref={track} data-working-agents="chip" className="relative mx-auto flex w-max items-center gap-1 md:gap-1.5" {...reorder}>{content}{dropLine}</div>
+          </div>
+          {overflow.start && (
+            <button type="button" tabIndex={-1} aria-hidden data-strip-scroll="start" onClick={() => scrollBy(-1)} className={cn(chevron, 'left-0')}>
+              <ChevronLeft className="size-3.5" />
+            </button>
+          )}
+          {overflow.end && (
+            <button type="button" tabIndex={-1} aria-hidden data-strip-scroll="end" onClick={() => scrollBy(1)} className={cn(chevron, 'right-0')}>
+              <ChevronRight className="size-3.5" />
+            </button>
+          )}
         </div>
       )}
       {editing && <span className="flex shrink-0 items-center self-center">{menu}</span>}
       {handle}
     </>
   );
+}
+
+/**
+ * Which edges of the strip the tabs run past, kept current as the strip
+ * scrolls and as tabs come, go or change width (their timers tick every
+ * second). Also turns a plain vertical wheel into a sideways scroll while the
+ * strip overflows: most mice have no horizontal wheel. The listener is native
+ * and not passive, React's own wheel handler cannot cancel the page scroll.
+ */
+function useStripOverflow(scroller: RefObject<HTMLDivElement | null>, track: RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const box = scroller.current;
+    if (!enabled || !box) { setEdges({ start: false, end: false }); return; }
+    const measure = () => {
+      const left = Math.abs(box.scrollLeft);
+      const start = left > 1;
+      const end = left + box.clientWidth < box.scrollWidth - 1;
+      setEdges((was) => (was.start === start && was.end === end ? was : { start, end }));
+    };
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const left = Math.abs(box.scrollLeft);
+      const room = e.deltaY > 0 ? box.scrollWidth - box.clientWidth - left : left;
+      if (room <= 1) return;
+      e.preventDefault();
+      box.scrollLeft += e.deltaY;
+    };
+    measure();
+    box.addEventListener('scroll', measure, { passive: true });
+    box.addEventListener('wheel', wheel, { passive: false });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(box);
+    if (track.current) observer?.observe(track.current);
+    return () => {
+      box.removeEventListener('scroll', measure);
+      box.removeEventListener('wheel', wheel);
+      observer?.disconnect();
+    };
+  }, [scroller, track, enabled]);
+  return edges;
+}
+
+/**
+ * The toolbar's arrow keys: left and right move to the previous or next tab,
+ * Home and End to the first and last. Keys pressed in a tab's portalled
+ * project list or menu bubble here through React but are not the strip's.
+ */
+function moveAlongStrip(e: KeyboardEvent<HTMLDivElement>) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const target = e.target as HTMLElement;
+  if (!e.currentTarget.contains(target)) return;
+  const links = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-strip-slot] > a[href]'));
+  const from = links.findIndex((link) => link.closest('[data-strip-slot]') === target.closest('[data-strip-slot]'));
+  if (from < 0) return;
+  const to = e.key === 'Home' ? 0
+    : e.key === 'End' ? links.length - 1
+      : Math.max(0, Math.min(links.length - 1, from + (e.key === 'ArrowRight' ? 1 : -1)));
+  e.preventDefault();
+  links[to]?.focus();
+  links[to]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }
