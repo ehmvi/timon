@@ -86,7 +86,7 @@ export function DashboardClient() {
   const maxActivity = Math.max(1, ...activityByAgent.map((a) => a.count));
 
   return (
-    <div className="relative z-[1] grid h-full min-h-0 grid-cols-1 gap-3.5 overflow-auto p-5 pb-6 md:grid-cols-2 md:overflow-hidden md:grid-rows-[1fr_1fr]">
+    <div className="relative z-[1] grid h-full min-h-0 grid-cols-1 gap-3 overflow-auto p-4 md:grid-cols-2 md:grid-rows-[1fr_1fr] md:overflow-hidden md:p-5">
 
       {/* ── Active missions ─────────────────────────────────────────── */}
       <Tile
@@ -95,35 +95,41 @@ export function DashboardClient() {
         className="md:col-start-1 md:row-start-1"
       >
         {activeMissions.length === 0 ? (
-          <div className="grid flex-1 place-items-center text-[12px] text-muted-foreground/60">
+          <div className="grid flex-1 place-items-center text-[12.5px] text-muted-foreground">
             {t('missionsPage.dashboard.noActiveMissions')}
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto">
+          <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-auto">
             {activeMissions.map((m) => {
               const name = m.agent_name ?? '—';
               return (
                 <div
                   key={m.id}
-                  className="grid grid-cols-[28px_1fr_auto] items-center gap-2.5"
+                  className="grid grid-cols-[28px_1fr_auto] items-center gap-3 rounded-[var(--radius-control,calc(var(--radius)*0.75))] px-1.5 py-1.5 transition-colors hover:bg-[var(--well)]"
                 >
                   <span
-                    className="grid size-[28px] shrink-0 place-items-center rounded-lg text-[10px] font-bold text-[#0c0c0c]"
+                    className="grid size-7 shrink-0 place-items-center rounded-full text-[10.5px] font-bold text-[hsl(var(--primary-foreground))]"
                     style={{ background: paletteFor(name) }}
                   >
                     {glyphOf(labelOf(name))}
                   </span>
                   <div className="min-w-0">
-                    <span className="block truncate text-[12px]">{labelOf(name)}</span>
-                    <span className="tabular-nums text-[10px] text-muted-foreground">
+                    <span className="block truncate text-[13px] font-medium text-foreground">{labelOf(name)}</span>
+                    <span className="tabular-nums text-[11px] text-muted-foreground">
                       {m.id.slice(0, 8)}
                     </span>
                   </div>
-                  <div className="text-right">
-                    <span className="block tabular-nums text-[11px] text-muted-foreground">
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span className="tabular-nums text-[12px] font-medium text-foreground">
                       {fmtDuration(m.started_at, formats.number)}
                     </span>
-                    <span className="block text-[9px] uppercase tracking-wider text-[hsl(var(--success))]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                      <span
+                        aria-hidden
+                        className={m.running
+                          ? 'size-1.5 rounded-full bg-[hsl(var(--state-working,var(--primary)))] shadow-[0_0_6px_hsl(var(--state-working,var(--primary))/0.6)]'
+                          : 'size-1.5 rounded-full bg-[hsl(var(--state-done,var(--success)))]'}
+                      />
                       {t('missionsPage.status.running')}
                     </span>
                   </div>
@@ -179,18 +185,21 @@ export function DashboardClient() {
             <AreaChart data={sparkline} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.28} />
                   <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 stroke="hsl(var(--border))"
-                strokeOpacity={0.4}
+                strokeOpacity={0.5}
+                strokeDasharray="2 4"
                 vertical={false}
               />
               <XAxis
                 dataKey="hour"
-                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 9 }}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10.5 }}
+                tickLine={false}
+                axisLine={false}
                 tickFormatter={(h: number) => formatRelativeTime((h - 23) * 3600_000, 0, 'short', locale)}
                 interval={5}
               />
@@ -199,10 +208,14 @@ export function DashboardClient() {
                 cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '3 3' }}
                 contentStyle={{
                   background: 'hsl(var(--popover))',
+                  color: 'hsl(var(--popover-foreground))',
                   border: '1px solid hsl(var(--border))',
-                  borderRadius: 'calc(var(--radius) * 0.8)',
-                  fontSize: 11,
+                  borderRadius: 'var(--radius-card, var(--radius))',
+                  boxShadow: 'var(--shadow-2, none)',
+                  fontSize: 12,
                 }}
+                labelStyle={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                itemStyle={{ color: 'hsl(var(--popover-foreground))', fontVariantNumeric: 'tabular-nums' }}
                 labelFormatter={(h: number) => formatRelativeTime((h - 23) * 3600_000, 0, 'long', locale)}
                 formatter={(v: number) => [formats.number.format(v), t('missionsPage.detail.events')]}
               />
@@ -210,10 +223,10 @@ export function DashboardClient() {
                 type="monotone"
                 dataKey="count"
                 stroke="hsl(var(--primary))"
-                strokeWidth={1.5}
+                strokeWidth={2}
                 fill="url(#sparkGrad)"
                 dot={false}
-                activeDot={{ r: 3, fill: 'hsl(var(--primary))' }}
+                activeDot={{ r: 3.5, fill: 'hsl(var(--primary))', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -227,31 +240,34 @@ export function DashboardClient() {
         className="md:col-start-2 md:row-start-2"
       >
         {activityByAgent.length === 0 ? (
-          <div className="grid flex-1 place-items-center text-[12px] text-muted-foreground/60">
+          <div className="grid flex-1 place-items-center text-[12.5px] text-muted-foreground">
             {t('missionsPage.dashboard.noEventsToday')}
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col justify-around gap-2 overflow-auto">
+          <div className="flex min-h-0 flex-1 flex-col justify-around gap-2.5 overflow-auto">
             {activityByAgent.map((a) => (
-              <div key={a.agent} className="grid grid-cols-[28px_1fr_auto] items-center gap-2.5">
+              <div key={a.agent} className="grid grid-cols-[28px_1fr_auto] items-center gap-3">
                 <span
-                  className="grid size-[28px] shrink-0 place-items-center rounded-lg text-[10px] font-bold text-[#0c0c0c]"
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-[10.5px] font-bold text-[hsl(var(--primary-foreground))]"
                   style={{ background: paletteFor(a.agent) }}
                 >
                   {glyphOf(labelOf(a.agent))}
                 </span>
                 <div className="min-w-0">
-                  <div className="mb-1.5 truncate text-[12px]">{labelOf(a.agent)}</div>
-                  <div className="relative h-1.5 overflow-hidden rounded bg-muted">
+                  <div className="mb-1.5 truncate text-[13px] font-medium text-foreground">{labelOf(a.agent)}</div>
+                  <div className="relative h-1.5 overflow-hidden rounded-full bg-[var(--well)]">
                     <span
-                      className="absolute inset-y-0 left-0 rounded bg-gradient-to-r from-primary to-[hsl(var(--salmon-2))]"
-                      style={{ width: `${(a.count / maxActivity) * 100}%` }}
+                      className="absolute inset-y-0 left-0 rounded-full"
+                      style={{
+                        width: `${(a.count / maxActivity) * 100}%`,
+                        background: 'linear-gradient(90deg, hsl(var(--primary) / 0.35), hsl(var(--primary)))',
+                      }}
                     />
                   </div>
                 </div>
-                <span className="tabular-nums text-[13px]">
+                <span className="tabular-nums text-[13px] font-semibold text-foreground">
                   {formats.number.format(a.count)}
-                  <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">{t('missionsPage.dashboard.eventUnit')}</span>
+                  <span className="ml-1 text-[11px] font-normal text-muted-foreground">{t('missionsPage.dashboard.eventUnit')}</span>
                 </span>
               </div>
             ))}

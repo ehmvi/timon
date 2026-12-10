@@ -39,6 +39,9 @@ function WidgetTab({ entry, selected, onSelect, panelId, side, count, attention 
     onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLButtonElement> | undefined}
     role="tab" id={`tab-${entry.id}`} aria-controls={panelId} aria-selected={selected}
     tabIndex={selected ? 0 : -1} onClick={onSelect}
+    // The selected tab carries the horizon mark (`.timon-horizon-mark`,
+    // `styles/globals.css`), inset tighter on a compact tab.
+    data-active={selected ? 'true' : undefined} data-compact=""
     // The full name and what waits in it, for the tooltip and a screen reader;
     // a plain tab keeps its own text as its name.
     title={short || attention ? [short ? widget?.title : null, attention].filter(Boolean).join(' · ') : undefined}
@@ -46,7 +49,7 @@ function WidgetTab({ entry, selected, onSelect, panelId, side, count, attention 
     // Five French tabs fit a 300 px rail. Past that (a count of two digits, a
     // wider system font), the strip goes tight (`fitTabs`), then the tabs
     // shrink and truncate their title, keeping the count, before it scrolls.
-    className={cn('widget-tab relative flex h-7 min-w-10 shrink items-center justify-center gap-1 rounded-md px-[5px] text-[11.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring', selected ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground', isDragging && 'opacity-40')}>
+    className={cn('widget-tab relative flex h-7 min-w-10 shrink items-center justify-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.75))] px-[5px] text-[11.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring', selected ? 'timon-horizon-mark bg-[hsl(var(--surface-0))] font-semibold text-foreground' : 'text-muted-foreground hover:bg-[var(--well)] hover:text-foreground', isDragging && 'opacity-40')}>
     {/* A line BETWEEN two tabs, not a highlighted tab: highlighting the
         target shows what is hovered, which still leaves you guessing on which
         side the tab will fall. The side is the one `insertionSide` will decide

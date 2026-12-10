@@ -127,6 +127,7 @@ export const TIMON_THEME_TOKENS_CSS = `
     --timon-island-radius: var(--radius-island);
     --radius-control: 999px;
     --radius-chip: 999px;
+    --radius-card: 14px;
 
     --text-display: 700 36px/1.1667 var(--font-sans);
     --text-h1: 700 26px/1.2308 var(--font-sans);

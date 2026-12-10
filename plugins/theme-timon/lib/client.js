@@ -31,7 +31,9 @@ import React from 'react'
  * From the charter v1.6.0, the "horizon light" signature: `--glow-warm`,
  * the hover well `--well`, the selection mark (`--selection-mark-*`,
  * `--indicator-fill`, `--indicator-glow`) and the quota ring's measures
- * (`--quota-ring-*`); its gradients live in GLOW, below.
+ * (`--quota-ring-*`), and the cards' 14px radius (`--radius-card`); its
+ * gradients, the scene backdrop and the decision lights among them, live in
+ * GLOW, below.
  *
  * The app paints a copy of TOKENS in its floor before hydration, so the page
  * never shows the product palette first
@@ -137,6 +139,7 @@ const TOKENS = `
     --timon-island-radius: var(--radius-island);
     --radius-control: 999px;
     --radius-chip: 999px;
+    --radius-card: 14px;
 
     --text-display: 700 36px/1.1667 var(--font-sans);
     --text-h1: 700 26px/1.2308 var(--font-sans);
@@ -250,19 +253,32 @@ const TOKENS = `
  * The charter v1.6.0 diffuse lights, the "horizon light": `--backdrop-calm`
  * on the page (a low warm horizon from `--glow-warm`, a violet reflection
  * upper right in dark), and `--indicator-wash` under a selected tab. Islands
- * and cards are opaque, so the backdrop only shows in the gutters. Never in
- * the floor: the gradients arrive with the plugin, the product floor keeps
- * `none`. Everything turns off when the system asks for less motion or less
- * transparency: the hierarchy then holds by the surfaces alone.
+ * and cards are opaque, so the backdrop only shows in the gutters. The scene
+ * lights are scoped, never on `body`: `--backdrop-scene` behind a hero scene
+ * (its horizon is meant to be bright), `--island-lit` on an island that waits
+ * for a decision, `--state-panel-glow` under a state panel and
+ * `--mascot-shadow` under the mascot. Never in the floor: the gradients arrive
+ * with the plugin, the product floor keeps `none`. Every light turns off when
+ * the system asks for less motion or less transparency (the scene falls back
+ * to the plain island surface, the mascot keeps its contact shadow): the
+ * hierarchy then holds by the surfaces alone.
  */
 const GLOW = `
 :root {
     --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.14), transparent 75%);
     --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, hsl(var(--glow-warm) / 0.13), transparent 72%), radial-gradient(ellipse 60% 50% at 88% -12%, rgba(96, 70, 150, 0.16), transparent 70%);
+    --backdrop-scene: radial-gradient(ellipse 38% 0.9% at 50% 50%, rgba(255, 226, 196, 0.62), transparent), radial-gradient(ellipse 62% 7% at 50% 50%, rgba(250, 170, 110, 0.42), transparent 75%), radial-gradient(ellipse 96% 30% at 50% 50%, rgba(214, 112, 74, 0.22), transparent 72%), radial-gradient(ellipse 130% 62% at 50% 50%, rgba(112, 58, 96, 0.34), transparent 72%), radial-gradient(ellipse 54% 46% at 84% -4%, rgba(84, 62, 128, 0.24), transparent 70%), linear-gradient(#120f18 0%, #1a1521 50%, #0b090f 50%, #0e0c12 100%);
+    --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.15), transparent);
+    --state-panel-glow: radial-gradient(ellipse 50% 3% at 50% 100%, rgba(255, 226, 196, 0.6), transparent), radial-gradient(ellipse 70% 46% at 50% 100%, rgba(250, 170, 110, 0.3), transparent 72%), radial-gradient(ellipse 100% 90% at 50% 100%, rgba(112, 58, 96, 0.3), transparent 72%);
+    --mascot-shadow: radial-gradient(closest-side, rgb(5 2 8 / 0.45), transparent);
 }
 :root.light {
     --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.10), transparent 75%);
     --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, rgba(240, 150, 96, 0.18), transparent 72%);
+    --backdrop-scene: radial-gradient(ellipse 50% 2% at 50% 50%, rgba(255, 250, 240, 0.95), transparent), radial-gradient(ellipse 110% 40% at 50% 50%, rgba(247, 178, 120, 0.5), transparent 70%), linear-gradient(#efe0d2 0%, #f6e0cb 50%, #ead6c2 50%, #e2d2c0 100%);
+    --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.14), transparent);
+    --state-panel-glow: radial-gradient(ellipse 60% 4% at 50% 100%, rgba(255, 250, 240, 0.95), transparent), radial-gradient(ellipse 90% 70% at 50% 100%, rgba(247, 178, 120, 0.42), transparent 72%);
+    --mascot-shadow: radial-gradient(closest-side, rgb(66 46 36 / 0.2), transparent);
 }
 body {
     background-image: var(--backdrop-calm);
@@ -272,6 +288,9 @@ body {
     :root, :root.light {
         --indicator-wash: none;
         --backdrop-calm: none;
+        --backdrop-scene: hsl(var(--surface-0));
+        --island-lit: none;
+        --state-panel-glow: none;
     }
 }
 `
