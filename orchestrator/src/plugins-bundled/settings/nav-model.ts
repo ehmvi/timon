@@ -35,6 +35,7 @@ export const NAV_PAGES: ReadonlyArray<{ path: string; title: string }> = [
   { path: '/triggers', title: 'Triggers (routines and triggers)' },
   { path: '/workflows', title: 'Workflows' },
   { path: '/dreams', title: 'Dreams' },
+  { path: '/notifications', title: 'Notifications' },
   { path: '/activity', title: 'Activity' },
   { path: '/terminal', title: 'Terminal' },
   { path: '/capabilities', title: 'Capabilities' },
