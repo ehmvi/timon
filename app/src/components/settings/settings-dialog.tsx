@@ -61,6 +61,7 @@ import {
   type SettingsTarget,
 } from '@/lib/settings-layout';
 import { settingCopy } from '@/lib/settings-copy';
+import { categoryLabel, keywordsOf, tabLabel } from '@/lib/settings-labels';
 import { searchSettings, searchTerms } from '@/lib/settings-search';
 import { SETTINGS_PARAM, useSettingsNavigation } from '@/lib/settings-navigation';
 import { pluginGalleryLabel } from '@/lib/plugin-gallery';
@@ -82,31 +83,8 @@ const CATEGORY_ICONS: Readonly<Record<SettingsCategoryId, LucideIcon>> = {
   plugins: Puzzle,
 };
 
-function categoryLabel(id: SettingsCategoryId): string {
-  return t(`settingsDialog.category.${id}`);
-}
-
 function navGroupLabel(id: SettingsNavGroupId): string {
   return t(`settingsDialog.navGroup.${id}`);
-}
-
-/** A hidden-keyword entry of the locale files; none when the key is not there. */
-function keywordsOf(key: string): string[] {
-  const value = t(key);
-  return value === key ? [] : [value];
-}
-
-function tabLabel(category: SettingsCategoryId, tab: SettingsTab): string {
-  if (tab.kind === 'plugin') {
-    // A plugin pane filed in a category is named after its tab, as `settingsPath()` names it,
-    // not after the plugin ("Updates", not "Timon updates").
-    if (category === 'plugins') return tab.label;
-    const key = `settingsDialog.tab.${category}.${tab.id}`;
-    const named = t(key);
-    return named === key ? tab.label : named;
-  }
-  if (tab.kind === 'rows' && tab.ownerLabel) return tab.ownerLabel;
-  return t(`settingsDialog.tab.${category}.${tab.id}`);
 }
 
 export function SettingsDialog(): ReactElement | null {
