@@ -21,6 +21,11 @@
       "centerZone": "Midden van de cockpit",
       "leftRail": "Linkerbalk van de cockpit",
       "rightRail": "Rechterbalk van de cockpit"
+    },
+    "header": {
+      "workspace": "Werkruimte",
+      "customize": "Aanpassen",
+      "presets": "Opgeslagen indelingen"
     }
   }
 }

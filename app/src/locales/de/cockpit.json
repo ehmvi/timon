@@ -21,6 +21,11 @@
       "centerZone": "Cockpit-Mitte",
       "leftRail": "Linke Cockpit-Leiste",
       "rightRail": "Rechte Cockpit-Leiste"
+    },
+    "header": {
+      "workspace": "Arbeitsbereich",
+      "customize": "Anpassen",
+      "presets": "Gespeicherte Anordnungen"
     }
   }
 }

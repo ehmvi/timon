@@ -17,6 +17,11 @@
       "centerZone": "Cockpit center",
       "leftRail": "Left cockpit rail",
       "rightRail": "Right cockpit rail"
+    },
+    "header": {
+      "workspace": "Workspace",
+      "customize": "Customize",
+      "presets": "Saved arrangements"
     }
   }
 }

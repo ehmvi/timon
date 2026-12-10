@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ChatLink } from '@/components/chat/chat-link';
 import { Tile } from '@/components/tile';
 import type { WidgetProps } from '@/components/widget-host/widget-props';
@@ -45,6 +46,12 @@ type Task = {
 };
 
 type Projet = { slug: string; name?: string | null };
+
+// One card for a running mission and a queued task alike: the charter's card
+// radius (the theme's own outside Timon, so Graphite stays crisp), set apart
+// from the tile by a faint edge and its hover surface, never by a rule.
+const QR_CARD = 'qr-card group relative block rounded-[var(--radius-card,var(--radius))] border border-border/40 bg-card px-3 py-2.5 transition-colors hover:bg-[hsl(var(--surface-2))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const QR_HEADING = 'flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] tabular-nums text-muted-foreground';
 
 function firstLine(s: string | undefined | null, max = 64): string {
   if (!s) return '—';
@@ -167,13 +174,29 @@ export function QueueRail({ handle, className }: WidgetProps) {
   // nothing left to do, and the layout no longer jumps when the last task
   // moves to DONE.
   return (
-    <Tile title={t('agentsLayout.tasks')} subtitle={runningShown.length + queuedClean.length || undefined} actions={handle} className={className} bodyClassName="p-3">
+    <Tile
+      title={t('agentsLayout.tasks')}
+      subtitle={runningShown.length + queuedClean.length || undefined}
+      actions={<>
+        {/* The whole board is one step away: the rail only shows what runs and waits. */}
+        <Link
+          href="/kanban"
+          prefetch={false}
+          className="rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t('nav.kanban')}
+        </Link>
+        {handle}
+      </>}
+      className={className}
+      bodyClassName="p-3"
+    >
       <div className="flex flex-col gap-3 overflow-y-auto pr-1 scrollbar-none flex-1 pointer-events-auto">
       {picker}
       {runningShown.length > 0 && (
         <section className="flex flex-col gap-2 pointer-events-auto">
-          <h3 className="px-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-            <span className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full bg-[hsl(var(--warning))] align-middle shadow-[0_0_6px_hsl(var(--warning))]" />
+          <h3 className={QR_HEADING}>
+            <span className="inline-block size-1.5 shrink-0 animate-pulse rounded-full bg-[hsl(var(--state-working,var(--warning)))] shadow-[0_0_6px_hsl(var(--state-working,var(--warning))/0.6)]" />
             {t('agentsLayout.runningCount', { count: runningShown.length })}
           </h3>
           {runningShown.map((m) => {
@@ -184,7 +207,7 @@ export function QueueRail({ handle, className }: WidgetProps) {
             <ChatLink
               key={m.id}
               href={chatHref(m.agent_name, m.id)}
-              className="qr-card group relative block rounded-xl border border-border/60 bg-card/70 px-3 py-2.5 shadow-lg backdrop-blur transition-all hover:border-primary/60 hover:bg-card/90"
+              className={QR_CARD}
             >
               <div className="flex items-center gap-2">
                 {activity === 'thinking' ? (
@@ -201,15 +224,15 @@ export function QueueRail({ handle, className }: WidgetProps) {
                     aria-label={t('agentsLayout.activityIdle')}
                   />
                 )}
-                <span className="truncate text-[11px] font-medium text-foreground">
+                <span className="truncate text-[12px] font-semibold text-foreground">
                   {labelOf(m.agent_name)}
                 </span>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground group-hover:text-foreground/85">
+              <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted-foreground group-hover:text-foreground/85">
                 {firstLine(m.mission, 140)}
               </p>
               {activity === 'needs_action' && (
-                <div className="qr-validation-badge mt-1.5 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold">
+                <div className="qr-validation-badge mt-1.5 flex items-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-1.5 py-0.5 text-[11px] font-semibold">
                   <span>⚠</span>
                   <span>{t('agentsLayout.validationRequired')}</span>
                 </div>
@@ -222,8 +245,8 @@ export function QueueRail({ handle, className }: WidgetProps) {
 
       {queuedClean.length > 0 && (
         <section className="flex flex-col gap-2 pointer-events-auto">
-          <h3 className="px-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-            <span className="mr-1.5 inline-block size-1.5 rounded-full bg-muted-foreground/40 align-middle" />
+          <h3 className={QR_HEADING}>
+            <span className="inline-block size-1.5 shrink-0 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))]" />
             {t('agentsLayout.queuedCount', { count: queuedClean.length })}
           </h3>
           {queuedClean.map((task) => {
@@ -232,7 +255,7 @@ export function QueueRail({ handle, className }: WidgetProps) {
             <ChatLink
               key={task.id}
               href={chatHref(run.agent)}
-              className="qr-card group relative block rounded-xl border border-border/50 bg-card/55 px-3 py-2.5 shadow-md backdrop-blur transition-all hover:border-primary/50 hover:bg-card/85"
+              className={QR_CARD}
             >
               {/* Comic-style Z's floating away — 3 chars, offset in x/delay
                   so the sequence shows a continuous loop. */}
@@ -242,11 +265,11 @@ export function QueueRail({ handle, className }: WidgetProps) {
                 <span className="qr-z">Z</span>
               </span>
               <div className="flex min-w-0 items-center gap-2" title={run.title} data-task-runner={run.agent}>
-                <span className="min-w-0 truncate text-[11px] font-medium text-foreground/85">
+                <span className="min-w-0 truncate text-[12px] font-semibold text-foreground">
                   {labelOf(run.agent)}
                 </span>
                 {task.type && (
-                  <span className="shrink-0 rounded border border-border/60 bg-muted/30 px-1 text-[9px] uppercase tracking-wider text-muted-foreground">
+                  <span className="shrink-0 rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-[var(--well)] px-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                     {task.type}
                   </span>
                 )}
@@ -266,7 +289,7 @@ export function QueueRail({ handle, className }: WidgetProps) {
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground group-hover:text-foreground/80">
+              <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted-foreground group-hover:text-foreground/80">
                 {firstLine(task.title, 140)}
               </p>
             </ChatLink>
@@ -276,7 +299,7 @@ export function QueueRail({ handle, className }: WidgetProps) {
       )}
 
       {empty && (
-        <div className="pointer-events-auto rounded-xl bg-card/40 px-3 py-4 text-center backdrop-blur">
+        <div className="pointer-events-auto rounded-[var(--radius-card,var(--radius))] bg-[var(--well)] px-3 py-4 text-center">
           <p className="text-[12.5px] font-medium text-foreground/80">
             {t('agentsLayout.emptyTitle')}
           </p>
@@ -292,8 +315,8 @@ export function QueueRail({ handle, className }: WidgetProps) {
         .qr-thinking { display: inline-flex; align-items: center; gap: 3px; height: 10px; }
         .qr-thinking .qr-dot {
           width: 4px; height: 4px; border-radius: 50%;
-          background: hsl(var(--warning));
-          box-shadow: 0 0 6px hsl(var(--warning) / 0.6);
+          background: hsl(var(--state-working, var(--warning)));
+          box-shadow: 0 0 6px hsl(var(--state-working, var(--warning)) / 0.6);
           animation: qr-bounce 1.05s ease-in-out infinite;
         }
         .qr-thinking .qr-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -305,8 +328,8 @@ export function QueueRail({ handle, className }: WidgetProps) {
 
         .qr-needs-action {
           font-size: 10px;
-          color: #f59e0b;
-          text-shadow: 0 0 6px rgba(245,158,11,.7);
+          color: hsl(var(--state-waiting, var(--warning)));
+          text-shadow: 0 0 6px hsl(var(--state-waiting, var(--warning)) / 0.7);
           animation: qr-na-blink 1.4s ease-in-out infinite;
         }
         @keyframes qr-na-blink {
@@ -314,10 +337,9 @@ export function QueueRail({ handle, className }: WidgetProps) {
           50% { opacity: 0.3; }
         }
         .qr-validation-badge {
-          background: rgba(245,158,11,0.12);
-          border: 1px solid rgba(245,158,11,0.35);
-          color: #f59e0b;
-          text-shadow: 0 0 4px rgba(245,158,11,0.4);
+          background: hsl(var(--state-waiting, var(--warning)) / 0.12);
+          border: 1px solid hsl(var(--state-waiting, var(--warning)) / 0.35);
+          color: hsl(var(--state-waiting, var(--warning)));
           animation: qr-na-blink 1.4s ease-in-out infinite;
         }
 

@@ -21,6 +21,11 @@
       "centerZone": "Środek kokpitu",
       "leftRail": "Lewa szyna kokpitu",
       "rightRail": "Prawa szyna kokpitu"
+    },
+    "header": {
+      "workspace": "Obszar roboczy",
+      "customize": "Dostosuj",
+      "presets": "Zapisane układy"
     }
   }
 }

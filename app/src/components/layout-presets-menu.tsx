@@ -26,13 +26,13 @@ import { t } from '@/lib/i18n';
 import { useStoredLayout } from '@/hooks/use-stored-layout';
 import { useWorkspaceLayout } from '@/components/workspace-layout-provider';
 import { usePresetCaptureHooks } from '@/components/islands/use-preset-capture-hooks';
+import { recallPreset } from '@/components/layout-presets-recall';
 import {
   captureView,
   commitPresets,
   forgetPresets,
   listProjectSlugs,
   recallEverywhere,
-  recallView,
   viewKeysOfAllProjects,
 } from '@/lib/layout-presets-io';
 import {
@@ -181,21 +181,9 @@ export function LayoutPresetsSection() {
   const onRecall = useCallback(async (preset: LayoutPreset) => {
     if (!key) return;
     setBusy(true);
-    try {
-      // The view as it stands, hooks or not: these rows are only compared, never stored.
-      const current = await captureView(key);
-      // Selecting a preset closes the dropdown: this section is unmounted by
-      // the time the answer lands, so the failure has to survive outside it.
-      // `cancelled`: a tab it would replace asked to stay (unsaved changes), and said so.
-      const failed = !current
-        ? 'appearance.menu.presets.error.capture'
-        : (await recallView(key, preset, current, hooks)) === 'failed'
-          ? 'appearance.menu.presets.error.recall'
-          : null;
-      if (failed) {
-        toast.error(t(failed), { id: 'layout-presets', duration: Infinity, closeButton: true });
-      }
-    } finally { setBusy(false); }
+    // Selecting a preset closes the dropdown: this section is unmounted by
+    // the time the answer lands, so `recallPreset` reports a failure itself.
+    try { await recallPreset(key, preset, hooks); } finally { setBusy(false); }
   }, [hooks, key]);
 
   const onApplyAll = useCallback(async (preset: LayoutPreset) => {

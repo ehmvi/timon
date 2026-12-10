@@ -14,6 +14,11 @@ import type { KanbanTodoCardValue } from './kanban-card-context';
 import { AuthorBadge } from './project-todo-tag-chips';
 import { TodoActions, TodoAttachmentCount, TodoBadges, todoHasActions, useTodoHasBadges } from './todo-card-parts';
 
+// A card of the cockpit's columns, not a bare line: the charter's card radius
+// (the theme's own outside Timon), a faint edge and its own hover surface set
+// the ideas apart, never a rule between them.
+const ROW_CARD = 'rounded-[var(--radius-card,var(--radius))] border border-border/40 bg-card px-2.5 py-1.5 hover:bg-[hsl(var(--surface-2))]';
+
 export function TodoRow({ card }: { card: KanbanTodoCardValue }): ReactElement {
   const { item, show } = card;
   const done = item.status === 'done';
@@ -46,6 +51,7 @@ export function TodoRow({ card }: { card: KanbanTodoCardValue }): ReactElement {
       ) : undefined}
       muted={done}
       onOpen={card.open}
+      className={ROW_CARD}
     />
   );
 }

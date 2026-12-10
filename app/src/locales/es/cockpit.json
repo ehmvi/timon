@@ -21,6 +21,11 @@
       "centerZone": "Centro del Cockpit",
       "leftRail": "Carril izquierdo del Cockpit",
       "rightRail": "Carril derecho del Cockpit"
+    },
+    "header": {
+      "workspace": "Espacio de trabajo",
+      "customize": "Personalizar",
+      "presets": "Disposiciones guardadas"
     }
   }
 }

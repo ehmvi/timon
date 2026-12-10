@@ -267,10 +267,13 @@ export function ProjectTodoTile({
             how many are done, and which of the two lists is showing. */}
         <span role="group" aria-label={t('projectTodo.filter')} className="inline-flex items-center gap-0.5">
           <button type="button" aria-pressed={vue === 'open'} onClick={() => setVue('open')} className={cn(widgetSegmentClass(vue === 'open'), SEGMENT_COMPACT)}>
+            {/* The state colours of the charter: open ideas wait, done ones are done. */}
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))]" />
             {t('projectTodo.open')}
             <span className="tabular-nums">{chargement ? '…' : ouvertsFiltres}</span>
           </button>
           <button type="button" aria-pressed={vue === 'done'} disabled={totalFaits === 0} onClick={() => setVue('done')} className={cn(widgetSegmentClass(vue === 'done'), SEGMENT_COMPACT)}>
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[hsl(var(--state-done,var(--success)))]" />
             {t('projectTodo.done')}
             <span className="tabular-nums">{chargement ? '…' : faitsFiltres}</span>
           </button>
@@ -344,7 +347,7 @@ export function ProjectTodoTile({
             )}
           </div>
         ) : (
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col gap-1.5">
             {visibles.map((it) => (
               <KanbanCardHost
                 key={it.id}

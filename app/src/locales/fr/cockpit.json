@@ -17,6 +17,11 @@
       "centerZone": "Centre du cockpit",
       "leftRail": "Rail gauche du cockpit",
       "rightRail": "Rail droit du cockpit"
+    },
+    "header": {
+      "workspace": "Espace de travail",
+      "customize": "Personnaliser",
+      "presets": "Dispositions enregistrées"
     }
   }
 }

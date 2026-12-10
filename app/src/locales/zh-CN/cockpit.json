@@ -16,6 +16,11 @@
       "centerZone": "控制台中央区域",
       "leftRail": "控制台左侧栏",
       "rightRail": "控制台右侧栏"
+    },
+    "header": {
+      "workspace": "工作区",
+      "customize": "自定义",
+      "presets": "已保存的布局"
     }
   }
 }

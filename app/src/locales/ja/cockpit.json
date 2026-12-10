@@ -21,6 +21,11 @@
       "centerZone": "コックピット中央",
       "leftRail": "コックピット左レール",
       "rightRail": "コックピット右レール"
+    },
+    "header": {
+      "workspace": "ワークスペース",
+      "customize": "カスタマイズ",
+      "presets": "保存した配置"
     }
   }
 }

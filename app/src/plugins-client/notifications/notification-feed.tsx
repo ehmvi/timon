@@ -173,6 +173,27 @@ export function useNotificationFeed(): NotificationFeedState {
 }
 
 
+/** How a card stands out: a decision waits on the user, an urgent alert means
+ *  something is blocked, the rest is news. */
+type CardTone = 'decision' | 'blocked' | 'calm';
+
+function cardTone(n: FeedNotification): CardTone {
+  if (n.type === 'action_required') return 'decision';
+  if (n.type === 'alert' && n.urgent > 0) return 'blocked';
+  return 'calm';
+}
+
+// The charter's card radius (`--radius-card`), the theme's own elsewhere, so
+// Graphite keeps its crisp corners. `isolate`: the card is the stacking
+// context its decision light sits in.
+const CARD = 'relative isolate flex items-start gap-2.5 overflow-hidden rounded-[var(--radius-card,var(--radius))] px-2.5 py-2.5 transition-colors';
+const CARD_TONE: Record<CardTone, string> = {
+  decision: 'bg-card hover:bg-[hsl(var(--surface-2))]',
+  // Coral, and never the decision light: an error is not something to wait on.
+  blocked: 'border border-destructive/30 bg-destructive/[0.08] hover:bg-destructive/[0.12]',
+  calm: 'border border-border/40 bg-card hover:bg-[hsl(var(--surface-2))]',
+};
+
 /** Rows only: the header and the "See all" link belong to each surface. */
 export function NotificationFeed({
   items,
@@ -206,23 +227,23 @@ export function NotificationFeed({
   }
 
   return (
-    // Rows are set apart by space and their own hover surface, never by a rule.
-    <ul className={cn('flex flex-col gap-0.5', className)}>
+    // Cards are set apart by space and their own surface, never by a rule.
+    <ul className={cn('flex flex-col gap-2', className)}>
       {items.map((n) => {
         const href = notificationHref(n, { providers });
         const display = systemNotificationText(n);
         const text = (
           <>
             <span className="flex min-w-0 items-center gap-1.5">
-              <span className="min-w-0 truncate text-[12.5px] font-medium leading-snug text-foreground" title={plainPreview(display.title)}>
+              <span className="min-w-0 truncate text-[13px] font-semibold leading-snug text-foreground" title={plainPreview(display.title)}>
                 {plainPreview(display.title)}
               </span>
               {n.urgent === 1 && <UrgentPill type={n.type} label={t('notifications.urgent')} />}
             </span>
             {display.body && (
-              <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">{plainPreview(display.body)}</p>
+              <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted-foreground">{plainPreview(display.body)}</p>
             )}
-            <p className="mt-1 flex min-w-0 items-center gap-1 text-[10.5px] text-muted-foreground/70" suppressHydrationWarning>
+            <p className="mt-1 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground" suppressHydrationWarning>
               <span
                 data-notification-agent
                 className="truncate font-medium text-muted-foreground"
@@ -235,15 +256,23 @@ export function NotificationFeed({
             </p>
           </>
         );
+        const tone = cardTone(n);
         return (
-          <li key={n.id} data-notification={n.id} className="flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/50">
+          <li key={n.id} data-notification={n.id} data-tone={tone} className={cn(CARD, CARD_TONE[tone])}>
+            {/* A decision waiting on the user is lit from below, as the
+                charter's islands are (`--island-lit`, none outside Timon);
+                `-z-10` inside the card's own stacking context keeps the
+                light under the text, never over it. */}
+            {tone === 'decision' && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[image:var(--island-lit,none)]" />
+            )}
             {/* Who raised it: the agent's face, the kind of notification as a
                 small mark on it. Timon's own notifications keep the mark alone. */}
             {n.agent ? (
               <span className="relative mt-0.5 shrink-0" aria-hidden="true">
                 <AgentAvatar identity={identityOf(n.agent)} size="sm" live={false} />
                 {/* An opaque base under the tinted badge: the avatar must not show through. */}
-                <span className="absolute -bottom-1 -right-1.5 rounded-[5px] bg-popover ring-2 ring-popover">
+                <span className="absolute -bottom-1 -right-1.5 rounded-[5px] bg-card ring-2 ring-card">
                   <NotificationIconBadge n={n} urgent={n.urgent === 1} size="xs" />
                 </span>
               </span>
@@ -290,8 +319,10 @@ export function ActionOnlyToggle({ on, onToggle }: { on: boolean; onToggle: () =
       title={t('notifications.feed.actionOnlyHint')}
       data-notification-action-only
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        on ? 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        'inline-flex h-7 items-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        on
+          ? 'bg-[hsl(var(--state-waiting,var(--warning))/0.15)] text-[hsl(var(--state-waiting,var(--warning)))] hover:bg-[hsl(var(--state-waiting,var(--warning))/0.25)]'
+          : 'text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
       )}
     >
       <Zap className="size-3" aria-hidden="true" />
@@ -307,7 +338,7 @@ export function MarkAllReadButton({ onClick, disabled }: { onClick: () => void; 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+      className="rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
     >
       {t('notifications.feed.markAllRead')}
     </button>

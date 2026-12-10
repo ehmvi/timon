@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils';
 import { COCKPIT_CENTER, COCKPIT_RIGHT_RAIL, COCKPIT_LEFT_RAIL, COCKPIT_SLOT } from './cockpit-zones';
 import { WidgetZone } from '@/components/widget-host/widget-zone';
+import { CockpitHeader } from './cockpit-header';
 import { t } from '@/lib/i18n';
 
 // Both rails share the `cockpit.widget` slot: it is the nature of what they
@@ -30,6 +31,9 @@ const CENTRE_CLASSES = [
 export function CockpitBoard() {
   return (
     <>
+      {/* Above the three columns, never inside a pane: on a phone it stays
+          put while the panes swipe beneath it. */}
+      <CockpitHeader />
       {/* The background is empty since the 3D graph became a widget: no more
           need for the `pointer-events-none` that once protected the canvas
           underneath. Every widget therefore gets its events normally. */}
