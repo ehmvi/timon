@@ -36,8 +36,8 @@ import {
 import { RAIL_CONTROL, RAIL_ICON_BUTTON, type ControlVariant } from './controls';
 import { NativeViewCover } from '@/lib/native-view-cover';
 
-const ITEM = 'group flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-xs outline-none focus:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50';
-const ICON_BUTTON = 'rounded p-1 text-muted-foreground/70 outline-none transition-colors hover:text-primary focus-visible:text-primary disabled:pointer-events-none disabled:opacity-50';
+const ITEM = 'group flex cursor-pointer items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-3 py-2 text-xs outline-none focus:bg-[var(--well,hsl(var(--muted)/0.5))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50';
+const ICON_BUTTON = 'rounded-[var(--radius-control,calc(var(--radius)*0.8))] p-1 text-muted-foreground/70 outline-none transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-primary focus-visible:text-primary disabled:pointer-events-none disabled:opacity-50';
 
 export function TemplateMenu({
   grid,
@@ -116,7 +116,7 @@ export function TemplateMenu({
         }}
         placeholder={t('multichat.templates.namePlaceholder')}
         aria-label={t('multichat.templates.namePlaceholder')}
-        className="min-w-0 flex-1 rounded border border-border bg-surface-2 px-2 py-1 text-xs outline-none focus:border-primary [@media_(pointer:coarse)]:text-[16px]"
+        className="min-w-0 flex-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-border bg-surface-2 px-2 py-1 text-xs outline-none focus:border-primary [@media_(pointer:coarse)]:text-[16px]"
       />
       <button type="button" disabled={busy} onClick={onConfirm} aria-label={t('multichat.templates.confirm')} title={t('multichat.templates.confirm')} className={ICON_BUTTON}>
         <Check className="size-3.5" />
@@ -155,7 +155,7 @@ export function TemplateMenu({
         )}
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content side={variant === 'icon' ? 'right' : 'bottom'} align="start" sideOffset={6} className="z-50 w-64 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-elev-2">
+        <Dropdown.Content side={variant === 'icon' ? 'right' : 'bottom'} align="start" sideOffset={6} className="z-50 w-64 rounded-[var(--radius-card,var(--radius))] border border-border bg-popover p-1 text-popover-foreground shadow-elev-2">
           <NativeViewCover />
           <div className="flex items-center gap-2 px-3 py-2">
             <span className="flex-1 text-xs font-medium">{t('multichat.templates.title')}</span>
@@ -165,7 +165,7 @@ export function TemplateMenu({
                 onClick={() => { setManaging((on) => !on); closeForm(); setError(null); }}
                 aria-pressed={managing}
                 className={cn(
-                  'flex items-center gap-1 rounded px-1 py-0.5 text-[11px] outline-none transition-colors focus-visible:text-primary',
+                  'flex items-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-1 py-0.5 text-[11px] outline-none transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] focus-visible:text-primary',
                   managing ? 'text-primary' : 'text-muted-foreground/70 hover:text-primary',
                 )}
               >

@@ -68,12 +68,20 @@ const KIND_LABEL: Record<MessageKind, string> = {
   notification: 'inboxPage.kindNotification',
 };
 
+// The charter's state tokens (`--state-*`), with the plain semantic colours
+// behind them for a theme that does not define them.
 const STATUS_TONE: Record<MessageStatus, string> = {
-  pending: 'bg-primary/10 text-primary border-primary/30',
-  picked: 'bg-muted/60 text-muted-foreground border-border',
-  expired: 'bg-destructive/10 text-destructive border-destructive/25',
-  held: 'bg-[hsl(var(--warning)/0.10)] text-[hsl(var(--warning))] border-[hsl(var(--warning)/0.30)]',
+  pending: 'bg-[hsl(var(--state-waiting,var(--warning))/0.12)] text-[hsl(var(--state-waiting,var(--warning)))] border-[hsl(var(--state-waiting,var(--warning))/0.35)]',
+  picked: 'bg-[hsl(var(--state-done,var(--success))/0.10)] text-[hsl(var(--state-done,var(--success)))] border-[hsl(var(--state-done,var(--success))/0.30)]',
+  expired: 'bg-[hsl(var(--state-blocked,var(--destructive))/0.10)] text-[hsl(var(--state-blocked,var(--destructive)))] border-[hsl(var(--state-blocked,var(--destructive))/0.30)]',
+  held: 'bg-[hsl(var(--state-waiting,var(--warning))/0.12)] text-[hsl(var(--state-waiting,var(--warning)))] border-[hsl(var(--state-waiting,var(--warning))/0.35)]',
 };
+
+/** Theme-scoped shapes: a control (pill, field, button) and a card or row. */
+const CONTROL = 'rounded-[var(--radius-control,calc(var(--radius)*0.8))]';
+const CARD = 'rounded-[var(--radius-card,var(--radius))]';
+/** The calm hover of a row or a quiet control. */
+const WELL_HOVER = 'hover:bg-[var(--well,hsl(var(--muted)/0.5))]';
 
 const STATUS_LABEL: Record<MessageStatus, string> = {
   pending: 'inboxPage.unread',
@@ -125,7 +133,7 @@ function subjectOf(payload: string): string {
 function OriginBadge({ origin, className }: { origin: MessageOrigin | undefined; className?: string }) {
   const meta = ORIGIN_META[origin ?? 'agent'];
   return (
-    <Badge variant="outline" className={cn('h-5 shrink-0 px-1.5 text-[10px] font-medium', meta.tone, className)}>
+    <Badge variant="outline" className={cn('h-5 shrink-0 px-1.5 text-[10px] font-medium', CONTROL, meta.tone, className)}>
       {t(meta.label)}
     </Badge>
   );
@@ -133,7 +141,7 @@ function OriginBadge({ origin, className }: { origin: MessageOrigin | undefined;
 
 function KindChip({ kind }: { kind: MessageKind }) {
   return (
-    <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase', KIND_TONE[kind])}>
+    <span className={cn('shrink-0 px-1.5 py-0.5 text-[10px] font-medium uppercase', CONTROL, KIND_TONE[kind])}>
       {t(KIND_LABEL[kind])}
     </span>
   );
@@ -141,7 +149,7 @@ function KindChip({ kind }: { kind: MessageKind }) {
 
 function StatusChip({ status }: { status: MessageStatus }) {
   return (
-    <Badge variant="outline" className={cn('h-5 shrink-0 px-1.5 text-[10px]', STATUS_TONE[status])}>
+    <Badge variant="outline" className={cn('h-5 shrink-0 px-1.5 text-[10px] font-medium', CONTROL, STATUS_TONE[status])}>
       {t(STATUS_LABEL[status])}
     </Badge>
   );
@@ -154,7 +162,7 @@ function Correspondents({ from, to, size, className }: {
   size: 'sm' | 'md';
   className?: string;
 }) {
-  const text = size === 'sm' ? 'text-[11.5px]' : 'text-[13px]';
+  const text = size === 'sm' ? 'text-[12px]' : 'text-[13px]';
   return (
     <div className={cn('flex min-w-0 items-center gap-1.5', className)}>
       <AgentAvatar identity={from} size={size} live={false} />
@@ -221,7 +229,7 @@ function CopyRawButton({ raw }: { raw: string }) {
     }
   }, [raw]);
   return (
-    <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[10.5px] text-muted-foreground" onClick={copy}>
+    <Button size="sm" variant="ghost" className={cn('h-6 px-1.5 text-[10.5px] text-muted-foreground', CONTROL, WELL_HOVER)} onClick={copy}>
       <Copy className="mr-1 size-3" />
       {t('inboxPage.copyRaw')}
     </Button>
@@ -258,12 +266,12 @@ function MessageBody({ payload, compact, className }: { payload: string; compact
         <div className="text-[12px] italic text-muted-foreground">{t('inboxPage.noText')}</div>
       )}
       {parsed.json && (
-        <div className="rounded-md border border-border/70 bg-background/40">
+        <div className={cn(CARD, 'border border-border/60 bg-background/40')}>
           <div className="flex items-center gap-1 px-2 py-1">
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="flex flex-1 items-center gap-1 text-left text-[10.5px] uppercase tracking-wide text-muted-foreground hover:text-foreground"
+              className={cn('flex flex-1 items-center gap-1 px-1 text-left text-[10.5px] uppercase tracking-wide text-muted-foreground hover:text-foreground', CONTROL)}
               aria-expanded={open}
             >
               {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
@@ -272,7 +280,7 @@ function MessageBody({ payload, compact, className }: { payload: string; compact
             <CopyRawButton raw={parsed.raw} />
           </div>
           {open && (
-            <div className="mt-1 rounded bg-muted/20 px-2 py-1.5">
+            <div className={cn('mt-1 bg-muted/20 px-2 py-1.5', CONTROL)}>
               {tableFields.length > 0 ? (
                 <FieldTable fields={tableFields} />
               ) : (
@@ -399,7 +407,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
         <div className="flex min-w-[180px] flex-col gap-1">
           <label className="text-xs text-muted-foreground">{t('inboxPage.inboxOf')}</label>
           <Select value={agent} onValueChange={(v) => { setAgent(v); setSelectedId(null); setSender('*'); }}>
-            <SelectTrigger className="h-8 text-xs">
+            <SelectTrigger className={cn('h-8 text-xs', CONTROL)}>
               <SelectValue placeholder={t('inboxPage.pickAgent')} />
             </SelectTrigger>
             <SelectContent>
@@ -413,7 +421,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
         <div className="flex flex-col gap-1">
           <label className="text-xs text-muted-foreground">{t('inboxPage.status')}</label>
           <Select value={status} onValueChange={(v) => { setStatus(v as StatusFilter); setSelectedId(null); }}>
-            <SelectTrigger className="h-8 w-36 text-xs">
+            <SelectTrigger className={cn('h-8 w-36 text-xs', CONTROL)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -426,7 +434,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
         <div className="flex min-w-[160px] flex-col gap-1">
           <label className="text-xs text-muted-foreground">{t('inboxPage.from')}</label>
           <Select value={sender} onValueChange={setSender}>
-            <SelectTrigger className="h-8 text-xs">
+            <SelectTrigger className={cn('h-8 text-xs', CONTROL)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -444,20 +452,20 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('inboxPage.search')}
-            className="h-8 pl-7 pr-7 text-xs"
+            className={cn('h-8 pl-7 pr-7 text-xs [@media_(pointer:coarse)]:text-[16px]', CONTROL)}
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute bottom-2 right-2 text-muted-foreground hover:text-foreground"
+              className={cn('absolute bottom-2 right-2 text-muted-foreground hover:text-foreground', CONTROL)}
               aria-label={t('common.close')}
             >
               <X className="size-3.5" />
             </button>
           )}
         </div>
-        <Button size="sm" variant="outline" onClick={fetchMessages} disabled={loading}>
+        <Button size="sm" variant="outline" className={CONTROL} onClick={fetchMessages} disabled={loading}>
           {loading ? '…' : t('inboxPage.refresh')}
         </Button>
       </div>
@@ -477,27 +485,33 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
                 {emptyText}
               </div>
             ) : (
-              <ul className="space-y-0.5 px-1.5 pb-2">
+              <ul className="flex flex-col gap-1.5 px-1.5 pb-2">
                 {visible.map((m) => {
                   const active = m.id === selectedId;
                   return (
                     <li key={m.id}>
+                      {/* The open message carries the horizon mark; an unread one
+                          a warm wash, not a rule down its side. */}
                       <button
                         type="button"
                         onClick={() => setSelectedId(m.id)}
+                        data-active={active ? 'true' : undefined}
+                        aria-current={active ? 'true' : undefined}
                         className={cn(
-                          'flex w-full flex-col gap-1 rounded-md px-2.5 py-2.5 text-left hover:bg-muted/40',
-                          active && 'bg-muted/50',
-                          m.status === 'pending' && 'border-l-2 border-l-primary',
+                          'flex w-full flex-col gap-1 px-2.5 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                          CARD,
+                          active
+                            ? 'timon-horizon-mark relative bg-card font-semibold text-foreground'
+                            : cn(WELL_HOVER, m.status === 'pending' && 'bg-primary/[0.06]'),
                         )}
                       >
                         <div className="flex items-center gap-2">
                           <Correspondents from={identityOf(m.from_agent)} to={identityOf(m.to_agent)} size="sm" className="flex-1" />
-                          <span className="shrink-0 text-[10.5px] text-muted-foreground/70">{fmtTime(m.created_at)}</span>
+                          <span className="shrink-0 text-[11px] font-normal tabular-nums text-muted-foreground/70">{fmtTime(m.created_at)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <OriginBadge origin={m.origin} />
-                          <span className={cn('min-w-0 flex-1 truncate text-[12px]', m.status === 'pending' ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                          <span className={cn('min-w-0 flex-1 truncate text-[13px]', m.status === 'pending' || active ? 'font-semibold text-foreground' : 'font-normal text-muted-foreground')}>
                             {subjectOf(localizedNoticePayload(m.payload))}
                           </span>
                           {m.in_reply_to && <span className="text-[10px] text-muted-foreground/70">↳</span>}
@@ -512,16 +526,16 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
         </div>
 
         {/* Reading pane — hidden on mobile until a message is selected. */}
-        <div className={cn('min-h-0 flex-1 flex-col', selected ? 'flex' : 'hidden md:flex')}>
+        <div className={cn('min-h-0 flex-1 flex-col md:p-2 md:pl-1', selected ? 'flex' : 'hidden md:flex')}>
           {!selected ? (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
               {t('inboxPage.noSelection')}
             </div>
           ) : (
-            <>
+            <div className={cn('flex min-h-0 flex-1 flex-col border border-border/60 bg-card', CARD)}>
               <div className="flex flex-col gap-2 px-5 py-3">
                 <div className="flex items-center gap-2 md:hidden">
-                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setSelectedId(null)}>
+                  <Button size="sm" variant="ghost" className={cn('h-7 px-2 text-xs', CONTROL, WELL_HOVER)} onClick={() => setSelectedId(null)}>
                     <ArrowLeft className="mr-1 size-3.5" />
                     {t('inboxPage.back')}
                   </Button>
@@ -530,7 +544,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
                   <Correspondents from={identityOf(selected.from_agent)} to={identityOf(selected.to_agent)} size="md" />
                   <span className="ml-auto flex items-center gap-1.5">
                     {selected.status === 'pending' && (
-                      <Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" onClick={() => pick(selected.id)}>
+                      <Button size="sm" variant="outline" className={cn('h-7 px-2 text-[11px]', CONTROL)} onClick={() => pick(selected.id)}>
                         {t('inboxPage.pick')}
                       </Button>
                     )}
@@ -541,7 +555,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
                   <OriginBadge origin={selected.origin} />
                   <KindChip kind={selected.kind} />
                   <StatusChip status={selected.status} />
-                  <span>{fmtTime(selected.created_at)}</span>
+                  <span className="tabular-nums">{fmtTime(selected.created_at)}</span>
                   <Link href={`/missions?selected=${selected.from_mission}`} className="hover:underline">
                     {t('inboxPage.openMission')}
                   </Link>
@@ -552,7 +566,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
               </div>
               <div className="min-h-0 flex-1 space-y-4 overflow-auto px-5 py-4">
                 {selected.in_reply_to && (
-                  <div className="rounded-md border border-dashed border-border p-3">
+                  <div className={cn('border border-dashed border-border/70 p-3', CARD)}>
                     <div className="mb-2 text-[10.5px] uppercase tracking-wide text-muted-foreground">
                       {t('inboxPage.inReplyTo')}
                     </div>
@@ -577,7 +591,7 @@ export function MessagesClient({ initialAgent }: { initialAgent?: string }) {
                   </div>
                 )}
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -592,13 +606,13 @@ function ThreadItem({ msg, identityOf, onOpen }: {
   onOpen?: (id: string) => void;
 }) {
   return (
-    <div className="rounded-md border border-border bg-background/60 p-3">
+    <div className={cn('border border-border/60 bg-background/60 p-3', CARD)}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Correspondents from={identityOf(msg.from_agent)} to={identityOf(msg.to_agent)} size="sm" />
         <OriginBadge origin={msg.origin} />
-        <span className="text-[10.5px] text-muted-foreground/70">{fmtTime(msg.created_at)}</span>
+        <span className="text-[11px] tabular-nums text-muted-foreground/70">{fmtTime(msg.created_at)}</span>
         {onOpen && (
-          <button type="button" onClick={() => onOpen(msg.id)} className="ml-auto text-[10.5px] text-muted-foreground hover:underline">
+          <button type="button" onClick={() => onOpen(msg.id)} className={cn('ml-auto px-1 text-[10.5px] text-muted-foreground hover:text-foreground', CONTROL, WELL_HOVER)}>
             {t('inboxPage.thread')} →
           </button>
         )}

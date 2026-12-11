@@ -77,7 +77,7 @@ export function MissionPicker({
         <button
           type="button"
           onClick={onNewConversation}
-          className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] text-primary hover:bg-primary/20"
+          className="inline-flex items-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-primary/40 bg-primary/10 px-2 py-1 text-[11px] text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Plus className="size-3" /> {t('multichat.picker.new')}
         </button>
@@ -97,7 +97,7 @@ export function MissionPicker({
                 key={m.id}
                 type="button"
                 onClick={() => onPick(m.id)}
-                className="group rounded-md border border-border/60 bg-card/70 px-2.5 py-1.5 text-left transition-colors hover:border-primary/50 hover:bg-card"
+                className="group rounded-[var(--radius-card,var(--radius))] border border-border/60 bg-card/70 px-2.5 py-1.5 text-left transition-colors hover:border-primary/40 hover:bg-[var(--well,hsl(var(--muted)/0.5))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span

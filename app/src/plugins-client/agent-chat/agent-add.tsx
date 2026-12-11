@@ -97,11 +97,12 @@ export function AgentAdd({
         aria-expanded={ouvert}
         onClick={basculer}
         className={cn(
+          // Round like the avatars beside it; its hover is the theme's well.
           'grid size-7 shrink-0 place-items-center rounded-full border border-dashed outline-none transition-colors',
           'focus-visible:ring-2 focus-visible:ring-primary',
           ouvert
-            ? 'border-primary/70 text-primary'
-            : 'border-border text-muted-foreground/60 hover:border-primary/50 hover:text-primary',
+            ? 'border-primary/70 bg-[var(--well,hsl(var(--muted)/0.5))] text-primary'
+            : 'border-border text-muted-foreground/60 hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:border-primary/50 hover:text-primary',
         )}
       >
         <Plus className="size-3.5" />
@@ -113,7 +114,7 @@ export function AgentAdd({
           aria-label={t('agentChat.addAgent')}
           style={{ ...position, width: LARGEUR }}
           className={cn(
-            'fixed z-50 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl',
+            'fixed z-50 rounded-[var(--radius-card,var(--radius))] border border-border bg-popover p-1.5 text-popover-foreground shadow-elev-2',
             'animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none',
           )}
         >

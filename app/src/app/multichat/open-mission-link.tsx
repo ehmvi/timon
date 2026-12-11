@@ -18,9 +18,9 @@ export function OpenMissionLink({ agent, missionId }: { agent: string; missionId
       href={chatHref(agent, missionId)}
       title={t('multichat.slot.openMission')}
       aria-label={t('multichat.slot.openMission')}
-      className="grid size-4 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="grid size-5 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground"
     >
-      <ExternalLink className="size-2.5" />
+      <ExternalLink className="size-3" />
     </ChatLink>
   );
 }

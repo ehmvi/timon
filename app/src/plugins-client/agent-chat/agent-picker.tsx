@@ -172,7 +172,7 @@ export function AgentPicker({
           onBlur={() => setExpanded(false)}
           onClick={() => setExpanded(true)}
           onKeyDown={handleKey}
-          className="w-full rounded-lg border border-border bg-background/60 py-1.5 pl-8 pr-2.5 text-[12px] outline-none focus:border-primary/60 [@media_(pointer:coarse)]:text-[16px]"
+          className="w-full rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-border/60 bg-background/60 py-1.5 pl-8 pr-2.5 text-[12px] outline-none transition-colors focus:border-primary/60 focus-visible:ring-1 focus-visible:ring-ring [@media_(pointer:coarse)]:text-[16px]"
         />
       </div>
       {visible && (
@@ -184,7 +184,7 @@ export function AgentPicker({
           className={cn(
             'scrollbar-thin flex max-h-56 flex-col gap-px overflow-y-auto',
             // In the popover the list already sits in a framed box.
-            alwaysOpen ? 'p-0.5' : 'rounded-lg border border-border bg-popover p-1',
+            alwaysOpen ? 'p-0.5' : 'rounded-[var(--radius-card,var(--radius))] border border-border bg-popover p-1',
           )}
         >
           {candidates.length === 0 ? (
@@ -209,9 +209,9 @@ export function AgentPicker({
                   onMouseMove={() => { if (!isExcluded && i !== active) setActive(i); }}
                   onClick={() => pick(i)}
                   className={cn(
-                    'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px]',
+                    'flex items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-1.5 text-[12px] transition-colors',
                     isExcluded ? 'cursor-default opacity-45' : 'cursor-pointer',
-                    i === active && 'bg-primary/15 text-foreground',
+                    i === active && 'bg-[var(--well,hsl(var(--muted)/0.5))] text-foreground',
                   )}
                 >
                   <FramedFace visage={agentFace(a.name, agents, projects)} className="size-6" glyphClassName="text-[10px]" />

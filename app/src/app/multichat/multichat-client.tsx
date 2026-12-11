@@ -430,8 +430,14 @@ export function MultichatClient() {
           animation: mc-pulse-amber 1.4s ease-in-out infinite;
         }
         @keyframes mc-pulse-amber {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
-          50% { box-shadow: 0 0 0 6px rgba(245,158,11,0.35); }
+          0%, 100% { box-shadow: 0 0 0 0 hsl(var(--state-waiting, var(--warning)) / 0); }
+          50% { box-shadow: 0 0 0 4px hsl(var(--state-waiting, var(--warning)) / 0.3); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mc-needs-action {
+            animation: none;
+            box-shadow: 0 0 0 2px hsl(var(--state-waiting, var(--warning)) / 0.45);
+          }
         }
       `}</style>
     </div>

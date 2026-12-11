@@ -69,7 +69,7 @@ export function LayoutPicker({
           side={variant === 'icon' ? 'right' : 'bottom'}
           align={variant === 'icon' ? 'start' : 'end'}
           sideOffset={6}
-          className="z-50 w-52 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-elev-2"
+          className="z-50 w-52 rounded-[var(--radius-card,var(--radius))] border border-border bg-popover p-1.5 text-popover-foreground shadow-elev-2"
         >
           <NativeViewCover />
           <Dropdown.Label className="px-1.5 pb-1.5 pt-0.5 text-xs font-medium">{t('multichat.grid.title')}</Dropdown.Label>
@@ -87,8 +87,8 @@ export function LayoutPicker({
                 value={valueOf(p)}
                 aria-label={t('multichat.grid.option', { layout: p.label })}
                 className={cn(
-                  'flex cursor-pointer flex-col items-center gap-1 rounded-md border border-transparent px-2 py-2 text-muted-foreground outline-none transition-colors',
-                  'data-[highlighted]:bg-muted data-[highlighted]:text-foreground',
+                  'flex cursor-pointer flex-col items-center gap-1 rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-transparent px-2 py-2 text-muted-foreground outline-none transition-colors',
+                  'data-[highlighted]:bg-[var(--well,hsl(var(--muted)/0.5))] data-[highlighted]:text-foreground',
                   'data-[state=checked]:border-primary/50 data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary',
                 )}
               >
@@ -101,7 +101,7 @@ export function LayoutPicker({
             <Dropdown.Item
               disabled={!canClear}
               onSelect={onOpenWorkspace}
-              className="mt-1.5 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted"
+              className="mt-1.5 flex cursor-pointer items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-1.5 text-xs outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-[var(--well,hsl(var(--muted)/0.5))]"
             >
               <Columns2 className="size-3.5" />
               {t('multichat.grid.openWorkspace')}
@@ -110,7 +110,7 @@ export function LayoutPicker({
           <Dropdown.Item
             disabled={!canClear}
             onSelect={onClear}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors data-[disabled]:pointer-events-none data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive data-[disabled]:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-1.5 text-xs text-muted-foreground outline-none transition-colors data-[disabled]:pointer-events-none data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive data-[disabled]:opacity-50"
           >
             <Trash2 className="size-3.5" />
             {t('multichat.grid.clear')}

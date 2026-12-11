@@ -304,7 +304,7 @@ export function AgentSideRail({
                     agent={a}
                     onDragAgent={onDragAgent}
                     onPlaceAgent={onPlaceAgent}
-                    className={cn('grid size-8 place-items-center rounded-md hover:bg-muted/50', FOCUS_RING, activeAgentNames.has(a.name) && 'opacity-55')}
+                    className={cn('grid size-8 place-items-center rounded-[var(--radius-card,var(--radius))] transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))]', FOCUS_RING, activeAgentNames.has(a.name) && 'opacity-55')}
                   >
                     <AgentAvatar
                       agent={a}
@@ -360,7 +360,7 @@ export function AgentSideRail({
             aria-controls="mc-rail-list"
             spellCheck={false}
             autoComplete="off"
-            className="peer h-7 w-full rounded-md border border-border/60 bg-background/50 pl-7 pr-7 text-[11px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60 focus-visible:ring-1 focus-visible:ring-ring [@media_(pointer:coarse)]:text-[16px]"
+            className="peer h-7 w-full rounded-[var(--radius-control,calc(var(--radius)*0.8))] border border-border/60 bg-background/50 pl-7 pr-7 text-[12px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60 focus-visible:ring-1 focus-visible:ring-ring [@media_(pointer:coarse)]:text-[16px]"
           />
           {query ? (
             <button
@@ -368,7 +368,7 @@ export function AgentSideRail({
               onClick={() => { changeQuery(''); searchRef.current?.focus(); }}
               aria-label={t('multichat.search.clear')}
               title={t('multichat.search.clear')}
-              className={cn('absolute right-1 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', FOCUS_RING)}
+              className={cn('absolute right-1 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground', FOCUS_RING)}
             >
               <X className="size-3" />
             </button>
@@ -393,7 +393,7 @@ export function AgentSideRail({
             onClick={toggleAll}
             aria-label={anyOpen ? t('multichat.rail.collapseAll') : t('multichat.rail.expandAll')}
             title={anyOpen ? t('multichat.rail.collapseAll') : t('multichat.rail.expandAll')}
-            className={cn('ml-auto grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', FOCUS_RING)}
+            className={cn('ml-auto grid size-6 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground', FOCUS_RING)}
           >
             {anyOpen ? <ChevronsDownUp className="size-3.5" /> : <ChevronsUpDown className="size-3.5" />}
           </button>
@@ -403,7 +403,7 @@ export function AgentSideRail({
       <p role="status" className="sr-only">
         {searching ? t('multichat.search.count', { count: resultCount }) : ''}
       </p>
-      <div id="mc-rail-list" ref={listRef} onKeyDown={onListKeyDown} className="flex-1 overflow-y-auto pb-2">
+      <div id="mc-rail-list" ref={listRef} onKeyDown={onListKeyDown} className="flex-1 overflow-y-auto px-1.5 pb-2">
         {searching && resultCount === 0 && (
           <p className="px-4 py-6 text-center text-[11px] leading-relaxed text-muted-foreground">
             {t('multichat.search.none', { query: query.trim() })}
@@ -412,7 +412,7 @@ export function AgentSideRail({
         {sections.map((section) => (
           <section key={section.key} aria-label={section.pole?.name ?? (hasPoles ? t('multichat.rail.otherPole') : undefined)}>
             {hasPoles && (
-              <h3 className="px-3 pb-1 pt-3 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+              <h3 className="px-2 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
                 {section.pole?.name ?? t('multichat.rail.otherPole')}
               </h3>
             )}
@@ -431,7 +431,7 @@ export function AgentSideRail({
                     onClick={() => toggleGroup(group.key)}
                     aria-expanded={expanded}
                     aria-controls={listId}
-                    className={cn('flex w-full items-center gap-2 py-1.5 pl-2.5 pr-3 text-left transition-colors hover:bg-muted/40', FOCUS_RING)}
+                    className={cn('flex w-full items-center gap-2 rounded-[var(--radius-card,var(--radius))] py-1.5 pl-2 pr-2.5 text-left transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))]', FOCUS_RING)}
                   >
                     <ChevronRight
                       className={cn('size-3 shrink-0 text-muted-foreground/70 transition-transform duration-150', expanded && 'rotate-90')}
@@ -454,7 +454,7 @@ export function AgentSideRail({
                     </span>
                   </button>
                   {expanded && (
-                    <ul id={listId} className="pb-1">
+                    <ul id={listId} className="flex flex-col gap-px pb-1">
                       {group.agents.map((a) => (
                         <li key={a.name}>
                           <AgentRow
@@ -509,7 +509,7 @@ export function AgentAvatar({
       {(state === 'thinking' || state === 'needs_action') && (
         <span
           className="absolute -right-0.5 -top-0.5 size-2 animate-pulse rounded-full border border-background"
-          style={{ background: STATE_VISUALS[state].colorVar }}
+          style={{ background: state === 'needs_action' ? 'hsl(var(--state-waiting, var(--warning)))' : STATE_VISUALS[state].colorVar }}
         />
       )}
     </span>
@@ -542,17 +542,17 @@ function AgentRow({
       onDragAgent={onDragAgent}
       onPlaceAgent={onPlaceAgent}
       className={cn(
-        'flex items-center gap-2 py-1 pl-[26px] pr-3 transition-colors hover:bg-muted/40',
+        'flex items-center gap-2 rounded-[var(--radius-card,var(--radius))] py-1 pl-[22px] pr-2.5 transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))]',
         FOCUS_RING,
         inUse && 'opacity-55',
-        primed && 'bg-muted/50',
+        primed && 'bg-[var(--well,hsl(var(--muted)/0.5))]',
       )}
     >
       <AgentAvatar agent={agent} project={project} color={color} state={state} className="size-6" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[11px] font-medium text-foreground">{agentLabel(agent)}</span>
+        <span className="block truncate text-[13px] font-medium text-foreground">{agentLabel(agent)}</span>
         {agent.role && (
-          <span className="block truncate text-[9.5px] text-muted-foreground">{agent.role}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">{agent.role}</span>
         )}
       </span>
       {primed && (

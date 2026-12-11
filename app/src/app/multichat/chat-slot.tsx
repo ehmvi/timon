@@ -95,24 +95,28 @@ export function ChatSlot({
       occupant={agent?.name ?? null}
       swap={swap}
       onDropAgent={onDropAgent}
+      // A calm surface: the project's colour lives in the header's dot and
+      // tint, not in a loud frame around the whole cell.
       className={cn(
-        'relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-2 bg-card/50 backdrop-blur transition-shadow',
+        'relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card,var(--radius))] border transition-[box-shadow,border-color,background-color]',
+        agent
+          ? 'border-border/60 bg-card/85 shadow-elev-1'
+          : 'border-dashed border-border/50 bg-[hsl(var(--surface-0)/0.5)] hover:border-primary/40 hover:bg-[var(--well,hsl(var(--muted)/0.35))]',
         needsAction && 'mc-needs-action',
       )}
-      style={{
-        borderColor: projectColor,
-        background: agent
-          ? `radial-gradient(ellipse at top left, ${projectColor}14, transparent 60%), hsl(var(--card) / 0.5)`
-          : undefined,
-      }}
     >
       {/* One thin line: who is in the cell, then its actions. The identity
           part is a drag handle, so an agent moves to another cell (or swaps
           with its occupant) without a trip through the rail. */}
       {agent ? (
         <div
-          className="flex h-7 shrink-0 items-center gap-1.5 px-2"
-          style={{ background: `${projectColor}18` }}
+          data-needs-action={needsAction ? '' : undefined}
+          className={cn(
+            'relative isolate flex h-8 shrink-0 items-center gap-1.5 px-2.5',
+            needsAction && 'bg-[hsl(var(--state-waiting,var(--warning))/0.08)]',
+          )}
+          // `color-mix` tints whatever form the colour takes (hex or hsl()).
+          style={needsAction ? undefined : { backgroundColor: `color-mix(in srgb, ${projectColor} 7%, transparent)` }}
           onContextMenu={splitActions.length > 0 ? (e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); } : undefined}
           onKeyDown={(e) => {
             if (splitActions.length === 0 || (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10'))) return;
@@ -121,6 +125,9 @@ export function ChatSlot({
             setMenu({ x: rect.left, y: rect.bottom });
           }}
         >
+          {needsAction && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[image:var(--island-lit,none)]" />
+          )}
           <div
             draggable
             tabIndex={splitActions.length > 0 ? 0 : undefined}
@@ -141,6 +148,11 @@ export function ChatSlot({
             title={t('multichat.slot.move', { name: agentLabel(agent) })}
             className="flex min-w-0 cursor-grab items-center gap-1.5 active:cursor-grabbing"
           >
+            <span
+              aria-hidden
+              className={cn('size-2 shrink-0 rounded-full', needsAction && 'animate-pulse motion-reduce:animate-none')}
+              style={{ background: needsAction ? 'hsl(var(--state-waiting, var(--warning)))' : projectColor }}
+            />
             {identity && (
               <div
                 className={cn(
@@ -153,13 +165,12 @@ export function ChatSlot({
                 <AgentHead identity={identity} px={16} glyphClassName="uppercase" glyphStyle={{ color: projectColor }} />
               </div>
             )}
-            <span className="truncate text-[10.5px] font-semibold text-foreground">
+            <span className="truncate text-[12px] font-semibold text-foreground">
               {agentLabel(agent)}
             </span>
             {project?.name && (
               <span
-                className="truncate text-[9px] uppercase tracking-[0.08em]"
-                style={{ color: projectColor }}
+                className="truncate text-[10px] uppercase tracking-[0.08em] text-muted-foreground"
               >
                 {project.name}
               </span>
@@ -174,9 +185,9 @@ export function ChatSlot({
               }}
               title={t('multichat.slot.edit')}
               aria-label={t('multichat.slot.edit')}
-              className="grid size-4 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="grid size-5 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground"
             >
-              <Pencil className="size-2.5" />
+              <Pencil className="size-3" />
             </Link>
             <OpenMissionLink agent={agent.name} missionId={missionId} />
             {(slot.missionId || slot.newConvKey) && (
@@ -185,9 +196,9 @@ export function ChatSlot({
                 onClick={() => onResetMission(slotIndex)}
                 aria-label={t('multichat.slot.changeMission')}
                 title={t('multichat.slot.changeMission')}
-                className="grid size-4 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="grid size-5 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground"
               >
-                <ChevronsLeftRight className="size-2.5" />
+                <ChevronsLeftRight className="size-3" />
               </button>
             )}
             <button
@@ -195,9 +206,9 @@ export function ChatSlot({
               onClick={() => onClear(slotIndex)}
               title={t('multichat.slot.clear')}
               aria-label={t('multichat.slot.clear')}
-              className="grid size-4 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-destructive"
+              className="grid size-5 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[hsl(var(--state-blocked,var(--destructive))/0.10)] hover:text-destructive"
             >
-              <X className="size-2.5" />
+              <X className="size-3" />
             </button>
           </div>
         </div>
@@ -217,10 +228,10 @@ export function ChatSlot({
         {!agent ? (
           <div className="grid h-full place-items-center p-6 text-center">
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <div className="grid size-10 place-items-center rounded-full border-2 border-dashed border-border">
-                <Plus className="size-5 opacity-50" />
+              <div className="grid size-10 place-items-center rounded-full bg-[var(--well,hsl(var(--muted)/0.6))]">
+                <Plus className="size-5 opacity-60" />
               </div>
-              <p className="text-[11px]">
+              <p className="text-[12px]">
                 {t('multichat.slot.empty')}
               </p>
             </div>
