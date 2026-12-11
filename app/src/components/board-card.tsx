@@ -6,10 +6,10 @@
  * the data and the gestures, so the product's occupant of `kanban.card` and a
  * plugin's replacement lay out the same zones in the same order.
  *
- * Two densities: `card`, the tile of a board column (`rounded-xl` shell on a
- * raised surface), and `row`, the compact line of a widget list. Neither draws
- * a separator or a dashed outline (AGENTS.md rule 16): zones stand apart by
- * spacing, and the shell by its surface.
+ * Two densities: `card`, the tile of a board column (the theme's card radius
+ * on a raised surface, no shadow at rest), and `row`, the compact line of a
+ * widget list. Neither draws a separator or a dashed outline (AGENTS.md
+ * rule 16): zones stand apart by spacing, and the shell by its surface.
  */
 
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react';
@@ -45,7 +45,11 @@ export type BoardCardProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'childr
   onOpen?: () => void;
   /** Done, closed: the title fades and is struck through. */
   muted?: boolean;
-  /** `running` and `blocked` ring the card in their colour. */
+  /**
+   * `running` rings the card in the accent and lights the horizon mark along
+   * its bottom edge; `blocked` rings it in coral on a coral-tinted surface,
+   * never lit: a stuck task must not look alive.
+   */
   tone?: 'default' | 'running' | 'blocked';
   /** Lifted by a drag: the card dims. */
   dragging?: boolean;
@@ -75,7 +79,7 @@ export function BoardCard({
   // On a card the title is what the eye looks for, so it is the strongest
   // text there; a row keeps the quieter size of a list.
   const titleClass = cn(
-    density === 'card' ? 'text-[13.5px] font-medium leading-snug [text-wrap:pretty]' : 'text-[12.5px] leading-tight [text-wrap:pretty]',
+    density === 'card' ? 'text-[13.5px] font-semibold leading-snug [text-wrap:pretty]' : 'text-[12.5px] leading-tight [text-wrap:pretty]',
     density === 'card' && 'line-clamp-3',
     muted ? 'text-muted-foreground/45 line-through' : 'text-foreground',
   );
@@ -119,7 +123,7 @@ export function BoardCard({
         data-density="row"
         onClick={click}
         className={cn(
-          'group flex items-start gap-2 rounded-lg px-1.5 pb-0.5 pt-1 transition-colors hover:bg-foreground/[0.05]',
+          'group flex items-start gap-2 rounded-[var(--radius-card,var(--radius))] px-1.5 pb-0.5 pt-1 transition-colors hover:bg-[var(--well,hsl(var(--foreground)/0.05))]',
           interactive && 'cursor-pointer',
           dragging && 'opacity-50',
           className,
@@ -165,15 +169,28 @@ export function BoardCard({
       data-board-card=""
       data-density="card"
       onClick={click}
+      data-active={tone === 'running' ? 'true' : undefined}
       className={cn(
-        'group relative flex flex-col gap-2.5 rounded-xl bg-card px-3 py-3 shadow-elev-1 transition-colors hover:bg-surface-2',
+        // `isolate` makes the card its own stacking context, so the tone layer
+        // below (`-z-10`) paints over the card surface and under the text.
+        'group relative isolate flex flex-col gap-2.5 rounded-[var(--radius-card,var(--radius))] bg-card px-3.5 py-3 transition-colors hover:bg-surface-2',
         interactive && 'cursor-pointer',
-        tone === 'running' && 'ring-1 ring-inset ring-primary/30',
-        tone === 'blocked' && 'ring-1 ring-inset ring-destructive/30',
-        dragging && 'opacity-50',
+        tone === 'running' && 'timon-horizon-mark ring-1 ring-inset ring-primary/35',
+        tone === 'blocked' && 'ring-1 ring-inset ring-destructive/35',
+        dragging && 'opacity-50 shadow-elev-2',
         className,
       )}
     >
+      {/* The tone as a layer rather than the card's own background: the card
+          keeps its opaque surface and its hover, the tint sits on top. A
+          running card gets the warm wash under its horizon mark, a blocked
+          one a flat coral with no light. */}
+      {tone === 'running' && (
+        <span aria-hidden="true" data-board-card-tone="" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[image:var(--indicator-wash,none)]" />
+      )}
+      {tone === 'blocked' && (
+        <span aria-hidden="true" data-board-card-tone="" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-destructive/[0.08] transition-colors group-hover:bg-destructive/[0.12]" />
+      )}
       {(identity || corner) && (
         <div className="flex items-center gap-2.5">
           <div data-board-card-identity="" className="flex min-w-0 flex-1 items-center gap-2.5">{identity}</div>

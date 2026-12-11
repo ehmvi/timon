@@ -136,17 +136,18 @@ test('charter v1.6.0: the scene, decision and card tokens, scoped and turned off
   const [glowDark, glowLight] = (ambient ?? '').split(':root.light');
   assert.ok(glowDark && glowLight && reduced);
   for (const block of [glowDark, glowLight]) {
-    for (const name of ['backdrop-scene', 'island-lit', 'state-panel-glow', 'mascot-shadow']) {
+    for (const name of ['backdrop-scene', 'island-lit', 'state-panel-glow', 'mascot-shadow', 'kanban-column-live']) {
       assert.match(token(block, name), /^radial-gradient\(/, `--${name}`);
     }
     assert.match(token(block, 'island-lit'), /hsl\(var\(--state-waiting, var\(--warning\)\) \/ 0\.1\d\)/);
+    assert.match(token(block, 'kanban-column-live'), /hsl\(var\(--state-working, var\(--primary\)\) \/ 0\.1\d\)/);
   }
   // Scoped lights: the page itself only wears the calm backdrop.
-  assert.doesNotMatch(glow, /body \{[^}]*--(?:backdrop-scene|island-lit|state-panel-glow)/);
+  assert.doesNotMatch(glow, /body \{[^}]*--(?:backdrop-scene|island-lit|state-panel-glow|kanban-column-live)/);
   assert.match(reduced, /^ \(prefers-reduced-transparency: reduce\) \{/);
   const off = reduced.replace(/\n {8}/g, '\n    ');
   assert.equal(token(off, 'backdrop-scene'), 'hsl(var(--surface-0))');
-  for (const name of ['island-lit', 'state-panel-glow']) assert.equal(token(off, name), 'none', `--${name} under reduced effects`);
+  for (const name of ['island-lit', 'state-panel-glow', 'kanban-column-live']) assert.equal(token(off, name), 'none', `--${name} under reduced effects`);
   const [dark] = template('TOKENS').split(':root.light');
   assert.equal(token(dark!, 'radius-card'), '14px');
   assert.ok(TIMON_THEME_TOKENS_CSS.includes('--radius-card: 14px;'), 'the floor carries the card radius too');

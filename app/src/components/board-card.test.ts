@@ -30,8 +30,8 @@ test('a card paints each zone it is given, and no empty one', () => {
     assert.match(html, new RegExp(`data-board-card-${zone}=`), `zone ${zone}`);
   }
   assert.match(html, /data-density="card"/);
-  assert.match(html, /rounded-xl/);
-  assert.match(html, /shadow-elev-1/);
+  assert.match(html, /rounded-\[var\(--radius-card,var\(--radius\)\)\]/);
+  assert.doesNotMatch(html, /shadow-elev-1/, 'no shadow at rest');
   for (const text of ['coder', '#209', 'Unify the cards', 'urgent', 'Validation required', '3 files', 'Stop']) {
     assert.ok(html.includes(text), text);
   }
@@ -57,6 +57,21 @@ test('the row density is a compact line, its leading zone before the title', () 
     'the title is the open button');
   assert.doesNotMatch(html, /^<li [^>]*(tabindex|role)=/, 'the row itself is no control');
   assert.doesNotMatch(html, /shadow-elev-1/);
+});
+
+test('a running card wears the horizon mark, a blocked one a coral surface and no light', () => {
+  const running = renderToStaticMarkup(h(BoardCard, { title: 'Working', tone: 'running' }));
+  assert.match(running, /^<article [^>]*data-active="true"/);
+  assert.match(running, /^<article [^>]*class="[^"]*timon-horizon-mark[^"]*ring-primary\/35/);
+  assert.match(running, /data-board-card-tone=""[^>]*--indicator-wash/);
+
+  const blocked = renderToStaticMarkup(h(BoardCard, { title: 'Stuck', tone: 'blocked' }));
+  assert.match(blocked, /^<article [^>]*class="[^"]*ring-destructive\/35/);
+  assert.match(blocked, /data-board-card-tone=""[^>]*bg-destructive\/\[0\.08\]/);
+  for (const lit of [/timon-horizon-mark/, /data-active=/, /--indicator-wash/]) assert.doesNotMatch(blocked, lit);
+
+  const calm = renderToStaticMarkup(h(BoardCard, { title: 'Waiting' }));
+  assert.doesNotMatch(calm, /data-board-card-tone|timon-horizon-mark|data-active=/);
 });
 
 test('an openable card keeps its title to three lines', () => {

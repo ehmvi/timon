@@ -257,7 +257,8 @@ const TOKENS = `
  * lights are scoped, never on `body`: `--backdrop-scene` behind a hero scene
  * (its horizon is meant to be bright), `--island-lit` on an island that waits
  * for a decision, `--state-panel-glow` under a state panel and
- * `--mascot-shadow` under the mascot. Never in the floor: the gradients arrive
+ * `--mascot-shadow` under the mascot, `--kanban-column-live` at the foot of a
+ * Kanban column where agents work. Never in the floor: the gradients arrive
  * with the plugin, the product floor keeps `none`. Every light turns off when
  * the system asks for less motion or less transparency (the scene falls back
  * to the plain island surface, the mascot keeps its contact shadow): the
@@ -271,6 +272,7 @@ const GLOW = `
     --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.15), transparent);
     --state-panel-glow: radial-gradient(ellipse 50% 3% at 50% 100%, rgba(255, 226, 196, 0.6), transparent), radial-gradient(ellipse 70% 46% at 50% 100%, rgba(250, 170, 110, 0.3), transparent 72%), radial-gradient(ellipse 100% 90% at 50% 100%, rgba(112, 58, 96, 0.3), transparent 72%);
     --mascot-shadow: radial-gradient(closest-side, rgb(5 2 8 / 0.45), transparent);
+    --kanban-column-live: radial-gradient(ellipse 90% 26% at 50% 100%, hsl(var(--state-working, var(--primary)) / 0.16), transparent);
 }
 :root.light {
     --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.10), transparent 75%);
@@ -279,6 +281,7 @@ const GLOW = `
     --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.14), transparent);
     --state-panel-glow: radial-gradient(ellipse 60% 4% at 50% 100%, rgba(255, 250, 240, 0.95), transparent), radial-gradient(ellipse 90% 70% at 50% 100%, rgba(247, 178, 120, 0.42), transparent 72%);
     --mascot-shadow: radial-gradient(closest-side, rgb(66 46 36 / 0.2), transparent);
+    --kanban-column-live: radial-gradient(ellipse 90% 26% at 50% 100%, hsl(var(--state-working, var(--primary)) / 0.12), transparent);
 }
 body {
     background-image: var(--backdrop-calm);
@@ -291,6 +294,7 @@ body {
         --backdrop-scene: hsl(var(--surface-0));
         --island-lit: none;
         --state-panel-glow: none;
+        --kanban-column-live: none;
     }
 }
 `

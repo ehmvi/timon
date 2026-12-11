@@ -126,7 +126,7 @@ test('the column\'s idea is a BoardCard: task shell, identity, corner, badges, m
     const card = document.querySelector('article[data-board-card]')!;
     assert.equal(card.getAttribute('data-density'), 'card');
     const shell = card.className;
-    assert.ok(shell.includes('rounded-xl') && shell.includes('shadow-elev-1'), 'the task tile\'s shell');
+    assert.ok(shell.includes('rounded-[var(--radius-card,var(--radius))]') && !shell.includes('shadow-elev-1'), 'the task tile\'s shell');
     assert.ok(!shell.includes('border-dashed'), 'no dashed outline any more');
     assert.equal(card.querySelector('[data-board-card-identity]')?.textContent, 'agent.main·timon');
     assert.equal(card.querySelector('[data-board-card-corner]')?.textContent, '#209');

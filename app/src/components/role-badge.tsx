@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import { resolveRole } from '@/lib/roles';
 import { useRolesVersion } from '@/components/roles-provider';
@@ -20,10 +21,44 @@ const ICON: Record<Size, string> = {
 };
 
 /**
- * Canonical role/type chip — one picto + one colour per role, sourced from
- * `@/lib/roles`. Use EVERYWHERE a role or task type is shown so the visual
- * never diverges again. Pass a role id (`coder`), a task type (`code`), or an
- * agent-name suffix (`main`) — all resolve to the same visual.
+ * The charter's six task kinds, keyed by the built-in role a type resolves
+ * to. Each names a `--kind-<kind>` surface and its `--kind-<kind>-ink`, HSL
+ * triples a theme such as Timon defines.
+ */
+const KIND: Partial<Record<string, string>> = {
+  coder: 'code',
+  reviewer: 'review',
+  merger: 'merge',
+  research: 'research',
+  librarian: 'doc',
+  ops: 'chore',
+};
+
+/**
+ * The colours of a chip. A canonical kind reads the theme's `--kind-*` pair
+ * through a private custom property: on a theme that does not define the
+ * pair, `hsl(var(--kind-code))` makes that property invalid, so the `var()`
+ * reading it falls back to the role's own colour. One rule serves both
+ * themes, without knowing which one is worn. The border takes the surface's
+ * colour under a kind, so the chip has no outline but keeps its size.
+ */
+function chipStyle(kind: string | undefined, c: string): CSSProperties {
+  if (!kind) return { color: c, borderColor: `${c}66`, background: `${c}14` };
+  return {
+    '--kind-tag-bg': `hsl(var(--kind-${kind}))`,
+    '--kind-tag-ink': `hsl(var(--kind-${kind}-ink))`,
+    color: `var(--kind-tag-ink, ${c})`,
+    borderColor: `var(--kind-tag-bg, ${c}66)`,
+    background: `var(--kind-tag-bg, ${c}14)`,
+  } as CSSProperties;
+}
+
+/**
+ * Canonical role/type chip (the charter's KindTag) — one picto + one colour
+ * per role, sourced from `@/lib/roles`. Use EVERYWHERE a role or task type is
+ * shown so the visual never diverges again. Pass a role id (`coder`), a task
+ * type (`code`), or an agent-name suffix (`main`) — all resolve to the same
+ * visual.
  *
  * `label` overrides the displayed text (defaults to the passed role string so
  * a task chip can read `code` while still using the coder visual). Renders
@@ -53,16 +88,17 @@ export function RoleBadge({
   // "orch" — the raw "main" suffix next to an icon read like a git branch ref.
   const text =
     label ?? (visual.key === 'orchestrator' ? visual.label : role ?? visual.label);
-  const c = visual.color;
+  const kind = KIND[visual.key];
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center rounded-md border font-medium whitespace-nowrap lowercase',
+        'inline-flex shrink-0 items-center rounded-[var(--radius-chip,calc(var(--radius)*0.75))] border font-semibold whitespace-nowrap lowercase',
         uppercase && 'uppercase tracking-wide',
         SIZE[size],
         className,
       )}
-      style={{ color: c, borderColor: `${c}66`, background: `${c}14` }}
+      style={chipStyle(kind, visual.color)}
+      data-kind={kind}
       title={`role · ${visual.key}`}
     >
       {Icon ? (
