@@ -16,8 +16,10 @@
  *
  * The same switches are reached two ways: the Customize interface menu of the
  * top bar (a submenu, on a chat page), and a button at the end of the
- * composer's bar that only shows under the pointer — a settings gear painted
- * permanently would sit in the one place meant to be a conversation.
+ * composer's top bar that only shows under the pointer — a settings gear
+ * painted permanently would sit in the one place meant to be a conversation.
+ * When that bar is absent, the button moves to the bottom toolbar and is
+ * painted at rest like its neighbours.
  */
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
@@ -142,7 +144,16 @@ const TOGGLE_LABEL: Record<ComposerToggle, string> = {
  * It sits in the composer's top bar and not only in the topbar's palette menu:
  * what it changes belongs to the thread.
  */
-export function ChatAppearanceButton({ compact = false }: { compact?: boolean }) {
+export function ChatAppearanceButton({
+  compact = false,
+  inToolbar = false,
+}: {
+  compact?: boolean;
+  /** In the composer's bottom toolbar, beside attach and dictation: painted at
+   *  rest with their geometry, since a button that only appears under the
+   *  pointer would leave an empty gap there and no target on a touch screen. */
+  inToolbar?: boolean;
+}) {
   const ctx = useContext(ChatAppearanceContext);
   const { editing } = useWidgetHost();
   if (!ctx) return null;
@@ -154,12 +165,14 @@ export function ChatAppearanceButton({ compact = false }: { compact?: boolean })
           type="button"
           title={i18n('chatPage.appearance.title')}
           aria-label={i18n('chatPage.appearance.title')}
-          className={cn(
-            'shrink-0 rounded px-1 py-0.5 text-primary transition-[opacity,background-color] hover:bg-muted/60 focus-visible:opacity-100 data-[state=open]:opacity-100',
-            !editing && 'opacity-0 group-hover/composer-bar:opacity-100',
-          )}
+          className={inToolbar
+            ? 'grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground data-[state=open]:text-foreground'
+            : cn(
+              'shrink-0 rounded px-1 py-0.5 text-primary transition-[opacity,background-color] hover:bg-muted/60 focus-visible:opacity-100 data-[state=open]:opacity-100',
+              !editing && 'opacity-0 group-hover/composer-bar:opacity-100',
+            )}
         >
-          <Palette className={compact ? 'size-3' : 'size-3.5'} />
+          <Palette className={inToolbar ? 'size-4' : compact ? 'size-3' : 'size-3.5'} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="top" className="min-w-[15rem]">

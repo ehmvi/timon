@@ -678,7 +678,7 @@ function ChatComposer() {
         )}
         {/* No strip above the card: its two gestures move here rather than
           * keep an empty bar for them. */}
-        {header.empty && <ChatAppearanceButton compact={dense} />}
+        {header.empty && <ChatAppearanceButton inToolbar />}
         {header.empty && (
           <NewMissionMenu current={agent.name} options={newMission} onNew={onNewConversation}>
             <button

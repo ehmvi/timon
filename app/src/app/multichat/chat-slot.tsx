@@ -101,7 +101,7 @@ export function ChatSlot({
         'relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card,var(--radius))] border transition-[box-shadow,border-color,background-color]',
         agent
           ? 'border-border/60 bg-card/85 shadow-elev-1'
-          : 'border-dashed border-border/50 bg-[hsl(var(--surface-0)/0.5)] hover:border-primary/40 hover:bg-[var(--well,hsl(var(--muted)/0.35))]',
+          : 'border-dashed border-border/85 bg-[hsl(var(--surface-0)/0.5)] hover:border-primary/40 hover:bg-[var(--well,hsl(var(--muted)/0.35))]',
         needsAction && 'mc-needs-action',
       )}
     >
