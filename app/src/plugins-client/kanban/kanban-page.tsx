@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Select,
   SelectContent,
@@ -49,21 +49,19 @@ import { movesTodoLanding, useLandingChanges } from './landing-events';
 import { confirmAction } from '@/components/confirm-dialog/confirm-dialog-context';
 import { subscribeMissionsPermissionChanges } from '@/lib/pending-permission-events';
 
-/** `tint`: the theme token (an HSL triple) the column's corner wash is drawn with. */
-type ColumnDef = { key: TaskStatus; labelKey: string; emptyKey: string; dot: string; tint: string };
+type ColumnDef = { key: TaskStatus; labelKey: string; emptyKey: string; dot: string };
 
-// Column dots are theme tokens: the four statuses read the same in light and dark.
+// Column dots are the charter's state tokens, each with the older theme token
+// as a fallback for a theme that does not define them. A ready task is idle,
+// not a warning: PENDING stays neutral, so yellow keeps meaning "waiting on
+// you". No column carries a corner wash any more: four tinted corners made the
+// board loud without saying anything the dot does not already say.
 const COLUMNS: ColumnDef[] = [
-  { key: 'PENDING', labelKey: 'kanbanPage.columns.pending', emptyKey: 'kanbanPage.columns.pendingEmpty', dot: 'bg-warning', tint: '--warning' },
-  { key: 'IN_PROGRESS', labelKey: 'kanbanPage.columns.inProgress', emptyKey: 'kanbanPage.columns.inProgressEmpty', dot: 'bg-info', tint: '--info' },
-  { key: 'DONE', labelKey: 'kanbanPage.columns.done', emptyKey: 'kanbanPage.columns.doneEmpty', dot: 'bg-success', tint: '--success' },
-  { key: 'BLOCKED', labelKey: 'kanbanPage.columns.blocked', emptyKey: 'kanbanPage.columns.blockedEmpty', dot: 'bg-destructive', tint: '--destructive' },
+  { key: 'PENDING', labelKey: 'kanbanPage.columns.pending', emptyKey: 'kanbanPage.columns.pendingEmpty', dot: 'bg-muted-foreground' },
+  { key: 'IN_PROGRESS', labelKey: 'kanbanPage.columns.inProgress', emptyKey: 'kanbanPage.columns.inProgressEmpty', dot: 'bg-[hsl(var(--state-working,var(--primary)))]' },
+  { key: 'DONE', labelKey: 'kanbanPage.columns.done', emptyKey: 'kanbanPage.columns.doneEmpty', dot: 'bg-[hsl(var(--state-done,var(--success)))]' },
+  { key: 'BLOCKED', labelKey: 'kanbanPage.columns.blocked', emptyKey: 'kanbanPage.columns.blockedEmpty', dot: 'bg-[hsl(var(--state-blocked,var(--destructive)))]' },
 ];
-
-/** A faint wash of the column's colour from its top-left corner, laid over the island's own fill. */
-function columnWash(token: string): CSSProperties {
-  return { backgroundImage: `radial-gradient(120% 70% at 0% 0%, hsl(var(${token}) / 0.13), transparent 70%)` };
-}
 
 // ── Main kanban ────────────────────────────────────────────────────────────────
 
@@ -298,9 +296,10 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
     dragOver.current = null;
   }
 
-  // A tint of the text colour, like the Missions filters: half of `muted`
-  // vanished into the light island, which is nearly the same beige.
-  const controlClass = 'flex h-9 items-center gap-2 rounded-lg bg-foreground/[0.06] px-2.5';
+  // The charter's well, falling back to a tint of the text colour like the
+  // Missions filters: half of `muted` vanished into the light island. The
+  // control radius makes pills under Timon and crisp squares under Graphite.
+  const controlClass = 'flex h-9 items-center gap-2 rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-[var(--well,hsl(var(--foreground)/0.06))] px-3';
   const triggerClass = 'h-8 border-0 bg-transparent px-1 text-[13px] shadow-none focus:ring-0 focus:ring-offset-0';
 
   return (
@@ -342,7 +341,7 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
       )}
 
       <header className="flex flex-wrap items-center gap-3 pb-3">
-        <h1 className="m-0 mr-1 text-[22px] font-semibold -tracking-[0.01em]">{i18n('kanbanPage.title')}</h1>
+        <h1 className="m-0 mr-1 text-[20px] font-bold tracking-[-0.015em]">{i18n('kanbanPage.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <label className={controlClass}>
             <span className="text-[12px] text-muted-foreground">{i18n('kanbanPage.filterProject')}</span>
@@ -395,14 +394,14 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
               variant="ghost"
               size="sm"
               onClick={() => changeFilters(DEFAULT_KANBAN_FILTERS)}
-              className="h-9 px-2.5 text-[12.5px] text-muted-foreground"
+              className="h-9 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2.5 text-[12.5px] text-muted-foreground"
             >
               {i18n('kanbanPage.resetFilters')}
             </Button>
           )}
         </div>
         <div className="ml-auto flex items-center gap-3">
-          <Button size="sm" onClick={() => setShowNew(true)} className="h-9 gap-1.5 px-4 text-[13px] font-semibold">
+          <Button size="sm" onClick={() => setShowNew(true)} className="h-9 gap-1.5 rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-4 text-[13px] font-semibold">
             <Plus className="size-4" aria-hidden />
             {i18n('kanbanPage.newTask')}
           </Button>
@@ -446,9 +445,11 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
               aria-label={label}
               className={cn(
                 'timon-island flex w-[82vw] flex-none flex-col transition-shadow md:w-auto',
-                dragId && col.key !== 'IN_PROGRESS' && 'ring-2 ring-inset ring-primary/40',
+                dragId && col.key !== 'IN_PROGRESS' && 'bg-[var(--well,hsl(var(--muted)/0.5))] ring-2 ring-inset ring-primary/40',
               )}
-              style={columnWash(col.tint)}
+              // Only a working column glows: the calm ones stay plain islands,
+              // so the eye goes where something is happening.
+              style={col.key === 'IN_PROGRESS' && cards.length > 0 ? { backgroundImage: 'var(--kanban-column-live, none)' } : undefined}
               onDragOver={(e) => { e.preventDefault(); onDragOverCol(col.key); }}
               onDrop={() => onDropCol(col.key)}
             >
@@ -461,7 +462,7 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
               {/* The last card fades out at the column's foot rather than being
                   sliced through its actions, as in the to-do tile; the extra
                   bottom padding lets the final card scroll clear of the fade. */}
-              <div className="flex flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden p-2 pb-6 [mask-image:linear-gradient(to_bottom,#000_calc(100%-28px),transparent)]">
+              <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-2.5 pb-6 [mask-image:linear-gradient(to_bottom,#000_calc(100%-28px),transparent)]">
                 {allCards.length === 0 ? (
                   <KanbanColumnEmpty>{i18n(col.emptyKey)}</KanbanColumnEmpty>
                 ) : (
@@ -501,7 +502,7 @@ export function KanbanClient({ defaultAgent }: { defaultAgent?: string }) {
                   <button
                     type="button"
                     onClick={() => setDoneLimit((l) => l + DONE_PAGE_SIZE)}
-                    className="w-full rounded-lg px-2 py-2 text-left text-[12.5px] tabular-nums text-primary transition-colors hover:bg-muted/50"
+                    className="w-full rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-2 py-2 text-left text-[12.5px] tabular-nums text-primary transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))]"
                   >
                     {i18n('kanbanPage.moreTasks', { count: doneCount - doneLimit })}
                   </button>

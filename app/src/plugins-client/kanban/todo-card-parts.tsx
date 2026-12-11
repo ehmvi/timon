@@ -24,7 +24,7 @@ import type { KanbanTodoCardValue } from './kanban-card-context';
 import type { ProjectTodo } from './project-todo-types';
 
 // Same shape as the task card's icon buttons, kept here: that file belongs to the task tile.
-export const TODO_ICON_BUTTON = 'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+export const TODO_ICON_BUTTON = 'grid size-6 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)))] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The author a tile names, or `null`. When a connector the idea is linked to

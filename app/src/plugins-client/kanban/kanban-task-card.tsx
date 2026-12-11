@@ -38,11 +38,11 @@ import type { Task } from './kanban-task';
 const PRIORITY_CLASS: Record<PriorityTone, string> = {
   low: 'text-muted-foreground/70',
   normal: 'text-muted-foreground',
-  high: 'rounded bg-warning/10 px-1.5 font-semibold text-warning',
-  urgent: 'rounded bg-destructive/10 px-1.5 font-semibold text-destructive',
+  high: 'rounded-[var(--radius-chip,calc(var(--radius)*0.75))] bg-[hsl(var(--state-waiting,var(--warning))/0.15)] px-1.5 py-0.5 font-semibold text-[hsl(var(--state-waiting,var(--warning)))]',
+  urgent: 'rounded-[var(--radius-chip,calc(var(--radius)*0.75))] bg-destructive/15 px-1.5 py-0.5 font-semibold text-destructive',
 };
 
-const ICON_BUTTON = 'grid size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const ICON_BUTTON = 'grid size-6 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)))] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /** The system death cause, as a sentence for the reader who doesn't know the
  *  nomenclature; the badge beside it keeps the raw, grepable value. */
@@ -149,7 +149,7 @@ export function KanbanTaskCard({
         <div
           data-dispatch-wait={t.dispatch_wait?.code}
           title={held.title}
-          className="flex min-w-0 items-start gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+          className="flex min-w-0 items-start gap-1 rounded-lg bg-[var(--well,hsl(var(--muted)))] px-2 py-1 text-[11px] text-muted-foreground"
         >
           <Hourglass className="mt-px size-3.5 flex-none" aria-hidden />
           <span className="min-w-0 tabular-nums">
@@ -162,7 +162,7 @@ export function KanbanTaskCard({
         <div
           data-pending-permission={t.pending_permission?.tool_name}
           title={waiting.title}
-          className="flex min-w-0 items-start gap-1 rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] text-warning"
+          className="flex min-w-0 items-start gap-1 rounded-lg bg-[hsl(var(--state-waiting,var(--warning))/0.12)] px-2 py-1 text-[11px] text-[hsl(var(--state-waiting,var(--warning)))]"
         >
           <ShieldAlert className="mt-px size-3.5 flex-none animate-pulse" aria-hidden />
           {/* Wraps rather than truncates: in a narrow column the tool name is the point. */}
@@ -173,7 +173,7 @@ export function KanbanTaskCard({
         </div>
       )}
       {validation && (
-        <div className="flex animate-pulse items-center gap-1 rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-semibold text-warning">
+        <div className="flex animate-pulse items-center gap-1 rounded-lg bg-[hsl(var(--state-waiting,var(--warning))/0.12)] px-2 py-1 text-[11px] font-semibold text-[hsl(var(--state-waiting,var(--warning)))]">
           <span aria-hidden>⚠</span>
           <span>{i18n('kanbanPage.validationRequired')}</span>
         </div>
@@ -187,7 +187,7 @@ export function KanbanTaskCard({
         </div>
       )}
       {t.blocked_reason && (
-        <div className="rounded bg-destructive/10 px-2 py-1 text-[11.5px] text-destructive">{daemonMessageText(t.blocked_reason_code, t.blocked_reason)}</div>
+        <div className="rounded-lg bg-destructive/[0.12] px-2.5 py-1.5 text-[11.5px] leading-snug text-destructive">{daemonMessageText(t.blocked_reason_code, t.blocked_reason)}</div>
       )}
     </>
   ) : null;

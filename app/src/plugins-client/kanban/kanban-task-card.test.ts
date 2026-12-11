@@ -122,7 +122,7 @@ test('a queued task lays its pieces in the shared zones of a board card', async 
     assert.match(m.text('identity'), /Coder/, 'the agent\'s role under its name');
     assert.ok(m.zone('identity')?.querySelector('[data-task-params]'), 'the model chip beside the agent');
     assert.equal(m.text('corner'), 'P4');
-    assert.match(m.zone('corner')?.querySelector('[title="Priority 4"]')?.className ?? '', /text-warning/, 'P4 stands out');
+    assert.match(m.zone('corner')?.querySelector('[title="Priority 4"]')?.className ?? '', /text-\[hsl\(var\(--state-waiting,var\(--warning\)\)\)\]/, 'P4 stands out in the waiting tone');
 
     assert.equal(m.card().querySelector('[data-card-title]')?.textContent, 'Lay the tile out');
     assert.ok(m.zone('title')?.closest('[data-board-card-open]'), 'the title is the open button');

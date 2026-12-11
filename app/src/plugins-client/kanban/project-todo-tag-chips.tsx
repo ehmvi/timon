@@ -27,7 +27,7 @@ const PROGRESS_ICON: Record<TodoProgress, LucideIcon> = {
   todo: Circle, analyzed: Search, partial: CircleDotDashed, to_test: FlaskConical, done: CircleCheck,
 };
 
-const CHIP = 'inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-[10.5px] font-medium leading-4';
+const CHIP = 'inline-flex items-center gap-1 rounded-[var(--radius-chip,calc(var(--radius)*0.75))] border px-1.5 py-px text-[10.5px] font-medium leading-4';
 // Icon and count only, as tall as the filter bar's segments: the label moves to
 // the caller's `title` / `aria-label`, so the type row fits beside Open/Done.
 const CHIP_COMPACT = 'h-6 gap-0.5 px-1 py-0';
