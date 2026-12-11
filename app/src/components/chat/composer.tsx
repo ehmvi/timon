@@ -365,7 +365,7 @@ function ChatComposer() {
     )}>
       {/* Header, card and perch share one box: the card's width, and a top
         * edge the perched mascot stands on. */}
-      <div className={cn('relative', !dense && !narrow && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]')}>
+      <div className={cn('relative', !dense && !narrow && 'mx-auto max-w-[calc(var(--chat-col,760px)+48px)]')}>
       {/* Before the header and the card, under them: they hide its lower part. */}
       <ComposerPerch identity={c.face} dense={dense} state={c.faceState} />
       {!header.empty && (
@@ -1461,7 +1461,7 @@ const UsageStrip = memo(function UsageStrip({
     return (
       <div className={cn(
         'relative z-0 -mt-2 shrink-0 overflow-x-auto rounded-b-xl bg-card px-3 pb-1 pt-2.5 text-[10px] tabular-nums shadow-md scrollbar-none',
-        !wide && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]',
+        !wide && 'mx-auto max-w-[calc(var(--chat-col,760px)+48px)]',
       )}>
         <AccountUsageStatus
           view={accountUsage}
@@ -1485,7 +1485,7 @@ const UsageStrip = memo(function UsageStrip({
   return (
     <div className={cn(
       'relative z-0 -mt-2 flex shrink-0 items-center justify-center gap-x-4 gap-y-1 overflow-x-auto whitespace-nowrap rounded-b-xl bg-card px-3 pb-1 pt-2.5 text-[10px] tabular-nums text-muted-foreground shadow-md scrollbar-none',
-      !wide && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]',
+      !wide && 'mx-auto max-w-[calc(var(--chat-col,760px)+48px)]',
     )}>
       {caps.map(({ k, rl }) => {
         const { label, title } = CAP_LABELS[k];

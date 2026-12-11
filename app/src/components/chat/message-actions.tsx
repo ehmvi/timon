@@ -179,7 +179,7 @@ export function MessageActionBar({ message }: { message: ChatMessageView }) {
   );
 }
 
-const ACTION_BUTTON = 'grid size-6 place-items-center rounded-md text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60';
+const ACTION_BUTTON = 'grid size-6 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground/70 transition-colors hover:bg-[var(--well,hsl(var(--muted)))] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60';
 
 /** An icon button with its tooltip. Exported for the plugins' own actions
  *  through `@timon/ui`, so theirs look like ours. */
@@ -403,7 +403,7 @@ export function MessageEditor({ eventId, initial }: { eventId: number; initial: 
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); }
   };
   return (
-    <div className="flex w-full flex-col gap-2 rounded-xl border border-[var(--bubble-user-border)] bg-[var(--bubble-user)] px-3.5 py-3 sm:max-w-[85%]">
+    <div className="flex w-full flex-col gap-2 rounded-[var(--radius-card,var(--radius))] border border-[var(--bubble-user-border)] bg-[var(--bubble-user)] px-3.5 py-3 sm:max-w-[85%]">
       <textarea
         ref={area}
         value={text}
@@ -411,7 +411,7 @@ export function MessageEditor({ eventId, initial }: { eventId: number; initial: 
         onKeyDown={onKeyDown}
         aria-label={i18n('chatPage.editMessage')}
         rows={1}
-        className="w-full resize-none bg-transparent text-[13.5px] leading-relaxed text-foreground outline-none [@media_(pointer:coarse)]:text-[16px]"
+        className="w-full resize-none bg-transparent text-[14px] leading-[1.5] text-foreground outline-none [@media_(pointer:coarse)]:text-[16px]"
       />
       <div className="flex items-center justify-end gap-2">
         <span className="mr-auto text-[11px] text-muted-foreground">{i18n('chatPage.editNotice')}</span>

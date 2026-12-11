@@ -605,7 +605,7 @@ export function MissionRail({
           child?.first && 'rounded-t-md pt-1',
           child?.last && 'mb-1 rounded-b-md pb-1 before:bottom-2',
           on && 'sticky bottom-0 top-0 z-10',
-          on && (child ? OPEN_CHILD_FILL : 'rounded-md bg-card'),
+          on && (child ? OPEN_CHILD_FILL : 'rounded-[var(--radius-card,var(--radius))] bg-card'),
         )}
         onContextMenu={(e) => { e.preventDefault(); setMenu({ id: m.id, x: e.clientX, y: e.clientY }); }}
         draggable={draggableRows && renaming?.id !== m.id}
@@ -630,6 +630,10 @@ export function MissionRail({
         ) : (
         <button
           type="button"
+          // The open conversation carries the charter's selection mark, the
+          // same horizon light as the open agent's tab.
+          aria-current={on ? 'true' : undefined}
+          data-active={on ? 'true' : undefined}
           onClick={() =>
             onPick(m.id, needsAction ? (m.pending_action_id ?? null) : null)
           }
@@ -637,11 +641,11 @@ export function MissionRail({
           // gives `<button>` `align-items: flex-start`, which sized the
           // rows to their title and let it overflow the card.
           className={cn(
-            'flex w-full flex-col items-stretch gap-1.5 rounded-md px-2 py-2 text-left transition-colors',
-            'hover:bg-muted/60',
-            // Selected is a fill, not a frame: an outline here was the
-            // loudest edge of the whole rail.
-            on && 'bg-primary/[0.08]',
+            'flex w-full flex-col items-stretch gap-1.5 rounded-[var(--radius-card,var(--radius))] px-2 py-2 text-left transition-colors',
+            'hover:bg-[var(--well,hsl(var(--muted)/0.6))]',
+            // Selected is a fill and a light, not a frame: an outline here
+            // was the loudest edge of the whole rail.
+            on && 'timon-horizon-mark text-foreground',
             needsAction && !on
               && 'border border-[hsl(var(--warning)/0.45)] bg-[hsl(var(--warning)/0.07)]',
           )}
@@ -663,12 +667,12 @@ export function MissionRail({
                   on the first line when the title wraps to a second one. */}
               <div className="flex items-start gap-1.5">
                 {!showAvatar && state === 'thinking' && <span className="mt-[5px] inline-flex shrink-0"><WorkingDot /></span>}
-                <span className="line-clamp-2 min-w-0 break-words text-[12.5px] font-medium leading-snug" title={group?.context ? undefined : title}>
+                <span className="line-clamp-2 min-w-0 break-words text-[13px] font-medium leading-snug [[aria-current=true]_&]:font-semibold" title={group?.context ? undefined : title}>
                   {title.slice(0, 120)}
                 </span>
                 {shownArchived && <MissionArchivedBadge className="mt-px" />}
               </div>
-              <div className="flex items-center gap-1.5 text-[10px] tabular-nums text-muted-foreground/75">
+              <div className="flex items-center gap-1.5 text-[12px] tabular-nums text-muted-foreground">
                 {isPinned && <MissionPinnedMark />}
                 {foreignOwner && (
                   <span className="inline-flex min-w-0 items-center gap-1" title={i18n('missionOrigin.ownedBy', { name: foreignOwner.name })} data-mission-owner={m.owner?.id}>
@@ -702,7 +706,7 @@ export function MissionRail({
                     #{shortTaskId}
                   </span>
                 )}
-                <span className="shrink-0 whitespace-nowrap" title={formatDateTime(lastTs)} suppressHydrationWarning>
+                <span className="shrink-0 whitespace-nowrap text-[11px] text-muted-foreground/80" title={formatDateTime(lastTs)} suppressHydrationWarning>
                   {formatRelativeTime(lastTs)}
                 </span>
               </div>

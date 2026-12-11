@@ -6296,7 +6296,7 @@ export function ChatClient({
           : largeurFil < LARGEUR_FIL_PLEINE ? MARGE_MOYENNE
             : MARGE_VIEWPORT;
       // Room to spare: the column grows with the thread, keeping a margin
-      // each side, rather than sit at 780px in the middle of wide margins.
+      // each side, rather than sit at 760px in the middle of wide margins.
       const colonneMax = setup
         ? SETUP_COLONNE
         : filChoisi ?? Math.min(COLONNE_GRANDE, Math.max(COLONNE_STANDARD, Math.round(largeurFil - MARGES_FIL)));
@@ -6490,7 +6490,7 @@ export function ChatClient({
               the thread's own box at every width (globals.css). */}
           {!compact && !dense && (
             <div aria-hidden className="timon-glass-chat-card">
-              <div className={cn('mx-auto w-[calc(100%-var(--chat-pad)*2)]', !larg && 'max-w-[calc(var(--chat-col,780px)+48px)]')} />
+              <div className={cn('mx-auto w-[calc(100%-var(--chat-pad)*2)]', !larg && 'max-w-[calc(var(--chat-col,760px)+48px)]')} />
             </div>
           )}
           {filRedimensionnable && (
@@ -6516,7 +6516,7 @@ export function ChatClient({
             // scrolls. Scrolling the full-width zone put it against the right
             // rail, far from the text and barely noticeable; capping this box
             // at the reading column's width brings it alongside the thread.
-            // 780px of text + the 24px gutters it already had on each side.
+            // 760px of text + the 24px gutters it already had on each side.
             // `w-full` too: auto margins on a flex-column item cancel its
             // stretch, and a thread of short messages then shrank to its
             // content instead of matching the composer below.
@@ -6525,7 +6525,7 @@ export function ChatClient({
             // edge, stays inside the composer's edges at every width — not
             // only once the column is capped.
             !dense && "mx-auto w-[calc(100%-var(--chat-pad)*2)]",
-            !dense && !larg && "max-w-[calc(var(--chat-col,780px)+48px)]",
+            !dense && !larg && "max-w-[calc(var(--chat-col,760px)+48px)]",
             // The bar lives in the PADDING box, never in the border: a
             // transparent top border is what pushes it clear of the topbar.
             // `margin` on ::-webkit-scrollbar-track is ignored, this is not.
@@ -6547,7 +6547,7 @@ export function ChatClient({
             <ChatDocumentHostProvider value={documentHost}>
             <div className={cn(
               "flex w-full min-w-0 flex-col gap-4",
-              dense ? "px-1" : !larg && "mx-auto max-w-[var(--chat-col,780px)]",
+              dense ? "px-1" : !larg && "mx-auto max-w-[var(--chat-col,760px)]",
             )}>
               {purge && (messages.length > 0 || !thinking) && (
                 <p className={cn(
@@ -6940,14 +6940,31 @@ export function ChatClient({
         /* Grouped tool item inside a same-minute bubble, rendered as a
            <details>/<summary> pair so each call is collapsed by default —
            only the icon and readable tool name show until
-           the user opens it. Subtle hairline between items so the eye can
-           pick them apart without border-noise dominating the bubble. */
+           the user opens it. Each call is its own small card (the charter's
+           ToolCard): a surface and a gap tell two calls apart, never a rule
+           drawn between them. The automated instruction keeps its own frame. */
         .chat-bubble .tool-block {
           padding-top: 4px;
         }
+        .chat-bubble .tool-block:not(.automatic-instruction) {
+          margin-top: 6px;
+          padding: 0 10px;
+          border-radius: var(--radius-card, var(--radius));
+          background: hsl(var(--card));
+          transition: background-color 0.12s ease;
+        }
+        .chat-bubble .tool-block:not(.automatic-instruction):has(> .tool-summary:hover) {
+          background: var(--well, hsl(var(--muted) / 0.6));
+        }
+        .chat-bubble .tool-block:not(.automatic-instruction) > .tool-summary {
+          min-height: 32px;
+          padding: 6px 0;
+        }
         .chat-bubble .tool-block + .tool-block {
-          border-top: 1px dashed hsl(var(--border));
           margin-top: 4px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .chat-bubble .tool-block { transition: none; }
         }
         .chat-bubble .tool-block .cite {
           margin-top: 4px;
@@ -6987,7 +7004,7 @@ export function ChatClient({
         .chat-bubble .tool-summary-name {
           min-width: 0;
           overflow-wrap: anywhere;
-          font: 500 11.5px var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums;
+          font: 500 12px var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums;
           color: hsl(var(--primary));
         }
         .chat-bubble .tool-summary-bad .tool-summary-name {
@@ -6998,7 +7015,7 @@ export function ChatClient({
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          font-size: 11.5px;
+          font-size: 12px;
           color: hsl(var(--muted-foreground));
         }
         /* Stacked mode: the whole turn's calls as one row of overlapping
@@ -7246,25 +7263,27 @@ export function ChatClient({
           border-color: hsl(var(--destructive) / 0.4);
           color: hsl(var(--destructive));
         }
+        /* Semantic pills: a pill under Timon (--radius-control), square
+           under a sharp theme such as Graphite. */
         .chat-bubble .tool-result-badge {
           display: inline-block;
           margin-bottom: 3px;
-          padding: 1px 6px;
-          border-radius: calc(var(--radius) * 0.4);
-          background: hsl(var(--destructive));
-          color: hsl(var(--destructive-foreground));
-          font: 600 10px var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums;
+          padding: 1px 8px;
+          border-radius: var(--radius-control, calc(var(--radius) * 0.4));
+          background: hsl(var(--destructive) / 0.14);
+          color: hsl(var(--destructive));
+          font: 600 10.5px var(--font-sans), system-ui, sans-serif; font-variant-numeric: tabular-nums;
           text-transform: uppercase;
           letter-spacing: 0.04em;
         }
-        /* Not an error: the turn ended first. A quiet tag, not the red one. */
+        /* Not an error: the turn ended first. The warning tone, not the red one. */
         .chat-bubble .tool-interrupted-badge {
           display: inline-block;
-          padding: 1px 6px;
-          border-radius: calc(var(--radius) * 0.4);
-          background: hsl(var(--muted));
-          color: hsl(var(--muted-foreground));
-          font: 600 10px var(--font-sans), system-ui, sans-serif;
+          padding: 1px 8px;
+          border-radius: var(--radius-control, calc(var(--radius) * 0.4));
+          background: hsl(var(--warning) / 0.14);
+          color: hsl(var(--warning));
+          font: 600 10.5px var(--font-sans), system-ui, sans-serif;
           text-transform: uppercase;
           letter-spacing: 0.04em;
         }
@@ -7461,7 +7480,7 @@ function MessageBody({
           : <span aria-hidden />}
         <div className="flex min-w-0 flex-col gap-1">
           <ChatUiDocumentSlot document={msg.uiDocument} missionId={missionId} />
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">{msg.t}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">{msg.t}</span>
         </div>
       </div>
     );
@@ -7477,7 +7496,7 @@ function MessageBody({
         {compact ? null : <BubbleAvatar color={accent} iconUrl={iconUrl} fallback={iconFallback} roleKey={roleKey} agent={agentName} />}
         <div className="flex min-w-0 flex-col gap-1">
           <ChatSecretRequestSlot request={msg.secretRequest} highlighted={highlighted} />
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">{msg.t}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">{msg.t}</span>
         </div>
       </div>
     );
@@ -7492,7 +7511,7 @@ function MessageBody({
         {compact ? null : <BubbleAvatar color={accent} iconUrl={iconUrl} fallback={iconFallback} roleKey={roleKey} agent={agentName} />}
         <div className="flex min-w-0 flex-col gap-1">
           <ChatElicitationSlot request={msg.elicitation} highlighted={highlighted} />
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">{msg.t}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">{msg.t}</span>
         </div>
       </div>
     );
@@ -7507,7 +7526,7 @@ function MessageBody({
         {compact ? null : <span aria-hidden />}
         <div className="flex min-w-0 flex-col gap-1">
           <ChatFenceGrantSlot grant={msg.fenceGrant} highlighted={highlighted} />
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">{msg.t}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">{msg.t}</span>
         </div>
       </div>
     );
@@ -7578,7 +7597,7 @@ function MessageBody({
         >
           <span
             className={cn(
-              'text-[11.5px] font-medium',
+              'text-[13px] font-semibold',
               isUser ? 'text-primary' : 'text-foreground',
             )}
           >
@@ -7627,7 +7646,7 @@ function MessageBody({
               {i18n(`chatSurface.messageTag.${msg.tag}`)}
             </span>
           )}
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">
             {msg.t}
           </span>
           {/* A turn that spans several steps numbers them: without it, three
@@ -7654,7 +7673,7 @@ function MessageBody({
             // and bleed outside the column. The bubble itself clips and
             // the inner markdown wraps via the .chat-bubble rules in
             // globals.css.
-            'chat-bubble w-full min-w-0 max-w-full overflow-hidden rounded-xl px-3.5 py-3 text-[13.5px] leading-relaxed',
+            'chat-bubble w-full min-w-0 max-w-full overflow-hidden rounded-[var(--radius-card,var(--radius))] px-3.5 py-3 text-[14px] leading-[1.5]',
             // The human's bubble is as wide as what it holds, and no wider: a
             // three-word question gets a three-word bubble, a long one stops
             // at 70 % and leaves the rest of the row empty. That empty room on
@@ -8024,13 +8043,13 @@ function PermissionCard({
       <BubbleAvatar color={accent} iconUrl={iconUrl} fallback={iconFallback} roleKey={roleKey} agent={agentName} />
       <div className="flex w-full min-w-0 max-w-full flex-col gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-muted-foreground/70 [overflow-wrap:anywhere]">
-          <span className="tabular-nums text-[11.5px] font-medium text-foreground">{agentShown}</span>
+          <span className="text-[13px] font-semibold text-foreground">{agentShown}</span>
           {!hideToolNoise && (
             <span className="rounded border border-[hsl(var(--warning)/0.3)] bg-[hsl(var(--warning)/0.08)] px-1.5 py-0.5 tabular-nums text-[10px] lowercase text-[hsl(var(--warning))]">
               {perm.shell_command ? i18n('terminal.request.badge') : i18n('chatSurface.permission')}
             </span>
           )}
-          <span className="text-[10.5px] tabular-nums text-muted-foreground/60">{msg.t}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground/70">{msg.t}</span>
           {effectiveState === 'pending' && perm.expires_at !== undefined && (
             <PermissionCountdown expiresAt={perm.expires_at} />
           )}
@@ -8042,7 +8061,7 @@ function PermissionCard({
         </div>
         <div
           className={cn(
-            'rounded-xl rounded-tl-sm border px-3.5 py-3 text-[13px] transition-[background-color,border-color,box-shadow] duration-200',
+            'relative isolate overflow-hidden rounded-[var(--radius-card,var(--radius))] rounded-tl-sm border px-3.5 py-3 text-[13px] transition-[background-color,border-color,box-shadow] duration-200',
             // Neutral surface identical to normal agent text bubbles; the
             // lifecycle is signalled by the BORDER colour only (amber while
             // pending, green when allowed, neutral when expired, red when
@@ -8059,6 +8078,12 @@ function PermissionCard({
               && 'ring-2 ring-[hsl(var(--warning))] shadow-[0_0_28px_hsl(var(--warning)/0.55)]',
           )}
         >
+          {/* A decision still waiting for the person glows softly, as in the
+              cockpit's Decisions column. A form that cannot be shown is an
+              error, not a question: it stays unlit, like an answered card. */}
+          {effectiveState === 'pending' && !askUnrenderable && (
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[image:var(--island-lit,none)]" />
+          )}
           {askUnrenderable ? (
             /* Expected form but missing payload. Forbidden to show
              * Approve/Deny here: this is exactly the blind card of the
@@ -8399,13 +8424,13 @@ const StreamingBubble = memo(function StreamingBubble({
       {!compact && <BubbleMessageContext.Provider value={STREAM_BUBBLE_ID}><BubbleAvatar color={accent} iconUrl={iconUrl} fallback={iconFallback} roleKey={roleKey} agent={agentName} /></BubbleMessageContext.Provider>}
       <div className="flex w-full min-w-0 max-w-full flex-col gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-muted-foreground/70 [overflow-wrap:anywhere]">
-          <span className="tabular-nums text-[11.5px] font-medium text-foreground">
+          <span className="text-[13px] font-semibold text-foreground">
             {agentShown}
           </span>
-          <span className="text-[10.5px] tabular-nums" suppressHydrationWarning>{nowTime()}</span>
+          <span className="text-[11px] tabular-nums" suppressHydrationWarning>{nowTime()}</span>
         </div>
         <div ref={bubbleRef} data-glass-surface={flatBubbles ? undefined : 'agent'} className={cn(
-          'chat-bubble w-full min-w-0 overflow-hidden rounded-xl rounded-tl-sm px-3.5 py-3 text-[13.5px] leading-relaxed [overflow-wrap:anywhere]',
+          'chat-bubble w-full min-w-0 overflow-hidden rounded-[var(--radius-card,var(--radius))] rounded-tl-sm px-3.5 py-3 text-[14px] leading-[1.5] [overflow-wrap:anywhere]',
           flatBubbles ? FLAT_BUBBLE_BOX : 'border border-border bg-card',
         )}>
           <StreamingMarkdown text={text} />
@@ -8452,10 +8477,10 @@ const Thinking = memo(function Thinking({
       {!compact && <BubbleMessageContext.Provider value={STREAM_BUBBLE_ID}><BubbleAvatar color={accent} iconUrl={iconUrl} fallback={iconFallback} roleKey={roleKey} agent={agentName} /></BubbleMessageContext.Provider>}
       <div className="flex w-full min-w-0 max-w-full flex-col gap-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-muted-foreground/70 [overflow-wrap:anywhere]">
-          <span className="tabular-nums text-[11.5px] font-medium text-foreground">
+          <span className="text-[13px] font-semibold text-foreground">
             {agentShown}
           </span>
-          <span className="text-[10.5px] tabular-nums" suppressHydrationWarning>{nowTime()}</span>
+          <span className="text-[11px] tabular-nums" suppressHydrationWarning>{nowTime()}</span>
         </div>
         <div className={cn(
           'inline-flex w-full min-w-0 flex-wrap items-center gap-2 rounded-xl rounded-tl-sm px-3.5 py-3 tabular-nums text-[12px] text-muted-foreground [overflow-wrap:anywhere]',
@@ -8505,7 +8530,7 @@ const LARGEUR_FIL_PLEINE = 900;
 const FIL_ETROIT = 640;
 /** Margins kept around the reading column (both sides, gutters included) while it grows with the thread. */
 const MARGES_FIL = 176;
-const COLONNE_STANDARD = 780;
+const COLONNE_STANDARD = 760;
 /** The setup composer's width (`max-w-2xl`): its conversation reads in the same column. */
 const SETUP_COLONNE = 672;
 /** `--chat-pad` steps. Whole literals: Tailwind only generates the classes it reads. */

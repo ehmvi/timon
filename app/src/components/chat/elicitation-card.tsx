@@ -337,13 +337,15 @@ export function ElicitationCard(): ReactElement | null {
   return (
     <div
       className={cn(
-        'flex flex-col gap-2.5 rounded-xl rounded-tl-sm border bg-card px-3.5 py-3 text-[13px] shadow-elev-1 transition-[border-color,box-shadow] duration-200 dark:bg-surface-2',
-        open ? 'border-[hsl(var(--warning)/0.5)]' : request.status === 'accepted' ? 'border-[hsl(var(--success)/0.5)]' : 'border-border',
+        'relative isolate flex flex-col gap-2.5 overflow-hidden rounded-[var(--radius-card,var(--radius))] rounded-tl-sm border bg-card px-3.5 py-3 text-[13px] shadow-elev-1 transition-[border-color,box-shadow] duration-200 dark:bg-surface-2',
+        open ? 'border-[hsl(var(--warning)/0.5)]' : request.status === 'accepted' ? 'border-[hsl(var(--success)/0.5)]' : 'border-border/60',
         highlighted && 'ring-2 ring-[hsl(var(--warning))] shadow-[0_0_28px_hsl(var(--warning)/0.55)]',
       )}
       data-elicitation={request.status}
       data-elicitation-mode={request.mode}
     >
+      {/* A decision still waiting for the person glows softly, as in the cockpit's Decisions column; answered, refused or expired, it goes quiet. */}
+      {open && <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[image:var(--island-lit,none)]" />}
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-2 font-medium [overflow-wrap:anywhere]">
           <ShieldQuestion className="size-3.5 shrink-0 text-[hsl(var(--warning))]" aria-hidden />

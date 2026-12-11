@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 export function ComposerTrays({ compact, wide, children }: { compact: boolean; wide: boolean; children: ReactNode }) {
   return (
     <div className={cn('composer-trays relative z-10 shrink-0', compact ? 'px-2' : 'px-[var(--chat-pad,0.375rem)]')}>
-      <div className={cn(!compact && !wide && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]')}>
+      <div className={cn(!compact && !wide && 'mx-auto max-w-[calc(var(--chat-col,760px)+48px)]')}>
         {/* One step in from the tab (`mx-3`), as the tab is from the card:
             card, tab and strip read as a stack. */}
         <div className={cn('flex min-w-0 flex-col', !compact && 'composer-trays-docked mx-6')}>

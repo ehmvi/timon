@@ -302,7 +302,7 @@ export function BasicHome() {
                 onKeyDown={onKeyDown}
                 aria-label={t('basicHome.composerLabel')}
                 placeholder={t('basicHome.composerPlaceholder', { agent: targetLabel })}
-                className="block w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+                className="block w-full resize-none bg-transparent px-1 text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground [@media_(pointer:coarse)]:text-[16px]"
               />
               <div className="mt-2 flex items-center justify-between gap-2">
                 <DropdownMenu>

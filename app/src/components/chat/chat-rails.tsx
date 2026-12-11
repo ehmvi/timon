@@ -1155,7 +1155,7 @@ export function ThreadHandles({ onChange, onReset }: {
   return (
     <div
       ref={box}
-      className="pointer-events-none relative mx-auto h-full w-[calc(100%-var(--chat-pad)*2)] max-w-[calc(var(--chat-col,780px)+48px)]"
+      className="pointer-events-none relative mx-auto h-full w-[calc(100%-var(--chat-pad)*2)] max-w-[calc(var(--chat-col,760px)+48px)]"
     >
       {handle('left')}
       {handle('right')}
