@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "프로젝트 리드는 프로젝트와 함께 움직입니다. 프로젝트를 옮기려면 워크스페이스에 놓으세요."
   },
   "chatPage": {
+    "perch": {"menuLabel": "입력창의 마스코트", "hideSession": "여기서 마스코트 숨기기", "hideAlways": "입력창에 다시 표시하지 않기", "hiddenSession": "새로고침할 때까지 마스코트 숨김", "hiddenAlways": "입력창의 마스코트를 숨겼습니다", "undo": "실행 취소"},
     "allowSession": "이 세션 동안 허용",
     "allowAlways": "항상 허용",
     "allowCovers": "적용 범위: {motif}",

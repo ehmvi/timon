@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "プロジェクトリードはプロジェクトごと移動します。プロジェクトを移動するには、ワークスペースにドロップしてください。"
   },
   "chatPage": {
+    "perch": {"menuLabel": "入力欄のマスコット", "hideSession": "ここでマスコットを隠す", "hideAlways": "入力欄に二度と表示しない", "hiddenSession": "再読み込みまでマスコットを非表示", "hiddenAlways": "入力欄のマスコットを非表示にしました", "undo": "元に戻す"},
     "allowSession": "このセッションで許可",
     "allowAlways": "常に許可",
     "allowCovers": "対象: {motif}",

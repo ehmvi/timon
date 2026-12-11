@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "O líder de um projeto leva o projeto consigo: solte-o sobre um espaço de trabalho para mover o projeto."
   },
   "chatPage": {
+    "perch": {"menuLabel": "Mascote no campo de mensagem", "hideSession": "Ocultar o mascote aqui", "hideAlways": "Nunca mais mostrar no campo de mensagem", "hiddenSession": "Mascote oculto até recarregar", "hiddenAlways": "Mascote oculto no campo de mensagem", "undo": "Desfazer"},
     "allowSession": "Permitir nesta sessão",
     "allowAlways": "Sempre permitir",
     "allowCovers": "Cobre {motif}",

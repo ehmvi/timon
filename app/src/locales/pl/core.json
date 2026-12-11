@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "Lider projektu zabiera ze sobą swój projekt: upuść go na obszar roboczy, aby przenieść projekt."
   },
   "chatPage": {
+    "perch": {"menuLabel": "Maskotka na polu wiadomości", "hideSession": "Ukryj tu maskotkę", "hideAlways": "Nigdy nie pokazuj na polu wiadomości", "hiddenSession": "Maskotka ukryta do przeładowania", "hiddenAlways": "Maskotka ukryta na polu wiadomości", "undo": "Cofnij"},
     "allowSession": "Zezwól w tej sesji",
     "allowAlways": "Zawsze zezwalaj",
     "allowCovers": "Obejmuje {motif}",

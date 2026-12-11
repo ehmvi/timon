@@ -73,6 +73,9 @@ import { QuoteSelection } from './quote-selection';
 import { ReplyStrip } from './reply-quote';
 import { NewMissionMenu, type NewMissionOptions } from './new-mission-menu';
 import { ComposerProjectMenu } from './composer-project-menu';
+import { ComposerPerch } from './composer-perch';
+import type { AgentIdentity } from '@/components/agent-avatar';
+import type { MascotState } from '@/components/mascot/mascot-states';
 import { isModuleOn, isWidgetSurfaceAllowed, isZoneVisible, useCapabilities, type Capabilities } from '@/lib/capabilities';
 import { fetchTerminalStatus, openConversationTerminal } from '@/lib/terminal-web';
 import { backendLabel, capabilitiesFor, isAccountInstance, nativeCompactFor, useBackendCatalog, type BackendName } from '@/lib/backends';
@@ -181,6 +184,12 @@ export type ChatComposerValue = {
   onNewConversation: () => void;
   /** The project's agents the New button offers instead (TODO #344). */
   newMission?: NewMissionOptions | null;
+  /** The agent's head as the chat resolved it: the perched mascot shows only
+   *  when it is a mascot. Absent: no perch. */
+  face?: AgentIdentity | null;
+  /** The conversation's own mascot state, which the chat knows better than
+   *  the agent-wide store. */
+  faceState?: MascotState;
 };
 
 const ChatComposerContext = createContext<ChatComposerValue | null>(null);
@@ -293,6 +302,9 @@ function ChatComposer() {
     if (!el) return;
     return observeTextareaWidth(el, COMPOSER_MAX_HEIGHT);
   }, [taRef]);
+  // Read before the early return: whether the strip above the card has
+  // anything to hold decides where the New button goes.
+  const header = useComposerHeaderState(c?.agent ?? null, c ? (c.missionCwd ?? c.agent.cwd ?? null) : null);
   if (!c) return null;
   const {
     agent, liveStats, currentMissionId, pendingModelOverride, pendingBackendOverride,
@@ -351,14 +363,21 @@ function ChatComposer() {
       // touched the cell's coloured outline.
       dense ? "px-1.5 pb-1.5" : "px-[var(--chat-pad,0.375rem)] pb-1.5 md:pb-3 lg:pb-4",
     )}>
-      <ComposerHeader
-        agent={agent}
-        cwd={missionCwd ?? agent.cwd ?? null}
-        compact={dense}
-        narrow={narrow}
-        onNewConversation={onNewConversation}
-        newMission={newMission}
-      />
+      {/* Header, card and perch share one box: the card's width, and a top
+        * edge the perched mascot stands on. */}
+      <div className={cn('relative', !dense && !narrow && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]')}>
+      {/* Before the header and the card, under them: they hide its lower part. */}
+      <ComposerPerch identity={c.face} dense={dense} state={c.faceState} />
+      {!header.empty && (
+        <ComposerHeader
+          agent={agent}
+          cwd={missionCwd ?? agent.cwd ?? null}
+          compact={dense}
+          state={header}
+          onNewConversation={onNewConversation}
+          newMission={newMission}
+        />
+      )}
       <div
         onDragOver={(e) => {
           // Only a file drag arms the overlay: dragging selected text inside
@@ -385,24 +404,23 @@ function ChatComposer() {
         dense
           ? "bg-transparent"
           : cn(
-              "rounded-2xl bg-card p-1.5 pl-2 md:p-2 md:pl-3",
+              // The island radius of the charter (20px under Timon). A theme
+              // without it derives one from its own radius, so Graphite's
+              // zero stays a sharp corner.
+              "rounded-[var(--radius-island,calc(var(--radius)*2))] bg-card p-1.5 pl-2 shadow-elev-2 md:p-2 md:pl-3",
               // On a phone the card stood flush with the screen edges, its
               // rounded corners and border cut off: a small inset frames it.
               "max-sm:mx-2 max-sm:mb-[max(8px,env(safe-area-inset-bottom))]",
-              // As wide as the thread's scroller (column + its 24px gutters):
-              // its scrollbar then sits INSIDE the composer's edges, not out in
-              // the margin beside it.
-              !narrow && "mx-auto max-w-[calc(var(--chat-col,780px)+48px)]",
               // Borderless keeps a TRANSPARENT border rather than none:
               // dropping the 1px would move the whole input by one pixel
               // the moment the option is ticked.
               appearance.showInputBorder
-                ? "border border-border focus-within:border-primary/50"
+                ? "border border-border/60 focus-within:border-primary/40"
                 : "border border-transparent",
             ),
       )}>
     {dragging && (
-      <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-primary/60 bg-primary/5">
+      <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center rounded-[inherit] border-2 border-dashed border-primary/60 bg-primary/5">
         <span className="text-xs font-medium text-primary">{i18n('chatPage.dropToAttach')}</span>
       </div>
     )}
@@ -573,6 +591,10 @@ function ChatComposer() {
       * permissions) as pills. Right: what acts on the message, gathered
       * around the send button. */}
     <div className="flex items-center justify-between gap-2 pt-1">
+      {/* The pills give way, never the tools: on a phone they fold to their
+        * icons and, if that is not enough, scroll sideways under the tools
+        * instead of running into them. */}
+      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
       <ComposerSettingsPills
         agent={agent}
         liveStats={liveStats}
@@ -588,7 +610,8 @@ function ChatComposer() {
         reasoningEffort={pendingReasoningEffort ?? missionReasoningEffort}
         onReasoningEffort={applyReasoningEffort}
       />
-      <div className="flex shrink-0 items-center gap-0.5">
+      </div>
+      <div className={cn('flex shrink-0 items-center gap-0.5', header.empty && 'group/composer-bar')}>
         {recording && (
           <div
             className="mr-1 flex h-8 items-center gap-2 rounded-full bg-destructive/10 px-2.5 text-xs font-medium text-destructive"
@@ -652,6 +675,21 @@ function ChatComposer() {
             thinking={thinking}
             compact={dense}
           />
+        )}
+        {/* No strip above the card: its two gestures move here rather than
+          * keep an empty bar for them. */}
+        {header.empty && <ChatAppearanceButton compact={dense} />}
+        {header.empty && (
+          <NewMissionMenu current={agent.name} options={newMission} onNew={onNewConversation}>
+            <button
+              type="button"
+              className={ICON_BUTTON}
+              title={i18n('agentChat.newConversation')}
+              aria-label={i18n('agentChat.newConversation')}
+            >
+              <SquarePen className="size-4" />
+            </button>
+          </NewMissionMenu>
         )}
         {/* The explanation sits on a wrapper: a disabled button gets no hover
           * in every browser, so its own title may never show. */}
@@ -731,6 +769,7 @@ function ChatComposer() {
         await addAnyFiles(files);
       }}
     />
+      </div>
       </div>
       {/* Usage ceilings — slid behind the composer's bottom edge
         * (negative margin, z-index under the pill): reads as a
@@ -827,10 +866,34 @@ function SlashPopup({
  * the backend catalog. */
 let terminalEnabledCache: boolean | null = null;
 let builtInTerminalCache: boolean | null = null;
+/** The reads in flight: the header and its button both ask, one request answers. */
+let terminalEnabledRead: Promise<boolean> | null = null;
+let builtInTerminalRead: Promise<boolean> | null = null;
 
 export function resetTerminalEnabledCacheForTests(): void {
   terminalEnabledCache = null;
   builtInTerminalCache = null;
+  terminalEnabledRead = null;
+  builtInTerminalRead = null;
+}
+
+/**
+ * Which terminal the button opens, or null when it shows none: the built-in
+ * one first, else the native one, each behind its own switch.
+ */
+function useTerminalMode(cwd: string | null): 'built-in' | 'native' | null {
+  const caps = useCapabilities();
+  const builtIn = useBuiltInTerminal(isModuleOn(caps, '@timon/terminal-web'));
+  const terminalEnabled = useTerminalEnabled();
+  if (!cwd) return null;
+  // Double condition, two directions: `terminalEnabled` says the machine
+  // has a graphical session, the zone says the user wants the button. A
+  // `ui.hidden` containing `chat.terminal` removes it even on a capable
+  // machine.
+  const zoneHidden = Boolean(caps?.ui.hidden.includes('chat.terminal'));
+  if (builtIn && !zoneHidden) return 'built-in';
+  if (terminalEnabled && isZoneVisible(caps, 'chat.terminal')) return 'native';
+  return null;
 }
 
 /**
@@ -844,15 +907,7 @@ export function TerminalButton({ cwd, agent, small = false }: {
   /** The composer header's size, smaller than a toolbar button. */
   small?: boolean;
 }) {
-  const caps = useCapabilities();
-  const builtIn = useBuiltInTerminal(isModuleOn(caps, '@timon/terminal-web'));
-  const terminalEnabled = useTerminalEnabled();
-  // Double condition, two directions: `terminalEnabled` says the machine
-  // has a graphical session, the zone says the user wants the button. A
-  // `ui.hidden` containing `chat.terminal` removes it even on a capable
-  // machine.
-  const terminalZone = isZoneVisible(caps, 'chat.terminal');
-  const zoneHidden = Boolean(caps?.ui.hidden.includes('chat.terminal'));
+  const mode = useTerminalMode(cwd);
   const [busy, setBusy] = useState(false);
 
   async function openTerminal() {
@@ -880,9 +935,9 @@ export function TerminalButton({ cwd, agent, small = false }: {
     }
   }
 
-  if (!cwd) return null;
+  if (!cwd || !mode) return null;
 
-  if (builtIn && !zoneHidden) {
+  if (mode === 'built-in') {
     return (
       <button
         type="button"
@@ -895,8 +950,6 @@ export function TerminalButton({ cwd, agent, small = false }: {
       </button>
     );
   }
-
-  if (!terminalEnabled || !terminalZone) return null;
 
   return (
     // `hidden sm:inline-flex`: the window opens on the TIMON machine, not
@@ -925,12 +978,16 @@ function useBuiltInTerminal(moduleOn: boolean): boolean {
   useEffect(() => {
     if (!moduleOn || builtInTerminalCache !== null || !later) return;
     let alive = true;
-    void fetchTerminalStatus()
-      .then((status) => {
-        builtInTerminalCache = status.enabled;
-        if (alive) setEnabled(status.enabled);
-      })
-      .catch(() => { /* silent orchestrator: fall back to the native button */ });
+    builtInTerminalRead ??= fetchTerminalStatus().then((status) => {
+      builtInTerminalCache = status.enabled;
+      return status.enabled;
+    });
+    void builtInTerminalRead
+      .then((value) => { if (alive) setEnabled(value); })
+      .catch(() => {
+        // Silent orchestrator: fall back to the native button, ask again later.
+        builtInTerminalRead = null;
+      });
     return () => { alive = false; };
   }, [moduleOn, later]);
   return moduleOn && enabled;
@@ -944,14 +1001,17 @@ function useTerminalEnabled(): boolean {
   useEffect(() => {
     if (terminalEnabledCache !== null || !later) return;
     let alive = true;
-    void fetch('/api/ui/terminal', { cache: 'no-store' })
+    terminalEnabledRead ??= fetch('/api/ui/terminal', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         terminalEnabledCache = Boolean(j?.enabled);
-        if (alive) setEnabled(terminalEnabledCache);
-      })
+        return terminalEnabledCache;
+      });
+    void terminalEnabledRead
+      .then((value) => { if (alive) setEnabled(value); })
       .catch(() => {
-        /* silent orchestrator: no button, no error shown */
+        // Silent orchestrator: no button, no error shown, ask again later.
+        terminalEnabledRead = null;
       });
     return () => { alive = false; };
   }, [later]);
@@ -965,13 +1025,14 @@ const ICON_BUTTON = 'grid size-8 shrink-0 place-items-center rounded-full text-m
 const HEADER_BUTTON = 'grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground';
 
 /**
- * A setting pill at the foot of the composer. The tint is the foreground at a
- * low alpha rather than a palette colour: lighter than the card on a dark
- * theme, darker on a light one, with no rule per theme.
+ * A setting pill at the foot of the composer: the charter's well, a step up
+ * on hover. A theme without the well falls back to the foreground at a low
+ * alpha, lighter than the card on a dark theme and darker on a light one. The
+ * control radius follows the theme: a pill under Timon, square under Graphite.
  */
 export function composerPillClass(compact: boolean): string {
   return cn(
-    'flex min-w-0 items-center gap-1.5 rounded-full bg-foreground/[0.06] text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50 data-[state=open]:bg-foreground/[0.12]',
+    'flex min-w-0 items-center gap-1.5 rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-[var(--well,hsl(var(--foreground)/0.06))] text-foreground transition-colors hover:bg-[hsl(var(--surface-4,var(--secondary)))] disabled:opacity-50 data-[state=open]:bg-[hsl(var(--surface-4,var(--secondary)))]',
     compact ? 'h-6 px-2 text-[10.5px]' : 'h-7 px-2.5 text-[11.5px]',
   );
 }
@@ -985,7 +1046,7 @@ export function SendButton({ onClick, disabled, label }: { onClick: () => void; 
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="ml-1 grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_hsl(var(--primary)/0.7)] transition-[background-color,opacity] hover:bg-primary/90 disabled:pointer-events-none disabled:bg-foreground/[0.12] disabled:text-muted-foreground disabled:shadow-none"
+      className="ml-1 grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-40"
     >
       <ArrowUp className="size-4" strokeWidth={2.5} />
     </button>
@@ -1000,6 +1061,45 @@ export function composerGitAllowed(caps: Capabilities | null): boolean {
   return isModuleOn(caps, '@timon/git') && isWidgetSurfaceAllowed(caps, '@timon/git', 'branches');
 }
 
+/** What the strip above the card would hold, read once by the composer. */
+type ComposerHeaderState = {
+  gitSlug: string | null;
+  git: ReturnType<typeof useGit<'agent'>>['data'];
+  /** The branch picker shows: a repository, and the switch on. */
+  branch: boolean;
+  /** Nothing but the New button would be left in it. */
+  empty: boolean;
+};
+
+/**
+ * Reads what the strip above the card holds: the project, the cwd's Git branch
+ * and the terminal. With none of them the strip is not drawn and its New
+ * button joins the toolbar: 32px of an empty bar bought nothing. Callable with
+ * no agent (outside the chat), so the composer can read it before its early
+ * return.
+ */
+function useComposerHeaderState(agent: Agent | null, cwd: string | null): ComposerHeaderState {
+  const appearance = useChatAppearance();
+  // The cwd's branch comes from the shared Git store: a checkout in the Git
+  // panel, a push or the end of a turn refreshes it with the panels. Nothing
+  // is asked while `@timon/git` is off (step 5.9.5: the route belongs to that
+  // module) or before the conversation has loaded (`lib/load-priority.ts`).
+  const gitOn = composerGitAllowed(useCapabilities());
+  const later = useAfterConversation();
+  // Same derivation as the chat's Git widget: the picker reads its keys.
+  const gitSlug = agent ? projectSlugOf(agent.project, agent.name) : null;
+  // Read with the project: the picker must know whether the agent's folder
+  // is that project's repository before it offers to switch its branches.
+  const git = useGit('agent', agent && gitOn && later ? agentGitId(agent.name, gitSlug) : null).data;
+  const terminal = useTerminalMode(cwd) !== null;
+  // No repository, no branch: a null branch alone reads as a detached HEAD.
+  const branch = Boolean(appearance.showBranch && git && git.repo !== false);
+  // Only a project the agent declares: the name prefix guess is good enough
+  // for a Git key, not for a title shown to the user.
+  const project = Boolean(agent?.project);
+  return { gitSlug, git, branch, empty: !project && !branch && !terminal };
+}
+
 /**
  * The strip tucked behind the top of the composer: where the conversation
  * runs, and the gestures about that place rather than about the message.
@@ -1009,75 +1109,61 @@ export function composerGitAllowed(caps: Capabilities | null): boolean {
  *   moved out of the toolbar so that the toolbar keeps the message's own
  *   actions beside the send.
  * Like the usage strip below, it slides under the card (negative margin, lower
- * z-index): it reads as a tab of the input, not as a bar of its own.
+ * z-index): it reads as a tab of the input, not as a bar of its own. Drawn
+ * only when it holds something (`useComposerHeaderState`).
  */
 function ComposerHeader({
   agent,
   cwd,
   compact,
-  narrow,
+  state,
   onNewConversation,
   newMission,
 }: {
   agent: Agent;
   cwd: string | null;
   compact: boolean;
-  narrow: boolean;
+  state: ComposerHeaderState;
   onNewConversation: () => void;
   newMission?: NewMissionOptions | null;
 }) {
   const appearance = useChatAppearance();
-  // The cwd's branch comes from the shared Git store: a checkout in the Git
-  // panel, a push or the end of a turn refreshes it with the panels. Nothing
-  // is asked while `@timon/git` is off (step 5.9.5: the route belongs to that
-  // module) or before the conversation has loaded (`lib/load-priority.ts`).
-  const gitOn = composerGitAllowed(useCapabilities());
-  const later = useAfterConversation();
-  // Same derivation as the chat's Git widget: the picker reads its keys.
-  const gitSlug = projectSlugOf(agent.project, agent.name);
-  // Read with the project: the picker must know whether the agent's folder
-  // is that project's repository before it offers to switch its branches.
-  const g = useGit('agent', gitOn && later ? agentGitId(agent.name, gitSlug) : null).data;
-
   return (
-    <div className={cn(!compact && !narrow && 'mx-auto max-w-[calc(var(--chat-col,780px)+48px)]')}>
-      <div className={cn(
-        'group/composer-bar relative z-0 flex items-center justify-between gap-2 tabular-nums text-muted-foreground',
-        compact
-          ? 'px-1 pb-1 pt-0.5 text-[9.5px]'
-          : cn(
-              'mx-3 -mb-3 rounded-t-xl bg-foreground/[0.05] px-3 pb-[1.125rem] pt-1.5 text-[11.5px]',
-              // Outlined with the card, a shade softer than its edge. Its foot
-              // hides under the card, so the two outlines never double.
-              appearance.showInputBorder ? 'border border-border/60' : 'border border-transparent',
-            ),
-      )}>
-        <div className="flex min-w-0 items-center gap-1.5">
-          {/* Only a project the agent declares: the name prefix guess is good
-            * enough for a Git key, not for a title shown to the user. */}
-          <ComposerProjectMenu project={agent.project ?? null} />
-        </div>
-        <div className="flex min-w-0 shrink items-center gap-1">
-          {/* Shown under the pointer, and always while the layout is being
-            * edited. The same switches stay in the topbar's Customize
-            * interface menu. */}
-          <ChatAppearanceButton compact={compact} />
-          {/* No repository, no branch: a null branch alone reads as a detached HEAD. */}
-          {appearance.showBranch && g && g.repo !== false && (
-            <GitBranchPicker slug={gitSlug} info={g} cwd={agent.cwd} compact={compact} />
-          )}
-          <TerminalButton cwd={cwd} agent={agent} small />
-          <NewMissionMenu current={agent.name} options={newMission} onNew={onNewConversation}>
-            <button
-              type="button"
-              className={HEADER_BUTTON}
-              title={i18n('agentChat.newConversation')}
-              aria-label={i18n('agentChat.newConversation')}
-            >
-              <SquarePen className="size-3.5" />
-            </button>
-          </NewMissionMenu>
-        </div>
+    <div className={cn(
+      'group/composer-bar relative z-0 flex items-center justify-between gap-2 tabular-nums text-muted-foreground',
+      compact
+        ? 'px-1 pb-1 pt-0.5 text-[9.5px]'
+        : cn(
+            // The card's tab: the card radius of the theme on top, so Graphite
+            // keeps it square, and the first surface step under the card.
+            'mx-3 -mb-3 rounded-t-[var(--radius-card,var(--radius))] bg-[hsl(var(--surface-1,var(--muted)))] px-3 pb-[1.125rem] pt-1.5 text-[11.5px]',
+            // Outlined with the card, a shade softer than its edge. Its foot
+            // hides under the card, so the two outlines never double.
+            appearance.showInputBorder ? 'border border-border/60' : 'border border-transparent',
+          ),
+    )}>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <ComposerProjectMenu project={agent.project ?? null} />
+      </div>
+      <div className="flex min-w-0 shrink items-center gap-1">
+        {/* Shown under the pointer, and always while the layout is being
+          * edited. The same switches stay in the topbar's Customize
+          * interface menu. */}
+        <ChatAppearanceButton compact={compact} />
+        {state.branch && state.git && (
+          <GitBranchPicker slug={state.gitSlug} info={state.git} cwd={agent.cwd} compact={compact} />
+        )}
+        <TerminalButton cwd={cwd} agent={agent} small />
+        <NewMissionMenu current={agent.name} options={newMission} onNew={onNewConversation}>
+          <button
+            type="button"
+            className={HEADER_BUTTON}
+            title={i18n('agentChat.newConversation')}
+            aria-label={i18n('agentChat.newConversation')}
+          >
+            <SquarePen className="size-3.5" />
+          </button>
+        </NewMissionMenu>
       </div>
     </div>
   );
@@ -1205,7 +1291,7 @@ function ComposerSettingsPills({
           >
             {/* The model's logo says which vendor is answering. */}
             <BrandMark slug={effModel} className={cn('shrink-0', compact ? 'size-3' : 'size-3.5')} />
-            <span className="block min-w-0 truncate">{llmLabel}</span>
+            <span className="block min-w-0 truncate max-sm:max-w-[7rem]">{llmLabel}</span>
             <AccountStateBadge backend={effEntry} />
             {!currentMissionId && hasOverride && (
               <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />

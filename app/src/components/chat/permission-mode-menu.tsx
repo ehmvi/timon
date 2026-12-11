@@ -158,7 +158,8 @@ export function PermissionModeMenu({
           type="button"
           disabled={busy}
           data-testid="permission-mode-trigger"
-          title={i18n('chatPage.permMode.title')}
+          // The label folds away on a phone: the title and the name keep it.
+          title={`${i18n('chatPage.permMode.title')}\n${permissionModeLabel(state.mode)}`}
           aria-label={i18n('chatPage.permMode.ariaLabel', { mode: permissionModeLabel(state.mode) })}
           className={cn(
             'flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-muted/60 disabled:opacity-50',
@@ -167,7 +168,7 @@ export function PermissionModeMenu({
           )}
         >
           <Icon aria-hidden className={cn('shrink-0', compact ? 'size-3' : 'size-3.5')} />
-          <span className="truncate">{busy ? '…' : permissionModeLabel(state.mode)}</span>
+          <span className={cn('truncate max-sm:sr-only', compact && 'max-w-[6rem]')}>{busy ? '…' : permissionModeLabel(state.mode)}</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-64">

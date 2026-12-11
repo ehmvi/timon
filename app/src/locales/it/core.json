@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "Il responsabile di un progetto porta con sé il suo progetto: rilascialo su un'area di lavoro per spostare il progetto."
   },
   "chatPage": {
+    "perch": {"menuLabel": "Mascotte sul campo del messaggio", "hideSession": "Nascondi la mascotte qui", "hideAlways": "Non mostrarla mai più", "hiddenSession": "Mascotte nascosta fino al ricaricamento", "hiddenAlways": "Mascotte nascosta sul campo del messaggio", "undo": "Annulla"},
     "allowSession": "Consenti per questa sessione",
     "allowAlways": "Consenti sempre",
     "allowCovers": "Copre {motif}",

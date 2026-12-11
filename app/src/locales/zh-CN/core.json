@@ -1985,6 +1985,7 @@
     "dropLeadsProject": "项目负责人与其项目一同移动：将其拖放到工作区上即可移动项目。"
   },
   "chatPage": {
+    "perch": {"menuLabel": "输入框上的吉祥物", "hideSession": "在此隐藏吉祥物", "hideAlways": "不再在输入框上显示", "hiddenSession": "吉祥物已隐藏，直到重新加载", "hiddenAlways": "已在输入框上隐藏吉祥物", "undo": "撤销"},
     "allowSession": "在本会话中允许",
     "allowAlways": "始终允许",
     "allowCovers": "适用于 {motif}",

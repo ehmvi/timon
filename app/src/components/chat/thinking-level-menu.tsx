@@ -51,10 +51,11 @@ export function ThinkingLevelMenu({
           type="button"
           disabled={busy}
           data-testid="thinking-level-trigger"
-          title={i18n('chatPage.reasoningLevelTitle')}
+          title={`${i18n('chatPage.reasoningLevelTitle')}\n${label}`}
           className={className}
         >
-          <ThinkingLevelLabel label={label} explicit={!!known} afterModel={false} compact={compact} />
+          {/* On a phone the pill folds to its icon; the level stays in the title. */}
+          <ThinkingLevelLabel label={label} explicit={!!known} afterModel={false} compact={compact} labelClassName="max-sm:sr-only" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="min-w-44">

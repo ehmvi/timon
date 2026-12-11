@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "De leider van een project neemt zijn project mee: zet hem neer op een werkruimte om het project te verplaatsen."
   },
   "chatPage": {
+    "perch": {"menuLabel": "Mascotte op het berichtveld", "hideSession": "Mascotte hier verbergen", "hideAlways": "Nooit meer tonen op het berichtveld", "hiddenSession": "Mascotte verborgen tot herladen", "hiddenAlways": "Mascotte verborgen op het berichtveld", "undo": "Ongedaan maken"},
     "allowSession": "Toestaan voor deze sessie",
     "allowAlways": "Altijd toestaan",
     "allowCovers": "Omvat {motif}",

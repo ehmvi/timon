@@ -1955,6 +1955,7 @@
     "dropLeadsProject": "Die Leitung eines Projekts nimmt ihr Projekt mit: Lege sie auf einem Arbeitsbereich ab, um das Projekt zu verschieben."
   },
   "chatPage": {
+    "perch": {"menuLabel": "Maskottchen auf dem Eingabefeld", "hideSession": "Maskottchen hier ausblenden", "hideAlways": "Nie mehr auf dem Eingabefeld zeigen", "hiddenSession": "Maskottchen bis zum Neuladen ausgeblendet", "hiddenAlways": "Maskottchen auf dem Eingabefeld ausgeblendet", "undo": "Rückgängig"},
     "allowSession": "Für diese Sitzung erlauben",
     "allowAlways": "Immer erlauben",
     "allowCovers": "Deckt {motif} ab",

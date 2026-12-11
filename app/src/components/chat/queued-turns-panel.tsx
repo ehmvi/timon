@@ -17,8 +17,11 @@ export type QueuedTurnsActions = {
   onClear: () => void;
 };
 
+/** The theme's control radius: round under Timon, square under Graphite. */
 const iconButton =
-  'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)))] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40';
+const textButton =
+  'rounded-[var(--radius-control,calc(var(--radius)*0.8))] px-1.5 py-0.5 transition-colors hover:bg-[var(--well,hsl(var(--muted)))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The messages written while the agent works, waiting for its turn to end.
@@ -59,10 +62,13 @@ export function QueuedTurnsPanel({
     <section
       aria-label={i18n('queuedTurns.title', { count: turns.length })}
       data-queued-turns=""
-      className={cn(composerTrayClass(compact), 'bg-muted/30 px-2 py-1.5')}
+      // Opaque like the other strips: the thread must not show through.
+      className={cn(composerTrayClass(compact), 'border-border/60 bg-card px-2 py-1.5')}
     >
       <div className="flex items-center justify-between gap-2 px-1 pb-1">
-        <h3 className="text-xs font-medium text-muted-foreground">
+        <h3 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          {/* Waiting on the turn in progress: the working state's dot. */}
+          <span className="size-1.5 shrink-0 rounded-full bg-[hsl(var(--state-working,var(--primary)))]" aria-hidden="true" />
           {i18n('queuedTurns.title', { count: turns.length })}
         </h3>
         {confirmClear ? (
@@ -70,7 +76,7 @@ export function QueuedTurnsPanel({
             <span className="text-muted-foreground">{i18n('queuedTurns.clearConfirm')}</span>
             <button
               type="button"
-              className="rounded-md px-1.5 py-0.5 text-destructive hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(textButton, 'text-destructive')}
               onClick={() => {
                 setConfirmClear(false);
                 actions.onClear();
@@ -80,7 +86,7 @@ export function QueuedTurnsPanel({
             </button>
             <button
               type="button"
-              className="rounded-md px-1.5 py-0.5 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(textButton, 'text-muted-foreground')}
               onClick={() => setConfirmClear(false)}
             >
               {i18n('queuedTurns.clearNo')}
@@ -89,7 +95,7 @@ export function QueuedTurnsPanel({
         ) : (
           <button
             type="button"
-            className="rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(textButton, 'text-xs text-muted-foreground hover:text-foreground')}
             onClick={() => setConfirmClear(true)}
           >
             {i18n('queuedTurns.clearAll')}
@@ -100,7 +106,7 @@ export function QueuedTurnsPanel({
         {turns.map((turn, index) => {
           const attachments = turn.imgs.length + turn.files.length;
           return (
-            <li key={turn.id} data-queued-turn={turn.id} className="flex items-start gap-1 rounded-md px-1 py-1">
+            <li key={turn.id} data-queued-turn={turn.id} className="flex items-start gap-1 px-1 py-1">
               <div className="min-w-0 flex-1">
                 {turn.reply && (
                   <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
@@ -114,7 +120,7 @@ export function QueuedTurnsPanel({
                     value={draft}
                     rows={2}
                     aria-label={i18n('queuedTurns.editLabel')}
-                    className="w-full resize-none rounded-md bg-background px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media_(pointer:coarse)]:text-[16px]"
+                    className="w-full resize-none rounded-[var(--radius-card,var(--radius))] bg-[var(--well,hsl(var(--background)))] px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media_(pointer:coarse)]:text-[16px]"
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {

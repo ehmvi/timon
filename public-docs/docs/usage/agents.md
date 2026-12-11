@@ -201,6 +201,8 @@ When an agent's head is its mascot, the mascot shows what the agent is doing, wh
 | Happy, briefly | The agent just finished its turn. |
 | Celebrating, briefly | One of the agent's tasks was just marked done. |
 
+In a chat, the mascot also perches on the top edge of the message field, its head above the edge, following the conversation's state. It never takes a click and steps aside when a strip (a running tool, queued messages, delegated missions) sits above the field. It is not shown in a dense Multichat cell or on a screen narrower than 360px. Right-click it to hide it: **Hide mascot here** hides it until you reload the page, **Never show on composer** hides it in this browser for good; the message that confirms either one has an **Undo** button.
+
 Menus and long lists show the mascot's plain look, without its state. A mascot that is off screen, or whose agent is asleep, does not move.
 
 To keep the mascots still, turn off **Settings → Appearance → Animate mascots**: they still show their state with their eyes, without moving. If your system asks to reduce motion, mascots never move, whatever this setting says.

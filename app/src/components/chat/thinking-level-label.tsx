@@ -15,6 +15,7 @@ export function ThinkingLevelLabel({
   explicit,
   afterModel,
   compact = false,
+  labelClassName,
 }: {
   label: string;
   /** A level was chosen, rather than the model's default. */
@@ -22,6 +23,8 @@ export function ThinkingLevelLabel({
   /** The model's name precedes it in the same button. */
   afterModel: boolean;
   compact?: boolean;
+  /** Wraps the level's text, for a caller that folds it on narrow screens. */
+  labelClassName?: string;
 }) {
   return (
     <span className={cn(
@@ -34,7 +37,7 @@ export function ThinkingLevelLabel({
         aria-label={i18n('chatPage.thinkingLevelIcon')}
         className={compact ? 'size-3' : 'size-3.5'}
       />
-      {label}
+      {labelClassName ? <span className={labelClassName}>{label}</span> : label}
     </span>
   );
 }

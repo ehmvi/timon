@@ -6773,6 +6773,8 @@ export function ChatClient({
               stopTurn,
               onNewConversation: newConversation,
               newMission,
+              face,
+              faceState,
             }}
           />
         </div>

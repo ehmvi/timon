@@ -1768,6 +1768,7 @@
     "orgRootDrop": "Drop here to put an agent back under its default manager", "mainSeatEmpty": "No main orchestrator", "mainSeatEmptyHint": "Agents without a manager stay at the root until an agent holds the seat. From a terminal: `timon agent set-main <name>`.", "mainSeatNoCandidate": "No agent can hold the seat: give the orchestrator role to an agent without a project.", "mainSeatSet": "Set {name} as main orchestrator"
   },
   "chatPage": {
+    "perch": {"menuLabel": "Mascot on the composer", "hideSession": "Hide mascot here", "hideAlways": "Never show on composer", "hiddenSession": "Mascot hidden until you reload", "hiddenAlways": "Mascot hidden on the composer", "undo": "Undo"},
     "allowSession": "Allow for this session",
     "allowAlways": "Always allow",
     "allowCovers": "Covers {motif}",

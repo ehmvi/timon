@@ -177,6 +177,13 @@
     border-bottom-width: 0;
   }
 
+  /* A strip above the composer fills the space the perched mascot rises
+   * into (`composer-perch.tsx`): the mascot steps aside rather than stand
+   * over a strip's buttons. */
+  .composer-trays:has(.composer-tray) ~ * .composer-perch {
+    display: none;
+  }
+
   /* The bubble a reply's quote leads back to: a short glow of the accent,
    * which fades by itself (`reply-quote.tsx`). */
   .chat-msg-flash {
