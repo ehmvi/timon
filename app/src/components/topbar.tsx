@@ -61,6 +61,8 @@ export function TopBar({
   //
   // The cards in it may shrink (`min-w-0`), unlike on the right-hand line: the
   // strip scrolls sideways inside its card instead of pushing the controls off.
+  // Centred from md up only: on a phone the zone is a row of its own, where a
+  // lone centred tab floated in an empty bar; there it starts under the logo.
   const centerZone = (
     <WidgetZone
       zone={TOPBAR_CENTER_ZONE}
@@ -68,7 +70,7 @@ export function TopBar({
       orientation="horizontal"
       hideWhenEmpty
       label={t('layout.topbarCenterWidgets')}
-      className="flex h-full min-w-0 flex-1 items-center justify-center [&>.widget-frame>.widget-content]:min-w-0 [&>.widget-frame]:min-w-0 [&>.widget-frame]:shrink"
+      className="flex h-full min-w-0 flex-1 items-center justify-start md:justify-center [&>.widget-frame>.widget-content]:min-w-0 [&>.widget-frame]:min-w-0 [&>.widget-frame]:shrink"
     />
   );
 
@@ -257,7 +259,7 @@ export function TopBar({
       <div
         ref={rowRef}
         className={cn(
-          'timon-topbar-agents flex min-h-[44px] items-center bg-chrome px-2 pb-1.5 pt-0.5 empty:hidden md:hidden',
+          'timon-topbar-agents flex min-h-[44px] items-center bg-chrome px-3 pb-1.5 pt-0.5 empty:hidden md:hidden',
           !editing && '[&:not(:has([data-agent-tab],[data-project-tab]))]:hidden',
         )}
       >

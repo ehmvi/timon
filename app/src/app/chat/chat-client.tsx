@@ -6645,7 +6645,7 @@ export function ChatClient({
               {(rails.left.visible || accesMissions) && (
                 // This strip sits in the column's flow, past its nav padding:
                 // adding `--timon-nav-w` again pushed the buttons 56px in on desktop.
-                <div className="absolute bottom-1 left-1.5 flex gap-1">
+                <div className="absolute bottom-2 left-3 flex gap-1.5">
                   {rails.left.visible && (
                     <DeclencheurPanneau
                       cible="chat-panel-left"
@@ -6669,7 +6669,7 @@ export function ChatClient({
                 </div>
               )}
               {rails.right.visible && (
-                <div className="absolute bottom-1 right-1.5 md:right-[calc(var(--timon-island-gap)+6px)]">
+                <div className="absolute bottom-2 right-3 md:right-[calc(var(--timon-island-gap)+12px)]">
                   <DeclencheurPanneau
                     cible="chat-panel-right"
                     label={i18n('chatPage.openRightColumn')}
@@ -8506,8 +8506,9 @@ function DeclencheurPanneau({ cible, label, ouvert, onClick, children }: {
   onClick: () => void;
   children: React.ReactNode;
 }) {
-  // A faint chip fill, like the composer's controls: bare icons floating
-  // over the thread's last line looked stray rather than like buttons.
+  // The well fill and control radius of the composer's own controls, so the
+  // trigger reads as one of them (a pill under Timon, square under Graphite)
+  // rather than a bare icon floating over the thread's last line.
   return (
     <button
       type="button"
@@ -8516,7 +8517,7 @@ function DeclencheurPanneau({ cible, label, ouvert, onClick, children }: {
       aria-expanded={ouvert}
       aria-controls={cible}
       onClick={onClick}
-      className="grid size-7 shrink-0 place-items-center rounded-md bg-foreground/[0.05] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.08] hover:text-foreground"
+      className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-[var(--well,hsl(var(--foreground)/0.05))] text-muted-foreground/80 transition-colors hover:bg-[hsl(var(--surface-3,var(--muted)))] hover:text-foreground"
     >
       {children}
     </button>

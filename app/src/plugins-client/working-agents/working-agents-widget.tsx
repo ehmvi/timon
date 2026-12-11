@@ -383,7 +383,7 @@ export function WorkingAgentsWidget({ orientation = 'vertical', compact = false,
             className="flex min-w-0 touch-pan-x items-center overflow-x-auto overscroll-x-contain py-1 scrollbar-none"
             style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
           >
-            <div ref={track} data-working-agents="chip" className="relative mx-auto flex w-max items-center gap-1 md:gap-1.5" {...reorder}>{content}{dropLine}</div>
+            <div ref={track} data-working-agents="chip" className="relative flex md:mx-auto w-max items-center gap-1 md:gap-1.5" {...reorder}>{content}{dropLine}</div>
           </div>
           {overflow.start && (
             <button type="button" tabIndex={-1} aria-hidden data-strip-scroll="start" onClick={() => scrollBy(-1)} className={cn(chevron, 'left-0')}>
