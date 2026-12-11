@@ -58,6 +58,7 @@ import { NavFooter } from '@/components/nav-footer';
 import { SearchTrigger } from '@/components/search-box/search-trigger';
 import { WidgetZone } from '@/components/widget-host/widget-zone';
 import { t } from '@/lib/i18n';
+import { TOGGLE_SIDEBAR_EVENT } from '@/lib/keys';
 
 // No entry list left in this file since U.10: every row of the rail — the
 // main group, the divider, the secondary group — is a `nav.item` registered
@@ -209,6 +210,27 @@ export function VerticalNav({
 
   // The row also holds the hidden pages: a write keeps every field it does not change.
   function togglePin() { updateNav((prev) => ({ ...(prev && typeof prev === 'object' ? prev : {}), pinned: !pinned })); }
+
+  // Mod+B and the search box's "Hide or show the sidebar": the rail pins or
+  // folds, an open drawer closes. The event is cancelled only when the rail
+  // answered, so a closed phone drawer leaves the key to the browser. Through
+  // a ref: the listener stays put while `pinned` and `isMobile` change.
+  const onToggleSidebar = useRef<(e: Event) => void>(() => {});
+  onToggleSidebar.current = (e: Event) => {
+    if (isMobile) {
+      if (!mobileOpen) return;
+      e.preventDefault();
+      closeRef.current?.();
+      return;
+    }
+    e.preventDefault();
+    togglePin();
+  };
+  useEffect(() => {
+    const listener = (e: Event) => onToggleSidebar.current(e);
+    window.addEventListener(TOGGLE_SIDEBAR_EVENT, listener);
+    return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, listener);
+  }, []);
   const hidden = hiddenOf(navPrefs);
   const [editing, setEditing] = useState(false);
   const onToggleHidden = (href: string) => {
@@ -235,7 +257,7 @@ export function VerticalNav({
         'flex shrink-0 items-center gap-3 whitespace-nowrap transition-colors hover:bg-[var(--well)] hover:text-foreground',
         // In the drawer it lines up with the rows above and below it (same
         // 12px inset, 44px target); on the rail it stays a compact icon.
-        labelled ? 'min-h-[44px] w-full rounded-xl px-3 py-2.5 text-[13px]' : 'rounded-full p-2 text-[12.5px]',
+        labelled ? 'min-h-[44px] w-full rounded-xl px-3 py-2.5 text-[13px]' : 'rounded-[var(--radius-control,calc(var(--radius)*0.8))] p-2 text-[12.5px]',
         editing ? 'text-primary' : 'text-muted-foreground',
       )}
     >
@@ -306,7 +328,7 @@ export function VerticalNav({
               title={pinned ? t('nav.collapseNav') : t('nav.pinNavExpanded')}
               aria-pressed={pinned}
               className={cn(
-                'shrink-0 rounded-full p-2 transition-colors hover:bg-[var(--well)] hover:text-foreground',
+                'shrink-0 rounded-[var(--radius-control,calc(var(--radius)*0.8))] p-2 transition-colors hover:bg-[var(--well)] hover:text-foreground',
                 pinned ? 'text-primary' : 'text-muted-foreground',
               )}
             >
@@ -350,7 +372,7 @@ export function VerticalNav({
             type="button"
             onClick={() => closeRef.current?.()}
             aria-label={t('nav.closeMenu')}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
           >
             <X className="size-4" />
           </button>

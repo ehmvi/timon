@@ -183,8 +183,11 @@ export function pseudoIdentity(name: string): AgentIdentity {
 export function useAgentIdentities(opts: { daemonAsMain?: boolean } = {}): {
   agents: AgentIdentitySource[];
   identityOf: (name: string) => AgentIdentity;
+  /** The list was asked for and answered (or failed): an empty `agents` now means none. */
+  loaded: boolean;
 } {
   const [agents, setAgents] = useState<AgentIdentitySource[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const projects = useProjectMeta();
 
   useEffect(() => {
@@ -194,7 +197,8 @@ export function useAgentIdentities(opts: { daemonAsMain?: boolean } = {}): {
       .then((j: { agents?: AgentIdentitySource[] }) => {
         if (!off) setAgents(j.agents ?? []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (!off) setLoaded(true); });
     return () => { off = true; };
   }, []);
 
@@ -212,7 +216,7 @@ export function useAgentIdentities(opts: { daemonAsMain?: boolean } = {}): {
     };
   }, [agents, projects, opts.daemonAsMain]);
 
-  return { agents, identityOf };
+  return { agents, identityOf, loaded };
 }
 
 const SIZE = {

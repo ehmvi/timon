@@ -202,8 +202,8 @@
    * along the bottom of the selected item (a nav entry, a tab), drawn on a
    * pseudo-element so it never moves the item's own box. A rounded light,
    * not a rule between two zones. `data-compact` tightens the inset for a
-   * 40px icon-only square. When the system asks for less motion or less
-   * transparency, the glow goes and the bar stays: the hierarchy holds. */
+   * 40px icon-only square. The glow is static, so only a request for less
+   * transparency turns it off; the bar stays and the hierarchy holds. */
   .timon-horizon-mark { position: relative; }
   .timon-horizon-mark::after {
     content: '';
@@ -218,7 +218,7 @@
     pointer-events: none;
   }
   .timon-horizon-mark[data-compact]::after { left: 8px; right: 8px; }
-  @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  @media (prefers-reduced-transparency: reduce) {
     .timon-horizon-mark::after { filter: none; }
   }
 

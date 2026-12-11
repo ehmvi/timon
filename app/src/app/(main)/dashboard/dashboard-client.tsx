@@ -149,7 +149,7 @@ export function DashboardClient() {
       >
         <div className="grid h-full grid-cols-2 gap-2.5">
           <Kpi
-            accent
+            accent={taskCounts.IN_PROGRESS > 0 && taskCounts.BLOCKED === 0}
             label={t('missionsPage.dashboard.inProgress')}
             value={formats.number.format(taskCounts.IN_PROGRESS)}
             delta={t('missionsPage.dashboard.blockedCount', { count: taskCounts.BLOCKED, formattedCount: formats.number.format(taskCounts.BLOCKED) })}

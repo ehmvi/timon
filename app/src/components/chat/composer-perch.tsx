@@ -6,7 +6,8 @@
  * the rest sinks behind the card, which paints over it. It follows the agent's
  * state by its eyes and never takes a click: only a right-click on the head,
  * which offers to hide it until the page reloads, or for good. Each hide
- * comes with a toast whose Undo brings it back.
+ * comes with a toast whose Undo brings it back. The chat's appearance menu
+ * carries the same choice as a checkbox, for a finger and a keyboard.
  *
  * Shown only when the agent's head is its mascot (never for a picture, an
  * emoji or an initial), never in a dense Multichat cell, and not on a screen
@@ -77,18 +78,20 @@ function publish(): void {
   for (const listener of listeners) listener();
 }
 
+// Another tab ticking "Never show" hides it here too. One listener for the
+// page, however many composers subscribe (a Multichat grid has one per cell).
+function onStorage(e: StorageEvent): void {
+  if (e.key !== PERCH_HIDDEN_KEY) return;
+  alwaysHidden = e.newValue === '1';
+  publish();
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  // Another tab ticking "Never show" hides it here too.
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== PERCH_HIDDEN_KEY) return;
-    alwaysHidden = e.newValue === '1';
-    publish();
-  };
-  if (typeof window !== 'undefined') window.addEventListener('storage', onStorage);
+  if (listeners.size === 1 && typeof window !== 'undefined') window.addEventListener('storage', onStorage);
   return () => {
-    listeners.delete(listener);
-    if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage);
+    if (!listeners.delete(listener)) return;
+    if (listeners.size === 0 && typeof window !== 'undefined') window.removeEventListener('storage', onStorage);
   };
 }
 
@@ -131,6 +134,12 @@ export function resetPerchForTests(): void {
 
 export function usePerchHidden(): PerchHidden {
   return useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
+}
+
+/** Whether the perch may show at all: hidden neither for this page nor for good. */
+export function usePerchEnabled(): boolean {
+  const hidden = usePerchHidden();
+  return !hidden.session && !hidden.always;
 }
 
 /**

@@ -1,23 +1,31 @@
 'use client';
 
 /**
- * The cockpit's own 40px header: its name, the saved arrangements as tabs,
- * and "Customize", which opens the widget window.
+ * The cockpit's own 40px header: its name, the saved arrangements as toggle
+ * buttons, and "Customize", which opens the widget window.
  *
- * The tabs are the presets of the appearance menu, read from the same shared
- * row (`sharedKey`) and recalled onto the same view (`key`) by the same
- * `recallPreset`: two ways to the one list, never a second store. Saving,
- * renaming and deleting stay in the menu; the header only recalls.
+ * The buttons are the presets of the appearance menu, read from the same
+ * shared row (`sharedKey`) and recalled onto the same view (`key`) by the
+ * same `recallPreset`: two ways to the one list, never a second store.
+ * Saving, renaming and deleting stay in the menu; the header only recalls.
+ * A group of pressed buttons, not tabs: a recall rewrites the one board, there
+ * is no panel per preset to switch to.
+ *
+ * "Workspace" is the board as the person left it. The first recall from here
+ * photographs it first, so "Workspace" can put it back; without that photo the
+ * recall does not happen, rather than leave a "Workspace" that restores nothing.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { useWidgetHost } from '@/components/widget-host/widget-host';
 import { useWorkspaceLayout } from '@/components/workspace-layout-provider';
 import { usePresetCaptureHooks } from '@/components/islands/use-preset-capture-hooks';
 import { recallPreset } from '@/components/layout-presets-recall';
 import { useStoredLayout } from '@/hooks/use-stored-layout';
+import { captureView } from '@/lib/layout-presets-io';
 import { readPresets, type LayoutPreset } from '@/lib/layout-presets';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -35,17 +43,43 @@ export function CockpitHeader() {
   const { raw } = useStoredLayout(sharedKey);
   const presets = useMemo(() => readPresets(raw).slice(0, INLINE_PRESETS), [raw]);
   const hooks = usePresetCaptureHooks();
-  // The arrangement last recalled from here; `null` = the board as the user
-  // left it. A preset deleted from the menu meanwhile falls back to `null`.
-  const [applied, setApplied] = useState<string | null>(null);
+  // The arrangement last recalled from here on the view `key`; `null` = the
+  // board as the user left it. A preset deleted from the menu meanwhile, or
+  // another view, falls back to `null`.
+  const [applied, setApplied] = useState<{ key: string; id: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const active = applied !== null && presets.some((p) => p.id === applied) ? applied : null;
+  const active = applied && applied.key === key && presets.some((p) => p.id === applied.id) ? applied.id : null;
+  // The board as it was before the first recall from here, per view: what
+  // "Workspace" writes back. Kept across recalls from one preset to another.
+  const workspace = useRef<{ key: string; preset: LayoutPreset } | null>(null);
 
   async function recall(preset: LayoutPreset) {
     if (!key || busy) return;
     setBusy(true);
     try {
-      if (await recallPreset(key, preset, hooks)) setApplied(preset.id);
+      if (workspace.current?.key !== key) {
+        // Hooked like a saved preset: what a hook drops is not part of an arrangement.
+        const scopes = await captureView(key, hooks);
+        if (!scopes) {
+          toast.error(t('appearance.menu.presets.error.capture'), { id: 'layout-presets', duration: Infinity, closeButton: true });
+          return;
+        }
+        workspace.current = { key, preset: { id: 'workspace', name: t('cockpit.header.workspace'), createdAt: Date.now(), scopes } };
+      }
+      if (await recallPreset(key, preset, hooks)) setApplied({ key, id: preset.id });
+    } finally { setBusy(false); }
+  }
+
+  async function restoreWorkspace() {
+    if (!key || busy || active === null) return;
+    const saved = workspace.current?.key === key ? workspace.current.preset : null;
+    if (!saved) return;
+    setBusy(true);
+    try {
+      if (await recallPreset(key, saved, hooks)) {
+        workspace.current = null;
+        setApplied(null);
+      }
     } finally { setBusy(false); }
   }
 
@@ -55,8 +89,7 @@ export function CockpitHeader() {
       <button
         key={id ?? 'workspace'}
         type="button"
-        role="tab"
-        aria-selected={on}
+        aria-pressed={on}
         data-active={on ? 'true' : undefined}
         data-compact=""
         disabled={busy}
@@ -75,11 +108,11 @@ export function CockpitHeader() {
       {/* No workspace resolved yet: no view to recall a preset onto, no tabs. */}
       {key && sharedKey && (
         <div
-          role="tablist"
+          role="group"
           aria-label={t('cockpit.header.presets')}
           className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto py-1"
         >
-          {tab(null, t('cockpit.header.workspace'), () => setApplied(null))}
+          {tab(null, t('cockpit.header.workspace'), () => void restoreWorkspace())}
           {presets.map((preset) => tab(preset.id, preset.name, () => void recall(preset)))}
         </div>
       )}

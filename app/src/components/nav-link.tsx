@@ -186,16 +186,20 @@ export function NavLink({
       aria-current={active ? 'page' : undefined}
       data-compact={showLabel ? undefined : ''}
       className={cn(
-        'relative flex min-h-9 items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 py-2 text-[13px] leading-[18px] no-underline transition-colors',
+        // No `overflow-hidden`: it would clip the horizon mark's glow under
+        // the item; the label truncates on its own. 44px under a finger (the
+        // drawer), the theme's row height on the rail.
+        'relative flex items-center gap-3 whitespace-nowrap rounded-[var(--radius-card,var(--radius))] px-3 py-2 text-[13px] leading-[18px] no-underline transition-colors',
+        forceLabel ? 'min-h-[44px]' : 'min-h-[var(--nav-item-h,36px)]',
         active
           ? 'timon-horizon-mark bg-[hsl(var(--surface-0))] font-semibold text-foreground'
           : 'font-medium text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
       )}
     >
       <Icon className={cn('size-4 shrink-0', active && 'text-[hsl(var(--primary-text,var(--primary)))]')} />
-      <span className={cn(shownBadge && 'min-w-0 flex-1 truncate')}>{label}</span>
+      <span className={cn('min-w-0 truncate', shownBadge && 'flex-1')}>{label}</span>
       {shownBadge && (showLabel ? (
-        <span aria-hidden className="ml-auto shrink-0 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))] px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-[hsl(var(--background))]">
+        <span aria-hidden className="ml-auto shrink-0 rounded-full bg-[hsl(var(--state-waiting,var(--warning)))] px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-[hsl(var(--primary-foreground))]">
           {badgeText(shownBadge.count)}
         </span>
       ) : (

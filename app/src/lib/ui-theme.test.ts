@@ -134,6 +134,18 @@ test('the product palette comes back once its surface is granted', () => {
   assert.equal(slotEntries('theme')[0]?.pluginId, UI_THEME_MODULE, 'an unrestricted viewer keeps the fallback');
 });
 
+test('the floor keeps the selection bar without its glow, and names every agent state', () => {
+  const blocks = [...THEME_TOKENS_CSS.matchAll(/:root(?:\.light)? \{([^}]*)\}/g)].map((m) => m[1]!);
+  assert.equal(blocks.length, 2);
+  for (const block of blocks) {
+    assert.match(block, /--indicator-glow: none;/);
+    assert.match(block, /--indicator-wash: none;/);
+  }
+  for (const [state, base] of [['working', 'primary'], ['waiting', 'warning'], ['blocked', 'destructive'], ['done', 'success'], ['idle', 'muted-foreground']]) {
+    assert.match(blocks[0]!, new RegExp(`--state-${state}: var\\(--${base}\\);`), `--state-${state}`);
+  }
+});
+
 test('ui-theme owns --font-sans and --font-mono (system stack, no next/font)', () => {
   assert.match(THEME_TOKENS_CSS, /--font-sans\s*:/);
   assert.match(THEME_TOKENS_CSS, /--font-mono\s*:/);

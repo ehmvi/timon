@@ -135,7 +135,17 @@ export function SearchBoxPanel({ open, onOpenChange, platform }: {
     switch (id) {
       case 'newTask': setTaskFormOpen(true); return;
       case 'newAgent': openAgentEditor({ isNew: true }); return;
-      case 'theme': scheme?.setScheme(dark ? 'light' : 'dark'); return;
+      case 'theme': {
+        if (!scheme) return;
+        const next = dark ? 'light' : 'dark';
+        scheme.setScheme(next);
+        // Saved like the appearance menu's toggle, or the next load brings the old scheme back.
+        void fetch('/api/ui/prefs', {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ scheme: next }), cache: 'no-store',
+        }).catch(() => {});
+        return;
+      }
       case 'settings': settings.open(); return;
       case 'sidebar': window.dispatchEvent(new CustomEvent(TOGGLE_SIDEBAR_EVENT)); return;
       case 'profile': settings.selectAccount('profile'); return;

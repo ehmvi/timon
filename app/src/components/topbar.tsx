@@ -9,6 +9,7 @@ import { SetupRestartBanner } from '@/components/setup-restart-banner';
 import { LicenseLockReload } from '@/components/license-lock-reload';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ModeSwitch } from '@/components/mode-switch';
+import { useUiMode } from '@/components/ui-mode-provider';
 import { BrowserToggle } from '@/components/browser-toggle';
 import { SearchTrigger } from '@/components/search-box/search-trigger';
 import { VerticalNav } from '@/components/vertical-nav';
@@ -44,6 +45,7 @@ export function TopBar({
   collapsed?: boolean;
 }) {
   const instance = useInstance();
+  const { mode } = useUiMode();
   const headerRef = useRef<HTMLElement | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const hiddenByScroll = useHideOnScroll(collapsed === undefined);
@@ -186,7 +188,7 @@ export function TopBar({
           <Link
             prefetch={false}
             href="/"
-            aria-label={`${instance.displayName} — cockpit`}
+            aria-label={`${instance.displayName} — ${t(mode === 'basic' ? 'nav.home' : 'nav.cockpit')}`}
             className="relative z-10 flex shrink-0 items-center no-underline focus-visible:outline-none"
           >
             {/* Keyboard focus unveils the TIMON wordmark, as hovering does:

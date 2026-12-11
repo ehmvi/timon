@@ -13,6 +13,7 @@ import type { LucideIcon } from 'lucide-react';
 import { NavLink, type NavBadge } from '@/components/nav-link';
 import { isNavSurfaceAllowed } from '@/lib/capabilities';
 import { useUiMode } from '@/components/ui-mode-provider';
+import type { UiMode } from '@/lib/ui-mode';
 import type { BundledClientContext } from './types';
 
 /**
@@ -43,15 +44,21 @@ export type NavEntry = {
 
 /** Label key of each registered entry, by route: what the island workspace names the route's tab. */
 const labelKeys = new Map<string, string>();
+/** The Basic label key of an entry named otherwise in Basic (`/`: Home, not Cockpit). */
+const basicLabelKeys = new Map<string, string>();
 
-/** Label key of the nav entry for `pathname` (longest matching route), or `null`. */
-export function navLabelKeyOf(pathname: string): string | null {
+/**
+ * Label key of the nav entry for `pathname` (longest matching route), or
+ * `null`. Given `mode`, an entry named otherwise in Basic answers with that name.
+ */
+export function navLabelKeyOf(pathname: string, mode?: UiMode): string | null {
   let best: string | null = null;
   for (const href of labelKeys.keys()) {
     const match = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
     if (match && (!best || href.length > best.length)) best = href;
   }
-  return best ? labelKeys.get(best) ?? null : null;
+  if (!best) return null;
+  return (mode === 'basic' ? basicLabelKeys.get(best) : undefined) ?? labelKeys.get(best) ?? null;
 }
 
 export function registerNavItem(ctx: BundledClientContext, entry: NavEntry): void {
@@ -59,6 +66,7 @@ export function registerNavItem(ctx: BundledClientContext, entry: NavEntry): voi
   if (!isNavSurfaceAllowed(ctx.caps, entry.href, ctx.id)) return;
   const { href, labelKey, basicLabelKey, icon, activeRoutes, useBadge } = entry;
   labelKeys.set(href, labelKey);
+  if (basicLabelKey) basicLabelKeys.set(href, basicLabelKey);
   // Two components rather than one calling `useBadge` when present: a hook
   // is never called conditionally, even on a condition fixed at registration.
   const Item = useBadge

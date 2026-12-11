@@ -11,18 +11,20 @@ type KpiProps = {
 };
 
 export function Kpi({ label, value, unit, delta, bad, accent, className }: KpiProps) {
+  // A figure that went bad is never lit: the light says "all is well, here".
+  const lit = Boolean(accent && !bad);
   return (
     <div
       className={cn(
-        // Surface contrast, not an outline, like the other cards. The accented
-        // figure is lit from below (`--island-lit`, none outside Timon or with
-        // reduced effects) over a faint warm wash and a warm edge.
-        'relative flex flex-col justify-between gap-2 overflow-hidden rounded-[var(--radius-card,var(--radius))] bg-card p-4',
-        accent && 'border border-primary/20 bg-gradient-to-b from-primary/10 to-transparent',
+        // Surface contrast, not an outline, like the other cards. The lit
+        // figure sits on the raised surface and is lit from below
+        // (`--island-lit`, none outside Timon or with reduced transparency).
+        'relative flex flex-col justify-between gap-2 overflow-hidden rounded-[var(--radius-card,var(--radius))] p-4',
+        lit ? 'bg-[hsl(var(--surface-2,var(--card)))]' : 'bg-card',
         className,
       )}
     >
-      {accent && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--island-lit,none)]" />}
+      {lit && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--island-lit,none)]" />}
       <div className="relative text-[12.5px] font-medium text-muted-foreground">
         {label}
       </div>
@@ -30,7 +32,7 @@ export function Kpi({ label, value, unit, delta, bad, accent, className }: KpiPr
         className={cn(
           // The charter's `--text-figure` proportions.
           'relative flex items-baseline gap-1.5 text-[30px] font-bold leading-none tabular-nums tracking-[-0.02em]',
-          accent ? 'text-primary' : 'text-foreground',
+          lit ? 'text-primary' : 'text-foreground',
         )}
       >
         {value}

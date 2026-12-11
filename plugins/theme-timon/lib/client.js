@@ -259,10 +259,10 @@ const TOKENS = `
  * for a decision, `--state-panel-glow` under a state panel and
  * `--mascot-shadow` under the mascot, `--kanban-column-live` at the foot of a
  * Kanban column where agents work. Never in the floor: the gradients arrive
- * with the plugin, the product floor keeps `none`. Every light turns off when
- * the system asks for less motion or less transparency (the scene falls back
- * to the plain island surface, the mascot keeps its contact shadow): the
- * hierarchy then holds by the surfaces alone.
+ * with the plugin, the product floor keeps `none`. The lights are static, so
+ * every one turns off only when the system asks for less transparency (the
+ * scene falls back to the plain island surface, the mascot keeps its contact
+ * shadow): the hierarchy then holds by the surfaces alone.
  */
 const GLOW = `
 :root {

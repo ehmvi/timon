@@ -118,9 +118,9 @@ export function allKeys(): KeySpec[] {
 
 /** Opens the search box: the frame's "Search" button sends it, on a phone too. */
 export const OPEN_SEARCH_EVENT = 'timon:open-search';
-/** Mod+B: the frame's sidebar hides or shows itself. */
+/** Mod+B: the frame's sidebar hides or shows itself, and cancels the event to say it did. */
 export const TOGGLE_SIDEBAR_EVENT = 'timon:toggle-sidebar';
-/** Mod+1 … Mod+9: `detail.index` from 0, the work list opens that row. */
+/** Mod+1 … Mod+9: `detail.index` from 0, the work list opens that row and cancels the event. */
 export const OPEN_WORK_ITEM_EVENT = 'timon:open-work-item';
 /** Mod+Alt+B: Multichat folds or unfolds its agents bar, and cancels the event to say it did. */
 export const TOGGLE_AGENTS_BAR_EVENT = 'timon:toggle-agents-bar';
@@ -274,6 +274,17 @@ export function installKeys({ platform, toggleSearch, win = window }: KeysOption
   const doc = win.document;
   // The window's own constructor: a test's window is not the global one.
   const Custom = (win as Window & typeof globalThis).CustomEvent ?? CustomEvent;
+  // Whether a listener answered the first press of a key: a held key's
+  // repeats are taken from the browser exactly when the first press was.
+  const answeredAt = new Map<string, boolean>();
+  // A key is taken from the browser only where a listener answered (cancelled
+  // the event): elsewhere Mod+B and Mod+1…9 stay the browser's.
+  const ask = (id: string, repeat: boolean, make: () => Event): boolean => {
+    if (repeat) return answeredAt.get(id) ?? false;
+    const answered = !win.dispatchEvent(make());
+    answeredAt.set(id, answered);
+    return answered;
+  };
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing) return;
     const match = matchGlobalKey(event, platform);
@@ -288,20 +299,16 @@ export function installKeys({ platform, toggleSearch, win = window }: KeysOption
         if (!event.repeat) toggleSearch();
         return;
       case 'toggle-sidebar':
-        event.preventDefault();
-        if (!event.repeat) win.dispatchEvent(new Custom(TOGGLE_SIDEBAR_EVENT));
+        if (ask(match.id, event.repeat, () => new Custom(TOGGLE_SIDEBAR_EVENT, { cancelable: true }))) event.preventDefault();
         return;
-      case 'open-work-item':
-        event.preventDefault();
-        if (!event.repeat) win.dispatchEvent(new Custom<OpenWorkItemDetail>(OPEN_WORK_ITEM_EVENT, { detail: { index: match.index ?? 0 } }));
-        return;
-      case 'toggle-agents-bar': {
-        if (event.repeat) return;
-        // Taken from the browser only where a bar answered: elsewhere the key stays the browser's.
-        const answered = !win.dispatchEvent(new Custom(TOGGLE_AGENTS_BAR_EVENT, { cancelable: true }));
-        if (answered) event.preventDefault();
+      case 'open-work-item': {
+        const index = match.index ?? 0;
+        if (ask(`${match.id}:${index}`, event.repeat, () => new Custom<OpenWorkItemDetail>(OPEN_WORK_ITEM_EVENT, { cancelable: true, detail: { index } }))) event.preventDefault();
         return;
       }
+      case 'toggle-agents-bar':
+        if (ask(match.id, event.repeat, () => new Custom(TOGGLE_AGENTS_BAR_EVENT, { cancelable: true }))) event.preventDefault();
+        return;
       case 'focus-next-region':
       case 'focus-previous-region':
         if (focusRegion(doc, match.id === 'focus-previous-region')) event.preventDefault();

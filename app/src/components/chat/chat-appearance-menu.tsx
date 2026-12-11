@@ -31,6 +31,7 @@ import { useStoredLayout } from '@/hooks/use-stored-layout';
 import { workspaceRowHandover } from '@/lib/workspace-route';
 import { useWorkspaceLayout } from '@/components/workspace-layout-provider';
 import { useWidgetHost } from '@/components/widget-host/widget-host';
+import { hidePerch, restorePerch, usePerchEnabled } from '@/components/chat/composer-perch';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -166,7 +167,7 @@ export function ChatAppearanceButton({
           title={i18n('chatPage.appearance.title')}
           aria-label={i18n('chatPage.appearance.title')}
           className={inToolbar
-            ? 'grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground data-[state=open]:text-foreground'
+            ? 'grid size-8 shrink-0 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground transition-colors hover:bg-[var(--well,hsl(var(--muted)/0.5))] hover:text-foreground data-[state=open]:text-foreground'
             : cn(
               'shrink-0 rounded px-1 py-0.5 text-primary transition-[opacity,background-color] hover:bg-muted/60 focus-visible:opacity-100 data-[state=open]:opacity-100',
               !editing && 'opacity-0 group-hover/composer-bar:opacity-100',
@@ -186,6 +187,7 @@ export function ChatAppearanceButton({
  *  top bar's Customize interface submenu). */
 export function ChatAppearanceItems() {
   const ctx = useContext(ChatAppearanceContext);
+  const perch = usePerchEnabled();
   if (!ctx) return null;
   const { appearance, toggle, setMode, setEnterMode } = ctx;
   return (
@@ -244,6 +246,16 @@ export function ChatAppearanceItems() {
             {i18n(TOGGLE_LABEL[key])}
           </DropdownMenuCheckboxItem>
         ))}
+        {/* The right-click on the mascot, reachable without a mouse: unticked
+            hides it for good, ticked brings it back. */}
+        <DropdownMenuCheckboxItem
+          checked={perch}
+          onCheckedChange={(on) => { if (on) restorePerch(); else hidePerch(true); }}
+          onSelect={(e) => e.preventDefault()}
+          className="text-xs"
+        >
+          {i18n('chatPage.perch.menuLabel')}
+        </DropdownMenuCheckboxItem>
 
         <DropdownMenuLabel className="pt-3 text-[11px] font-normal text-muted-foreground">
           {i18n('chatPage.appearance.enterWhileWorking')}

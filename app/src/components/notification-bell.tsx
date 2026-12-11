@@ -52,7 +52,7 @@ export function NotificationBell({ placement = 'below' }: { placement?: PopoverP
         onClick={() => setOpen((v) => !v)}
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon' }),
-          'relative z-10 shrink-0 rounded-full text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
+          'relative z-10 shrink-0 rounded-[var(--radius-control,calc(var(--radius)*0.8))] text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
           (open || pathname === '/notifications') && 'text-foreground',
         )}
       >

@@ -132,14 +132,21 @@ export const THEME_TOKENS_CSS = `
     /* Charter v1.6.0 signature tokens, neutral here so every consumer
      * resolves under this theme too: the selection mark and the hover
      * well follow the primary and the text, and the page keeps no
-     * backdrop (a theme such as Timon paints its own). */
+     * backdrop, no glow under the mark and no wash under a tab (a theme
+     * such as Timon paints its own). The agent states are channel
+     * triples, like the Timon theme's, drawn from the base palette. */
     --glow-warm: var(--primary);
     --well: color-mix(in srgb, hsl(var(--foreground)) 7%, transparent);
     --selection-mark-height: 2px;
     --selection-mark-inset: 12px;
     --indicator-fill: linear-gradient(90deg, transparent 0%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 22%, hsl(var(--primary-glow, var(--primary))) 50%, color-mix(in srgb, hsl(var(--primary)) 65%, transparent) 78%, transparent 100%);
-    --indicator-glow: drop-shadow(0 0 6px hsl(var(--primary) / 0.85)) drop-shadow(0 0 14px hsl(var(--glow-warm, var(--primary)) / 0.45));
-    --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.14), transparent 75%);
+    --indicator-glow: none;
+    --indicator-wash: none;
+    --state-working: var(--primary);
+    --state-waiting: var(--warning);
+    --state-blocked: var(--destructive);
+    --state-done: var(--success);
+    --state-idle: var(--muted-foreground);
     --backdrop-calm: none;
     --backdrop-scene: none;
     --island-lit: none;
@@ -224,8 +231,8 @@ export const THEME_TOKENS_CSS = `
     --hl-deletion-bg: #ffebe9;
     --hl-addition-bg: #dafbe1;
 
-    --indicator-glow: drop-shadow(0 0 4px hsl(var(--primary) / 0.55));
-    --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.10), transparent 75%);
+    --indicator-glow: none;
+    --indicator-wash: none;
     --kanban-column-live: none;
 }
 `;

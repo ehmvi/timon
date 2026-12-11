@@ -26,6 +26,8 @@ import { navLabelKeyOf } from '@/plugins-client/nav';
 import { ARRANGEMENT_ROUTE, arrangementHref } from '@/lib/island-arrangements';
 import { arrangementsState, subscribeArrangements, type ArrangementsState } from '@/lib/island-arrangements-store';
 import { t } from '@/lib/i18n';
+import type { UiMode } from '@/lib/ui-mode';
+import { useUiMode } from '@/components/ui-mode-provider';
 
 export type PageGroup = 'work' | 'agents' | 'automation' | 'knowledge' | 'system';
 
@@ -85,15 +87,19 @@ function subscribeProbed(listener: () => void): () => void {
   return () => { probeListeners.delete(listener); };
 }
 
-/** The label of an entry from what the registry knows, without painting it; `null` when only the entry knows. */
-export function knownNavLabel(href: string, arrangements: Pick<ArrangementsState, 'arrangements'>): string | null {
+/**
+ * The label of an entry from what the registry knows, without painting it;
+ * `null` when only the entry knows. Given `mode`, the name the menu shows in
+ * that mode (`/` is Home in Basic, Cockpit in Expert).
+ */
+export function knownNavLabel(href: string, arrangements: Pick<ArrangementsState, 'arrangements'>, mode?: UiMode): string | null {
   const own = arrangements.arrangements.find((a) => arrangementHref(a.id) === href);
   if (own) return own.name;
   // Exact only: `navLabelKeyOf` answers for a route under an entry too, and
   // would name a plugin's `/kanban/x` after the Kanban.
   const key = navLabelKeyOf(href);
   const parent = href.slice(0, Math.max(1, href.lastIndexOf('/')));
-  if (key && (href === '/' || navLabelKeyOf(parent) !== key)) return t(key);
+  if (key && (href === '/' || navLabelKeyOf(parent) !== key)) return t(navLabelKeyOf(href, mode) ?? key);
   return null;
 }
 
@@ -128,8 +134,9 @@ export function useSearchPages(): SearchPage[] {
   const entries = useSlotEntries('nav.item');
   const arrangements = useSyncExternalStore(subscribeArrangements, arrangementsState, arrangementsState);
   const version = useSyncExternalStore(subscribeProbed, () => probedVersion, () => 0);
+  const { mode } = useUiMode();
   return useMemo(() => {
     void version;
-    return pagesOf(entries, (href) => knownNavLabel(href, arrangements) ?? probed.get(href) ?? null);
-  }, [entries, arrangements, version]);
+    return pagesOf(entries, (href) => knownNavLabel(href, arrangements, mode) ?? probed.get(href) ?? null);
+  }, [entries, arrangements, version, mode]);
 }

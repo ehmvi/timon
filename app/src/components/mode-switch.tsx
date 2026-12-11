@@ -6,7 +6,8 @@
  * the phone's drawer; a narrow window reaches it from the appearance menu.
  *
  * "Basic" and "Expert" are the names of the modes, the same in every
- * language: only the group's name is translated.
+ * language today; they still go through the locale files, so a language that
+ * names them otherwise can.
  */
 
 import { useRef, type KeyboardEvent } from 'react';
@@ -15,9 +16,9 @@ import { uiModeForKey, type UiMode } from '@/lib/ui-mode';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-const OPTIONS: ReadonlyArray<{ mode: UiMode; label: string }> = [
-  { mode: 'basic', label: 'Basic' },
-  { mode: 'expert', label: 'Expert' },
+const OPTIONS: ReadonlyArray<{ mode: UiMode; labelKey: string }> = [
+  { mode: 'basic', labelKey: 'modeSwitch.basic' },
+  { mode: 'expert', labelKey: 'modeSwitch.expert' },
 ];
 
 const RADIUS = 'rounded-[var(--radius-control,calc(var(--radius)*0.8))]';
@@ -80,7 +81,7 @@ export function ModeSwitchView({ mode, onChange, variant = 'topbar', className }
                 : 'font-medium text-muted-foreground hover:bg-[var(--well)] hover:text-foreground',
             )}
           >
-            {option.label}
+            {t(option.labelKey)}
           </button>
         );
       })}

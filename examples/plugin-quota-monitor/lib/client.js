@@ -546,8 +546,11 @@ function makeCompact(store) {
         'aria-expanded': open,
         'aria-controls': open ? panelId : undefined,
         onClick: () => setOpen((value) => !value),
+        // Inline: the host's Tailwind never scans a plugin's classes, and the
+        // control keeps the theme's radius (square under Graphite).
+        style: { borderRadius: 'var(--radius-control, calc(var(--radius) * 0.8))' },
         className: cn(
-          'flex items-center gap-1 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'flex items-center gap-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           vertical ? 'flex-col p-1' : 'h-9 px-1.5',
           open && 'text-foreground',
         ),

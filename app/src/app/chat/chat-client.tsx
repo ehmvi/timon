@@ -8483,7 +8483,7 @@ const Thinking = memo(function Thinking({
           <span className="text-[11px] tabular-nums" suppressHydrationWarning>{nowTime()}</span>
         </div>
         <div className={cn(
-          'inline-flex w-full min-w-0 flex-wrap items-center gap-2 rounded-xl rounded-tl-sm px-3.5 py-3 tabular-nums text-[12px] text-muted-foreground [overflow-wrap:anywhere]',
+          'inline-flex w-full min-w-0 flex-wrap items-center gap-2 rounded-[var(--radius-card,var(--radius))] rounded-tl-sm px-3.5 py-3 tabular-nums text-[12px] text-muted-foreground [overflow-wrap:anywhere]',
           flatBubbles ? FLAT_BUBBLE_BOX : 'border border-border bg-card',
         )}>
           <span>{label}</span>

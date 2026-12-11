@@ -121,8 +121,9 @@ test('the listener says what was asked with window events, and leaves a field al
     return event.defaultPrevented;
   };
 
-  assert.ok(fire('button', { key: 'b', code: 'KeyB', ctrlKey: true }));
-  assert.ok(fire('button', { key: '3', code: 'Digit3', ctrlKey: true }));
+  // Nobody answered: the events go out, the keys stay the browser's.
+  assert.ok(!fire('button', { key: 'b', code: 'KeyB', ctrlKey: true }));
+  assert.ok(!fire('button', { key: '3', code: 'Digit3', ctrlKey: true }));
   assert.deepEqual(heard, [TOGGLE_SIDEBAR_EVENT, `${OPEN_WORK_ITEM_EVENT}:2`]);
 
   // In a field, Mod+B and Mod+1 belong to the field; Mod+K still opens the box.
@@ -148,6 +149,33 @@ test('the listener says what was asked with window events, and leaves a field al
   window.addEventListener(TOGGLE_AGENTS_BAR_EVENT, answer);
   assert.ok(fire('button', { key: 'b', code: 'KeyB', ctrlKey: true, altKey: true }));
   window.removeEventListener(TOGGLE_AGENTS_BAR_EVENT, answer);
+});
+
+test('Mod+B and Mod+1…9 are taken from the browser only where a listener answered', async (t) => {
+  const window = await dom(t);
+  t.after(installKeys({ platform: 'other', toggleSearch: () => {}, win: window as unknown as Window }));
+  const fire = (init: KeyboardEventInit) => {
+    const event = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+    window.document.getElementById('button')!.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  // No work list on the page: Mod+1 stays the browser's tab switch.
+  assert.ok(!fire({ key: '1', code: 'Digit1', ctrlKey: true }));
+  assert.ok(!fire({ key: 'b', code: 'KeyB', ctrlKey: true }));
+
+  const answer = (event: Event) => {
+    assert.ok(event.cancelable);
+    event.preventDefault();
+  };
+  window.addEventListener(OPEN_WORK_ITEM_EVENT, answer);
+  window.addEventListener(TOGGLE_SIDEBAR_EVENT, answer);
+  assert.ok(fire({ key: '1', code: 'Digit1', ctrlKey: true }));
+  assert.ok(fire({ key: 'b', code: 'KeyB', ctrlKey: true }));
+  // Held down, the repeats follow the first press without asking again.
+  assert.ok(fire({ key: 'b', code: 'KeyB', ctrlKey: true, repeat: true }));
+  window.removeEventListener(OPEN_WORK_ITEM_EVENT, answer);
+  window.removeEventListener(TOGGLE_SIDEBAR_EVENT, answer);
+  assert.ok(!fire({ key: '1', code: 'Digit1', ctrlKey: true }));
 });
 
 test('under an open dialog, the page\'s keys wait; the search box opens over it', async (t) => {

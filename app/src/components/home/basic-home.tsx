@@ -10,7 +10,7 @@
  * agent, and the chat opens on it. A failure keeps the draft.
  */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
@@ -46,9 +46,9 @@ import { cn } from '@/lib/utils';
 
 /** The dot colour of each state; an idle agent shows its name alone. */
 const STATE_DOT: Record<Exclude<HorizonState, 'idle'>, string> = {
-  waiting: 'var(--state-waiting, hsl(var(--warning)))',
-  working: 'var(--state-working, hsl(var(--primary)))',
-  blocked: 'var(--state-blocked, hsl(var(--destructive)))',
+  waiting: 'hsl(var(--state-waiting, var(--warning)))',
+  working: 'hsl(var(--state-working, var(--primary)))',
+  blocked: 'hsl(var(--state-blocked, var(--destructive)))',
 };
 
 const RESUME_DOT: Record<MissionActivity, string> = {
@@ -148,7 +148,7 @@ export function BasicHome() {
   const me = useMe();
   const hour = useHour();
   const phone = useMobile();
-  const { agents, identityOf } = useAgentIdentities();
+  const { agents, identityOf, loaded } = useAgentIdentities();
   const active = useActiveAgents();
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -239,13 +239,13 @@ export function BasicHome() {
           </p>
         </header>
 
-        {everyone.length === 0 ? (
+        {everyone.length === 0 ? (loaded && (
           <section className="flex max-w-sm flex-col items-center gap-3 rounded-[var(--radius-card,16px)] bg-card/85 p-6 text-center shadow-elev-2">
             <h2 className="text-[15px] font-semibold text-foreground">{t('basicHome.empty.title')}</h2>
             <p className="text-[13px] text-muted-foreground">{t('basicHome.empty.body')}</p>
             <Button onClick={() => openAgentEditor({ isNew: true })}>{t('basicHome.empty.create')}</Button>
           </section>
-        ) : (
+        )) : (
           <section aria-label={t('basicHome.stageLabel')} className="flex w-full flex-col items-center gap-5">
             <div ref={feet} className="flex items-end justify-center gap-2 sm:gap-7 md:gap-9">
               {stage.featured.map((agent, index) => (
@@ -308,7 +308,7 @@ export function BasicHome() {
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     aria-label={t('basicHome.chooseAgent')}
-                    className="inline-flex min-h-9 max-w-[60%] items-center gap-1.5 rounded-full bg-[hsl(var(--surface-2))] px-2.5 text-[12px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-9 max-w-[60%] items-center gap-1.5 rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-[hsl(var(--surface-2))] px-2.5 text-[12px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <AgentAvatar identity={identityOf(target.name)} size="sm" roleBadge={false} live={false} className="size-5" />
                     <span className="truncate">{t('basicHome.to', { agent: targetLabel })}</span>
@@ -329,7 +329,7 @@ export function BasicHome() {
                   type="submit"
                   aria-label={t('basicHome.send')}
                   disabled={sending || !draft.trim()}
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                  className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control,calc(var(--radius)*0.8))] bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
                 >
                   <ArrowUp aria-hidden className="size-4" />
                 </button>
@@ -359,7 +359,11 @@ export function BasicHome() {
   );
 }
 
-/** One agent on the horizon: a click picks it for the message, a double click opens its chat. */
+/**
+ * One agent on the horizon: a click picks it for the message, a click on the
+ * agent already picked opens its chat. One gesture for a mouse, a finger and
+ * Enter alike; a double click is the same two clicks.
+ */
 function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: {
   agent: HorizonAgent;
   identity: AgentIdentity;
@@ -369,6 +373,17 @@ function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: 
   onPick: () => void;
   onOpen: () => void;
 }) {
+  // The second click of a double click on the agent already picked would open
+  // the chat twice: once opened, the rest of that burst of clicks is ignored.
+  const opened = useRef(false);
+  const onClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail <= 1) opened.current = false;
+    else if (opened.current) return;
+    if (selected) {
+      opened.current = true;
+      onOpen();
+    } else onPick();
+  };
   const size = rank === 'hero' ? (phone ? 'xl' : 'hero') : rank === 'near' ? (phone ? 'lg' : 'stage') : 'lg';
   const label = stageLabelParts(identity.label);
   return (
@@ -376,10 +391,9 @@ function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: 
       <button
         type="button"
         aria-pressed={selected}
-        aria-label={t('basicHome.pick', { name: identity.label })}
+        aria-label={selected ? t('basicHome.openChat', { name: identity.label }) : t('basicHome.pick', { name: identity.label })}
         title={t('basicHome.openHint')}
-        onClick={onPick}
-        onDoubleClick={onOpen}
+        onClick={onClick}
         className={cn(
           'relative grid place-items-center rounded-full outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-transparent',
           selected && rank !== 'hero' && 'ring-2 ring-primary/50 ring-offset-4 ring-offset-transparent',

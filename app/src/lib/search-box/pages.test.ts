@@ -49,6 +49,20 @@ test('a named arrangement is listed under the name a person gave it', async () =
   assert.equal(knownNavLabel('/acme', { arrangements }), null, 'a plugin\'s label is only in what it paints');
 });
 
+test('the home page is listed as the menu names it in each mode', async () => {
+  const { setLocale } = await import('@/lib/i18n');
+  setLocale('en');
+  const { registerNavItem } = await import('@/plugins-client/nav');
+  const { knownNavLabel } = await import('./pages');
+  const Icon = (() => null) as unknown as import('lucide-react').LucideIcon;
+  const ctx = { id: 'ui-layout', caps: null, zoneVisible: () => true, register: () => {} };
+  registerNavItem(ctx as unknown as Parameters<typeof registerNavItem>[0], { href: '/', labelKey: 'nav.cockpit', basicLabelKey: 'nav.home', icon: Icon, order: 10 });
+  const none = { arrangements: [] };
+  assert.equal(knownNavLabel('/', none, 'basic'), 'Home');
+  assert.equal(knownNavLabel('/', none, 'expert'), 'Cockpit');
+  assert.equal(knownNavLabel('/', none), 'Cockpit');
+});
+
 test('a plugin\'s page is listed with the label its own link paints', async (t) => {
   const { dom, React, slots } = await mount(t);
   const { createRoot } = await import('react-dom/client');
