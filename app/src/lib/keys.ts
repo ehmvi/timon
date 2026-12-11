@@ -68,9 +68,10 @@ export type KeySpec<Id extends KeyId = KeyId> = {
 
 export const GLOBAL_KEYS: { readonly [Id in GlobalKeyId]: KeySpec<Id> } = {
   'open-search': { id: 'open-search', chords: [{ mod: true, key: 'K' }], scope: 'everywhere', labelKey: 'searchBox.key.openSearch', whileTyping: true },
-  // The frame's sidebar listens to `timon:toggle-sidebar`; its own buttons send the same event.
+  // `VerticalNav` listens to `timon:toggle-sidebar`, beside its own pin button.
   'toggle-sidebar': { id: 'toggle-sidebar', chords: [{ mod: true, key: 'B' }], scope: 'everywhere', labelKey: 'searchBox.key.toggleSidebar' },
-  // The work list listens to `timon:open-work-item`.
+  // A page with a work list listens to `timon:open-work-item`; where none does,
+  // Mod+1…9 stays with the browser.
   'open-work-item': { id: 'open-work-item', chords: [{ mod: true, key: '1' }], scope: 'everywhere', labelKey: 'searchBox.key.openWorkItem' },
   // F6 types nothing: it moves the focus out of a field too, as it did between islands.
   'focus-next-region': { id: 'focus-next-region', chords: [{ key: 'F6' }], scope: 'everywhere', labelKey: 'searchBox.key.focusNextRegion', whileTyping: true },

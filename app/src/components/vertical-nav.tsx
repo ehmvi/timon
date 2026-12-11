@@ -257,7 +257,7 @@ export function VerticalNav({
         'flex shrink-0 items-center gap-3 whitespace-nowrap transition-colors hover:bg-[var(--well)] hover:text-foreground',
         // In the drawer it lines up with the rows above and below it (same
         // 12px inset, 44px target); on the rail it stays a compact icon.
-        labelled ? 'min-h-[44px] w-full rounded-xl px-3 py-2.5 text-[13px]' : 'rounded-[var(--radius-control,calc(var(--radius)*0.8))] p-2 text-[12.5px]',
+        labelled ? 'min-h-[44px] w-full rounded-[var(--radius-card,var(--radius))] px-3 py-2.5 text-[13px]' : 'rounded-[var(--radius-control,calc(var(--radius)*0.8))] p-2 text-[12.5px]',
         editing ? 'text-primary' : 'text-muted-foreground',
       )}
     >
@@ -410,7 +410,7 @@ export function VerticalNav({
             closeRef.current?.();
             toggleBrowserPanel();
           }}
-          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
+          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-[var(--radius-card,var(--radius))] px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
         >
           <Globe className="size-4 shrink-0" />
           <span>{t('nav.browser')}</span>
@@ -424,7 +424,7 @@ export function VerticalNav({
             setTheme(scheme);
             void fetch('/api/ui/prefs', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scheme }) });
           }}
-          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
+          className="mx-2 mt-1 flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap rounded-[var(--radius-card,var(--radius))] px-3 text-[12.5px] text-muted-foreground transition-colors hover:bg-[var(--well)] hover:text-foreground"
         >
           {isLight ? <Moon className="size-4 shrink-0" /> : <Sun className="size-4 shrink-0" />}
           <span>{isLight ? t('nav.darkTheme') : t('nav.lightTheme')}</span>

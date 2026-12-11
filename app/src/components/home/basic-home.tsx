@@ -157,6 +157,9 @@ export function BasicHome() {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const feet = useRef<HTMLDivElement>(null);
+  // The last agent picked on the stage, shared by every stage agent: a pick
+  // reorders the stage, so the second click of a double click lands elsewhere.
+  const lastStagePickRef = useRef<StagePick | null>(null);
   const recent = useRecentConversations(t('basicHome.untitled'));
 
   const activeByName = useMemo(() => new Map(active.map((entry) => [entry.name, entry])), [active]);
@@ -256,8 +259,9 @@ export function BasicHome() {
                   rank={index === stage.heroIndex ? 'hero' : Math.abs(index - stage.heroIndex) > 1 ? 'far' : 'near'}
                   phone={phone}
                   selected={target?.name === agent.name}
+                  lastPick={lastStagePickRef}
                   onPick={() => { setSelected(agent.name); field.current?.focus(); }}
-                  onOpen={() => router.push(chatHref(agent.name, ''))}
+                  onOpen={(name) => router.push(chatHref(name, ''))}
                 />
               ))}
             </div>
@@ -359,30 +363,52 @@ export function BasicHome() {
   );
 }
 
+/** The last stage pick: who, when, and whether its double click opened the chat. */
+type StagePick = { name: string; at: number; opened: boolean };
+
+/** How long after a pick a further click of the same burst still means that agent. */
+const STAGE_BURST_MS = 600;
+
 /**
  * One agent on the horizon: a click picks it for the message, a click on the
  * agent already picked opens its chat. One gesture for a mouse, a finger and
- * Enter alike; a double click is the same two clicks.
+ * Enter alike. A pick moves the agent to the hero's place, so the rest of a
+ * double click on an agent not yet picked lands on whoever took its slot: those
+ * clicks open the chat of the agent just picked, once, and pick nobody else.
  */
-function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: {
+function StageAgent({ agent, identity, rank, phone, selected, lastPick, onPick, onOpen }: {
   agent: HorizonAgent;
   identity: AgentIdentity;
   rank: 'hero' | 'near' | 'far';
   phone: boolean;
   selected: boolean;
+  lastPick: RefObject<StagePick | null>;
   onPick: () => void;
-  onOpen: () => void;
+  onOpen: (name: string) => void;
 }) {
   // The second click of a double click on the agent already picked would open
   // the chat twice: once opened, the rest of that burst of clicks is ignored.
   const opened = useRef(false);
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
+    const last = lastPick.current;
+    if (e.detail >= 2 && last && Date.now() - last.at < STAGE_BURST_MS) {
+      // Each click of the burst keeps it alive, so a triple click opens once too.
+      last.at = Date.now();
+      if (!last.opened) {
+        last.opened = true;
+        onOpen(last.name);
+      }
+      return;
+    }
     if (e.detail <= 1) opened.current = false;
     else if (opened.current) return;
     if (selected) {
       opened.current = true;
-      onOpen();
-    } else onPick();
+      onOpen(agent.name);
+    } else {
+      lastPick.current = { name: agent.name, at: Date.now(), opened: false };
+      onPick();
+    }
   };
   const size = rank === 'hero' ? (phone ? 'xl' : 'hero') : rank === 'near' ? (phone ? 'lg' : 'stage') : 'lg';
   const label = stageLabelParts(identity.label);
@@ -396,7 +422,7 @@ function StageAgent({ agent, identity, rank, phone, selected, onPick, onOpen }: 
         onClick={onClick}
         className={cn(
           'relative grid place-items-center rounded-full outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-transparent',
-          selected && rank !== 'hero' && 'ring-2 ring-primary/50 ring-offset-4 ring-offset-transparent',
+          selected && 'ring-2 ring-primary/50 ring-offset-4 ring-offset-transparent',
         )}
       >
         <AgentAvatar identity={identity} size={size} />

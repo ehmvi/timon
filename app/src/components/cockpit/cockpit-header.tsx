@@ -14,6 +14,8 @@
  * "Workspace" is the board as the person left it. The first recall from here
  * photographs it first, so "Workspace" can put it back; without that photo the
  * recall does not happen, rather than leave a "Workspace" that restores nothing.
+ * The photo is kept only once a recall went through, and dropped once
+ * "Workspace" put it back, so the next recall takes a fresh one.
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -50,13 +52,15 @@ export function CockpitHeader() {
   const [busy, setBusy] = useState(false);
   const active = applied && applied.key === key && presets.some((p) => p.id === applied.id) ? applied.id : null;
   // The board as it was before the first recall from here, per view: what
-  // "Workspace" writes back. Kept across recalls from one preset to another.
+  // "Workspace" writes back. Kept across recalls from one preset to another,
+  // and even when the preset last recalled is deleted from the menu.
   const workspace = useRef<{ key: string; preset: LayoutPreset } | null>(null);
 
   async function recall(preset: LayoutPreset) {
     if (!key || busy) return;
     setBusy(true);
     try {
+      let snapshot: { key: string; preset: LayoutPreset } | null = null;
       if (workspace.current?.key !== key) {
         // Hooked like a saved preset: what a hook drops is not part of an arrangement.
         const scopes = await captureView(key, hooks);
@@ -64,14 +68,18 @@ export function CockpitHeader() {
           toast.error(t('appearance.menu.presets.error.capture'), { id: 'layout-presets', duration: Infinity, closeButton: true });
           return;
         }
-        workspace.current = { key, preset: { id: 'workspace', name: t('cockpit.header.workspace'), createdAt: Date.now(), scopes } };
+        snapshot = { key, preset: { id: 'workspace', name: t('cockpit.header.workspace'), createdAt: Date.now(), scopes } };
       }
-      if (await recallPreset(key, preset, hooks)) setApplied({ key, id: preset.id });
+      // A cancelled or failed recall left the board as it was: no photo to keep.
+      if (await recallPreset(key, preset, hooks)) {
+        if (snapshot) workspace.current = snapshot;
+        setApplied({ key, id: preset.id });
+      }
     } finally { setBusy(false); }
   }
 
   async function restoreWorkspace() {
-    if (!key || busy || active === null) return;
+    if (!key || busy) return;
     const saved = workspace.current?.key === key ? workspace.current.preset : null;
     if (!saved) return;
     setBusy(true);

@@ -11,11 +11,13 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import {
   Bot, CircleUser, FolderKanban, Keyboard, ListChecks, ListPlus, MessageSquare, Moon, PanelLeft, Settings,
   SlidersHorizontal, Sun, UserPlus, type LucideIcon,
 } from 'lucide-react';
 import { useOptionalColorScheme } from '@/components/theme-provider';
+import { useMobile } from '@/hooks/use-mobile';
 import { openAgentEditor } from '@/components/agent-editor/agent-editor-modal';
 import { isPageSurfaceAllowed, useCapabilities } from '@/lib/capabilities';
 import { useSettingsNavigation } from '@/lib/settings-navigation';
@@ -45,6 +47,7 @@ export function SearchBoxPanel({ open, onOpenChange, platform }: {
 }): ReactElement {
   const router = useRouter();
   const scheme = useOptionalColorScheme();
+  const phone = useMobile();
   const caps = useCapabilities();
   const settings = useSettingsNavigation();
   const [query, setQueryState] = useState('');
@@ -89,12 +92,14 @@ export function SearchBoxPanel({ open, onOpenChange, platform }: {
       ...(canTask ? [action('newTask', 'searchBox.action.newTask', 'searchBox.actionWhere.newTask', ListPlus)] : []),
       ...(canAgent ? [action('newAgent', 'searchBox.action.newAgent', 'searchBox.actionWhere.newAgent', UserPlus)] : []),
       ...(scheme ? [action('theme', dark ? 'searchBox.action.themeLight' : 'searchBox.action.themeDark', 'searchBox.actionWhere.theme', dark ? Sun : Moon)] : []),
-      action('sidebar', 'searchBox.action.toggleSidebar', 'searchBox.actionWhere.sidebar', PanelLeft, 'toggle-sidebar'),
+      // On a phone the search box is opened from the drawer, which it closes,
+      // and the rail ignores the toggle while its drawer is closed.
+      ...(phone ? [] : [action('sidebar', 'searchBox.action.toggleSidebar', 'searchBox.actionWhere.sidebar', PanelLeft, 'toggle-sidebar')]),
       ...(canSettings ? [action('settings', 'searchBox.action.openSettings', 'searchBox.actionWhere.settings', Settings)] : []),
       action('profile', 'searchBox.action.profile', 'searchBox.actionWhere.profile', CircleUser),
       action('keys', 'searchBox.action.keys', 'searchBox.actionWhere.keys', Keyboard),
     ];
-  }, [canTask, canAgent, canSettings, scheme, dark]);
+  }, [canTask, canAgent, canSettings, scheme, dark, phone]);
 
   const keyItems = useMemo<KeyItem[]>(() => allKeys().map((spec) => ({
     id: `key:${spec.id}`,
@@ -137,13 +142,19 @@ export function SearchBoxPanel({ open, onOpenChange, platform }: {
       case 'newAgent': openAgentEditor({ isNew: true }); return;
       case 'theme': {
         if (!scheme) return;
+        const prev = scheme.scheme;
         const next = dark ? 'light' : 'dark';
         scheme.setScheme(next);
-        // Saved like the appearance menu's toggle, or the next load brings the old scheme back.
+        // Saved like the appearance menu's toggle, or the next load brings the
+        // old scheme back; a save that fails puts the old one back now.
+        const rollBack = () => {
+          scheme.setScheme(prev);
+          toast.error(t('appearance.saveError'));
+        };
         void fetch('/api/ui/prefs', {
           method: 'PUT', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ scheme: next }), cache: 'no-store',
-        }).catch(() => {});
+        }).then((r) => { if (!r.ok) rollBack(); }, rollBack);
         return;
       }
       case 'settings': settings.open(); return;
