@@ -102,7 +102,10 @@ function useRecentConversations(untitled: string): RecentConversation[] {
 /**
  * Where the scene's horizon goes: its line is the middle of its box, so the
  * box is centred on the feet of the agents and tall enough to cover the
- * screen both ways. Measured, because the composed column sits in the middle
+ * screen both ways. The feet are the lower edge of the hero's avatar, a
+ * little above its round bottom so the beam passes behind it, and the names
+ * rest below the line, in the darker foreground; without a hero, the bottom
+ * of the row. Measured, because the composed column sits in the middle
  * of whatever height the window has. Before the first measure (and on the
  * server), a box a little taller than the screen keeps the line low.
  */
@@ -124,7 +127,11 @@ function useHorizonBox(
       const feetEl = feet.current;
       if (!feetEl) { setBox(null); return; }
       const area = rootEl.getBoundingClientRect();
-      const line = feetEl.getBoundingClientRect().bottom - area.top;
+      const avatar = feetEl.querySelector('[data-stage-avatar="hero"]');
+      const avatarRect = avatar?.getBoundingClientRect();
+      const line = avatarRect
+        ? avatarRect.bottom - avatarRect.height * 0.14 - area.top
+        : feetEl.getBoundingClientRect().bottom - area.top;
       const half = Math.max(line, area.height - line);
       setBox((prev) => (prev && Math.abs(prev.top - (line - half)) < 1 && Math.abs(prev.height - 2 * half) < 1 ? prev : { top: line - half, height: 2 * half }));
     };
@@ -417,6 +424,8 @@ function StageAgent({ agent, identity, rank, phone, selected, lastPick, onPick, 
       <button
         type="button"
         aria-pressed={selected}
+        // Read by `useHorizonBox`: the horizon line passes behind the hero's feet.
+        data-stage-avatar={rank}
         aria-label={selected ? t('basicHome.openChat', { name: identity.label }) : t('basicHome.pick', { name: identity.label })}
         title={t('basicHome.openHint')}
         onClick={onClick}

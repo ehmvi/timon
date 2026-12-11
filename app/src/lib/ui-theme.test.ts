@@ -140,6 +140,8 @@ test('the floor keeps the selection bar without its glow, and names every agent 
   for (const block of blocks) {
     assert.match(block, /--indicator-glow: none;/);
     assert.match(block, /--indicator-wash: none;/);
+    // Graphite stays neutral: no warm horizon rises behind its composer.
+    assert.match(block, /--composer-horizon: none;/);
   }
   for (const [state, base] of [['working', 'primary'], ['waiting', 'warning'], ['blocked', 'destructive'], ['done', 'success'], ['idle', 'muted-foreground']]) {
     assert.match(blocks[0]!, new RegExp(`--state-${state}: var\\(--${base}\\);`), `--state-${state}`);

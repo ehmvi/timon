@@ -153,6 +153,7 @@ export const THEME_TOKENS_CSS = `
     --state-panel-glow: none;
     --mascot-shadow: none;
     --kanban-column-live: none;
+    --composer-horizon: none;
     /* A card keeps the theme's own radius: square where the theme is. */
     --radius-card: var(--radius);
     --quota-ring-size: 28px;
@@ -234,5 +235,6 @@ export const THEME_TOKENS_CSS = `
     --indicator-glow: none;
     --indicator-wash: none;
     --kanban-column-live: none;
+    --composer-horizon: none;
 }
 `;

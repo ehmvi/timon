@@ -251,14 +251,17 @@ const TOKENS = `
 
 /**
  * The charter v1.6.0 diffuse lights, the "horizon light": `--backdrop-calm`
- * on the page (a low warm horizon from `--glow-warm`, a violet reflection
- * upper right in dark), and `--indicator-wash` under a selected tab. Islands
- * and cards are opaque, so the backdrop only shows in the gutters. The scene
- * lights are scoped, never on `body`: `--backdrop-scene` behind a hero scene
- * (its horizon is meant to be bright), `--island-lit` on an island that waits
- * for a decision, `--state-panel-glow` under a state panel and
- * `--mascot-shadow` under the mascot, `--kanban-column-live` at the foot of a
- * Kanban column where agents work. Never in the floor: the gradients arrive
+ * (a low warm horizon from `--glow-warm`, a cool reflection upper right) and
+ * `--indicator-wash` under a selected tab. The calm backdrop is on `body` and
+ * also on each main page canvas (`.timon-horizon-canvas` in globals.css),
+ * because the opaque island that holds a page would otherwise hide it; no
+ * light behind a whole page goes past 18%. The scene lights are scoped, never
+ * on `body`: `--backdrop-scene` behind a hero scene (its horizon is meant to
+ * be bright), `--composer-horizon` rising behind the composer and at the foot
+ * of the Cockpit board, `--island-lit` on an island that waits for a
+ * decision, `--state-panel-glow` under a state panel and `--mascot-shadow`
+ * under the mascot, `--kanban-column-live` at the foot of a Kanban column
+ * where agents work. Never in the floor: the gradients arrive
  * with the plugin, the product floor keeps `none`. The lights are static, so
  * every one turns off only when the system asks for less transparency (the
  * scene falls back to the plain island surface, the mascot keeps its contact
@@ -267,8 +270,9 @@ const TOKENS = `
 const GLOW = `
 :root {
     --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.14), transparent 75%);
-    --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, hsl(var(--glow-warm) / 0.13), transparent 72%), radial-gradient(ellipse 60% 50% at 88% -12%, rgba(96, 70, 150, 0.16), transparent 70%);
-    --backdrop-scene: radial-gradient(ellipse 38% 0.9% at 50% 50%, rgba(255, 226, 196, 0.62), transparent), radial-gradient(ellipse 62% 7% at 50% 50%, rgba(250, 170, 110, 0.42), transparent 75%), radial-gradient(ellipse 96% 30% at 50% 50%, rgba(214, 112, 74, 0.22), transparent 72%), radial-gradient(ellipse 130% 62% at 50% 50%, rgba(112, 58, 96, 0.34), transparent 72%), radial-gradient(ellipse 54% 46% at 84% -4%, rgba(84, 62, 128, 0.24), transparent 70%), linear-gradient(#120f18 0%, #1a1521 50%, #0b090f 50%, #0e0c12 100%);
+    --backdrop-calm: radial-gradient(ellipse 84% 40% at 50% 104%, hsl(var(--glow-warm) / 0.18), transparent 74%), radial-gradient(ellipse 68% 54% at 88% -8%, rgba(112, 78, 176, 0.18), transparent 72%);
+    --backdrop-scene: radial-gradient(ellipse 42% 1.1% at 50% 50%, rgba(255, 232, 206, 0.78), transparent), radial-gradient(ellipse 66% 8% at 50% 50%, rgba(250, 170, 110, 0.48), transparent 76%), radial-gradient(ellipse 98% 32% at 50% 50%, rgba(214, 112, 74, 0.26), transparent 72%), radial-gradient(ellipse 132% 64% at 50% 50%, rgba(112, 58, 96, 0.38), transparent 72%), radial-gradient(ellipse 56% 48% at 84% -4%, rgba(88, 64, 138, 0.28), transparent 70%), linear-gradient(#120f18 0%, #1a1521 50%, #0b090f 50%, #0e0c12 100%);
+    --composer-horizon: radial-gradient(ellipse 56% 58% at 50% 102%, rgba(255, 214, 176, 0.28), transparent 68%), radial-gradient(ellipse 84% 96% at 50% 108%, rgba(240, 150, 96, 0.20), transparent 74%), radial-gradient(ellipse 104% 114% at 50% 112%, rgba(112, 58, 96, 0.22), transparent 76%);
     --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.15), transparent);
     --state-panel-glow: radial-gradient(ellipse 50% 3% at 50% 100%, rgba(255, 226, 196, 0.6), transparent), radial-gradient(ellipse 70% 46% at 50% 100%, rgba(250, 170, 110, 0.3), transparent 72%), radial-gradient(ellipse 100% 90% at 50% 100%, rgba(112, 58, 96, 0.3), transparent 72%);
     --mascot-shadow: radial-gradient(closest-side, rgb(5 2 8 / 0.45), transparent);
@@ -276,8 +280,9 @@ const GLOW = `
 }
 :root.light {
     --indicator-wash: radial-gradient(ellipse 80% 70% at 50% 100%, hsl(var(--primary) / 0.10), transparent 75%);
-    --backdrop-calm: radial-gradient(ellipse 64% 26% at 50% 106%, rgba(240, 150, 96, 0.18), transparent 72%);
-    --backdrop-scene: radial-gradient(ellipse 50% 2% at 50% 50%, rgba(255, 250, 240, 0.95), transparent), radial-gradient(ellipse 110% 40% at 50% 50%, rgba(247, 178, 120, 0.5), transparent 70%), linear-gradient(#efe0d2 0%, #f6e0cb 50%, #ead6c2 50%, #e2d2c0 100%);
+    --backdrop-calm: radial-gradient(ellipse 84% 40% at 50% 104%, rgba(240, 150, 96, 0.18), transparent 74%), radial-gradient(ellipse 64% 48% at 88% -8%, rgba(214, 156, 120, 0.14), transparent 72%);
+    --backdrop-scene: radial-gradient(ellipse 52% 2.2% at 50% 50%, rgba(255, 250, 240, 0.96), transparent), radial-gradient(ellipse 112% 42% at 50% 50%, rgba(247, 178, 120, 0.56), transparent 70%), linear-gradient(#efe0d2 0%, #f6e0cb 50%, #ead6c2 50%, #e2d2c0 100%);
+    --composer-horizon: radial-gradient(ellipse 64% 76% at 50% 104%, rgba(247, 178, 120, 0.34), transparent 72%), radial-gradient(ellipse 94% 104% at 50% 110%, rgba(236, 158, 104, 0.20), transparent 76%);
     --island-lit: radial-gradient(ellipse 60% 80% at 22% 125%, hsl(var(--state-waiting, var(--warning)) / 0.14), transparent);
     --state-panel-glow: radial-gradient(ellipse 60% 4% at 50% 100%, rgba(255, 250, 240, 0.95), transparent), radial-gradient(ellipse 90% 70% at 50% 100%, rgba(247, 178, 120, 0.42), transparent 72%);
     --mascot-shadow: radial-gradient(closest-side, rgb(66 46 36 / 0.2), transparent);
@@ -295,6 +300,7 @@ body {
         --island-lit: none;
         --state-panel-glow: none;
         --kanban-column-live: none;
+        --composer-horizon: none;
     }
 }
 `

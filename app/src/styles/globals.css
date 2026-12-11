@@ -103,6 +103,15 @@
      their box, over the chrome's frost. */
   :where(html[data-glass]) .timon-island { background: var(--timon-glass-island-plate, transparent); }
   :where(html[data-glass]) .timon-island:where(:has(> .timon-glass-clear)) { background: var(--timon-glass-cleared-plate, transparent); }
+  /* The calm horizon on a main page canvas. The island that holds a page is
+     opaque, so the backdrop on `body` never reaches it: the canvas paints it
+     again. Declared after `.timon-island`, whose `background` shorthand would
+     otherwise reset the image. A neutral theme sets the tokens to `none`; in
+     glass the wallpaper stays untouched. */
+  .timon-horizon-canvas { background-image: var(--backdrop-calm, none); }
+  .timon-composer-horizon { background-image: var(--composer-horizon, none); }
+  :where(html[data-glass]) .timon-horizon-canvas,
+  :where(html[data-glass]) .timon-composer-horizon { background-image: none; }
 
   html, body {
     @apply h-full;

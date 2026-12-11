@@ -363,6 +363,16 @@ function ChatComposer() {
       // touched the cell's coloured outline.
       dense ? "px-1.5 pb-1.5" : "px-[var(--chat-pad,0.375rem)] pb-1.5 md:pb-3 lg:pb-4",
     )}>
+      {/* The warm horizon rising behind the composer (`--composer-horizon`,
+        * none in a neutral theme, in glass and with reduced transparency).
+        * Under the dock's content, inside its stacking context. A cramped
+        * Multichat cell keeps its plain surface. */}
+      {!dense && (
+        <span
+          aria-hidden
+          className="timon-composer-horizon pointer-events-none absolute inset-x-0 -top-28 bottom-0 -z-10"
+        />
+      )}
       {/* Header, card and perch share one box: the card's width, and a top
         * edge the perched mascot stands on. */}
       <div className={cn('relative', !dense && !narrow && 'mx-auto max-w-[calc(var(--chat-col,760px)+48px)]')}>

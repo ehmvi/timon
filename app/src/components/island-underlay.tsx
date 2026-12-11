@@ -12,6 +12,10 @@ import { GlassClear } from '@/components/glass-scope';
  * shadow paints the chrome outside the rounded rectangle and the container
  * clips the rest. The page's layout is untouched. The left edge sits on the
  * nav rail, whose corners `ChromeCorners` already paints.
+ *
+ * Its rectangle carries the page's colour and the calm horizon, measured on
+ * the island rather than the viewport, like an `AppFrame` page's. In glass,
+ * globals.css swaps both for the cleared plate.
  */
 export function IslandUnderlay(): React.ReactElement {
   return (
@@ -19,7 +23,7 @@ export function IslandUnderlay(): React.ReactElement {
       aria-hidden
       // A hook for the content's own CSS (`[data-island-underlay]~…`), which must keep clear of the inset.
       data-island-underlay=""
-      className="timon-island-underlay pointer-events-none absolute bottom-[var(--timon-island-gap)] left-[var(--timon-nav-w)] right-[var(--timon-island-gap)] top-0 hidden rounded-[var(--timon-island-radius)] shadow-[0_0_0_100vmax_var(--timon-chrome-fill)] md:block"
+      className="timon-island-underlay timon-horizon-canvas bg-background pointer-events-none absolute bottom-[var(--timon-island-gap)] left-[var(--timon-nav-w)] right-[var(--timon-island-gap)] top-0 hidden rounded-[var(--timon-island-radius)] shadow-[0_0_0_100vmax_var(--timon-chrome-fill)] md:block"
     >
       {/* Glass, widgets scope: the island is clear and shows the wallpaper itself. */}
       <GlassClear />

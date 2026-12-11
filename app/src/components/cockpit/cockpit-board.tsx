@@ -46,6 +46,14 @@ export function CockpitBoard() {
           'scrollbar-none md:snap-none md:gap-3 md:overflow-hidden md:p-3',
         )}
       >
+        {/* The horizon at the board's foot, behind the three columns
+            (`--composer-horizon`, none in a neutral theme, in glass and with
+            reduced transparency). Under the cards, inside this stacking
+            context. */}
+        <span
+          aria-hidden
+          className="timon-composer-horizon pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 opacity-75"
+        />
         {/* Pane 1: the centre, full height. */}
         <section
           className="relative order-1 flex h-full w-full min-w-0 shrink-0 snap-start flex-col p-2 md:order-2 md:h-auto md:w-auto md:flex-1 md:p-0"

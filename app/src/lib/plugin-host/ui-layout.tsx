@@ -170,7 +170,8 @@ export function AppFrame(): React.ReactElement {
             this very frame and nothing else (docs/ISLAND-WORKSPACE.md §1). */}
         <IslandWorkspace
           // `relative`: a clear island (glass, widgets scope) lays its copy of the wallpaper inside.
-          className="timon-island relative flex min-h-0 flex-1 flex-col"
+          // `timon-horizon-canvas`: the island is opaque, so it paints the calm horizon itself.
+          className="timon-island timon-horizon-canvas relative flex min-h-0 flex-1 flex-col"
           route={<SlotKeyed name="page" entryKey={NEXT_ROUTER_KEY} />}
         />
         {/* Chrome, like the nav rail: a compact zone, where the bell and the

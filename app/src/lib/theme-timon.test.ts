@@ -115,9 +115,10 @@ test('the palette: the website\'s violet-black in dark, beige in light, peach an
 
 test('the glows stay light, follow the system\'s reduced effects, and never reach the floor', () => {
   const glow = template('GLOW');
-  // Charter v1.6.0: the calm backdrop's horizon is 13% of `--glow-warm` in
-  // dark, 18% of apricot in light; no light behind the whole page goes past
-  // that. The scene lights are scoped to one surface and run brighter.
+  // Charter v1.6.0: the calm backdrop's horizon is 18% of `--glow-warm` in
+  // dark and of apricot in light; no light behind the whole page goes past
+  // that, now that it also paints the main page canvases. The scene lights are
+  // scoped to one surface and run brighter.
   const ambient = [...glow.matchAll(/\n {4}--(?:backdrop-calm|indicator-wash): ([^;]+);/g)].map((m) => m[1]!).join(' ');
   const alphas = [...ambient.matchAll(/(?:\/ |, )(0\.\d+)\)/g)].map((m) => Number(m[1]));
   assert.ok(alphas.length >= 4);
@@ -136,18 +137,18 @@ test('charter v1.6.0: the scene, decision and card tokens, scoped and turned off
   const [glowDark, glowLight] = (ambient ?? '').split(':root.light');
   assert.ok(glowDark && glowLight && reduced);
   for (const block of [glowDark, glowLight]) {
-    for (const name of ['backdrop-scene', 'island-lit', 'state-panel-glow', 'mascot-shadow', 'kanban-column-live']) {
+    for (const name of ['backdrop-scene', 'island-lit', 'state-panel-glow', 'mascot-shadow', 'kanban-column-live', 'composer-horizon']) {
       assert.match(token(block, name), /^radial-gradient\(/, `--${name}`);
     }
     assert.match(token(block, 'island-lit'), /hsl\(var\(--state-waiting, var\(--warning\)\) \/ 0\.1\d\)/);
     assert.match(token(block, 'kanban-column-live'), /hsl\(var\(--state-working, var\(--primary\)\) \/ 0\.1\d\)/);
   }
   // Scoped lights: the page itself only wears the calm backdrop.
-  assert.doesNotMatch(glow, /body \{[^}]*--(?:backdrop-scene|island-lit|state-panel-glow|kanban-column-live)/);
+  assert.doesNotMatch(glow, /body \{[^}]*--(?:backdrop-scene|island-lit|state-panel-glow|kanban-column-live|composer-horizon)/);
   assert.match(reduced, /^ \(prefers-reduced-transparency: reduce\) \{/);
   const off = reduced.replace(/\n {8}/g, '\n    ');
   assert.equal(token(off, 'backdrop-scene'), 'hsl(var(--surface-0))');
-  for (const name of ['island-lit', 'state-panel-glow', 'kanban-column-live']) assert.equal(token(off, name), 'none', `--${name} under reduced effects`);
+  for (const name of ['island-lit', 'state-panel-glow', 'kanban-column-live', 'composer-horizon']) assert.equal(token(off, name), 'none', `--${name} under reduced effects`);
   const [dark] = template('TOKENS').split(':root.light');
   assert.equal(token(dark!, 'radius-card'), '14px');
   assert.ok(TIMON_THEME_TOKENS_CSS.includes('--radius-card: 14px;'), 'the floor carries the card radius too');
